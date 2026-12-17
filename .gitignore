@@ -19,12 +19,10 @@ classroom-data.json
 /用户数据/
 /.data-import-*/
 
-# Local classroom files, teacher contacts and development backups
+# Local classroom files and development backups
 /classroom-settings.json
 /roster.json
 /content.json
-/teacher/contact.jpg
-/teacher/wechat.png
 /.farm-backup-*/
 *.bak-*
 .env
