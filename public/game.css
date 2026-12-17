@@ -1,0 +1,458 @@
+/* The play stage deliberately has its own material system. */
+body[data-screen="race"]{background:#101223;color:#e6e8fa;--ink:#e6e8fa;--muted:#9ba3c2;--surface:#191d36;--surface-2:#222740;--line:#343955;--accent:#68e7ed;--accent-soft:#21404e;--ok:#83e3bb;--danger:#fc819e}
+body[data-screen="race"] .sidebar,body[data-screen="race"] .topbar{display:none!important}
+body[data-screen="race"] .workspace{margin:0!important}body[data-screen="race"] main{max-width:none;padding:0;margin:0}
+#screen-race{position:relative;min-height:100svh;isolation:isolate;background:#111324;padding:0 0 18px;overflow:hidden}
+.live-topline{height:76px;display:flex;align-items:center;gap:18px;padding:0 34px;border-bottom:1px solid #ffffff0d;background:#141729;position:relative;z-index:10}
+.game-back{width:38px;height:38px;border:1px solid #363b55;border-radius:10px;background:#20253b;color:#cdd5f0;font-size:20px;cursor:pointer}
+.live-title-group{display:flex;flex-direction:column;gap:3px}.live-title-group>span{font:9px Consolas,monospace;color:#7b8bab;letter-spacing:2px}.live-title-group h1{font-size:18px;font-weight:700;letter-spacing:2px;color:#edf1ff}
+.live-mission{font-size:11px;color:#75829f;margin-left:18px}.live-top-right{margin-left:auto;display:flex;align-items:center;gap:15px}.live-session{font:10px Consolas,'Microsoft YaHei',sans-serif;letter-spacing:1px;color:#95a5bb}.live-session:before{content:'';display:inline-block;width:5px;height:5px;background:#72deb6;border-radius:50%;margin-right:8px;box-shadow:0 0 8px #72deb675}.live-timer{font:21px Consolas,monospace;letter-spacing:2px;color:#c7d4e7}.live-fullscreen{border:1px solid #343b55;background:#20253b;color:#a2b0c8;padding:8px 12px;border-radius:7px;font-size:11px;cursor:pointer}
+.game-stage{position:relative;margin:0;min-height:400px;background:#111729;overflow:hidden}
+body[data-screen="race"] .r3d-wrap,body[data-screen="race"] .tower-arena,body[data-screen="race"] .moba-arena{height:clamp(370px,calc(100svh - 295px),720px);border:0;border-radius:0;background:#111627}
+.game-stage:after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(#0d142b44 0%,transparent 30%,transparent 62%,#101324a1 100%);z-index:1}
+.game-stage>div>canvas{display:block;width:100%}
+.game-stage .moba-arena,.game-stage .tower-arena{isolation:isolate}
+.race-head .chip.hidden{display:none!important}
+.live-standing{position:absolute;left:32px;top:26px;z-index:3;width:205px;pointer-events:none}.live-overline{display:flex;align-items:center;gap:8px;font:9px Consolas,monospace;color:#788bad;letter-spacing:2px;margin-bottom:13px}.live-overline:before{content:'';width:15px;height:1px;background:#76d4e8}.live-rank-block{display:flex;align-items:center;gap:12px;margin-bottom:17px}.live-rank-block>b{font:italic 62px/1 Consolas,monospace;color:#f5f6ff;text-shadow:0 3px 30px #0a0a2e}.live-rank-block>span{display:flex;flex-direction:column;color:#8894b3;font-size:10px;gap:5px}.live-rank-block small{font:10px Consolas,monospace;color:#5d7698}
+#live-leaderboard{display:flex;flex-direction:column;gap:6px}.live-racer{display:grid;grid-template-columns:20px 1fr 28px;gap:7px;align-items:center;background:#151a2fbd;border:1px solid #c4d9ff10;border-radius:5px;padding:8px 9px;color:#a1acc7;font-size:10px;backdrop-filter:blur(8px)}.live-racer.is-me{border-color:#70dfe157;background:#24404cbf;color:#bff8f3}.racer-position{font:11px Consolas;color:#899eb6}.racer-progress{font:9px Consolas;font-style:normal;color:#748da8}.racer-rail{grid-column:2/4;background:#4951704a;height:2px;border-radius:4px;overflow:hidden}.racer-rail>i{display:block;width:0;height:100%;background:#8eb9e2;transition:width .2s}.is-me .racer-rail>i{background:#74f0e0}
+.drive-hud{position:absolute;right:35px;bottom:27px;z-index:3;display:flex;align-items:end;gap:24px;pointer-events:none}.drive-meter{width:126px;height:126px;border:1px solid #748fb93d;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#192d4a9e,#13233a65);box-shadow:inset 0 0 0 8px #7294c409,inset 0 0 0 9px #7294c41c,0 0 30px #07132e44}.drive-meter>span{font:8px Consolas,monospace;color:#8cabca;letter-spacing:3px}.drive-meter>b{font:italic 48px/1.1 Consolas,monospace;color:#81ebf4;text-shadow:0 0 25px #52c8fa80}.drive-meter>small{font-size:9px;color:#9db4ce}.streak-hud{text-align:right;margin-bottom:13px}.streak-hud>span{display:block;font:8px Consolas;letter-spacing:2px;color:#7e97b9}.streak-hud>b{font:italic 31px/1.5 Consolas;color:#ead3a6}.streak-hud>small{font-size:9px;color:#7e97b9;margin-left:5px}
+.world-caption{position:absolute;right:35px;top:29px;z-index:3;pointer-events:none;text-align:right;color:#a0bad1}.world-caption>span{font:8px Consolas;letter-spacing:2px;display:block;margin-bottom:7px}.world-caption>b{font-size:12px;font-weight:500}.world-caption>small{font:9px Consolas;color:#6b839d;display:block;margin-top:9px}
+#game-feedback{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:5;font-size:21px;letter-spacing:4px;font-weight:700;pointer-events:none;color:#91e8f6;text-shadow:0 0 20px #27bad980;white-space:nowrap}#game-feedback[data-kind="error"]{color:#ff9cb7}
+.speed-lines{pointer-events:none;position:absolute;inset:0;opacity:0;z-index:2;transition:opacity .2s;background:repeating-conic-gradient(from 0deg at 50% 53%,transparent 0deg 12deg,#91eaff12 12.1deg 12.2deg,transparent 12.3deg 30deg);mask-image:radial-gradient(ellipse,transparent 33%,#000 100%)}.typing-boost .speed-lines{opacity:1}.typing-error .game-stage{box-shadow:inset 0 0 100px #fd38642e}
+body[data-screen="race"] .race-head{position:relative;z-index:6;margin:0 32px;min-height:48px;border-bottom:1px solid #637a9c21;display:flex;align-items:center}.race-head>.btn{display:none}.race-head .stat-chips{gap:25px}.race-head .chip.big{border:0;background:none;font-size:10px;padding:0;color:#7f91b1;gap:7px}.race-head .chip.big b{font:14px Consolas;color:#d5e2f2}.race-head .chip .ico{color:#6a8aa2;width:12px;height:12px}.race-head .chip:nth-child(3),.race-head .chip:nth-child(4),.race-head .chip:last-child{display:none!important}
+body[data-screen="race"] .race-progress-track{position:absolute;bottom:0;left:0;right:0;margin:0;background:#262d43;height:3px;z-index:12}.race-progress-track>div{background:#72e1db;box-shadow:0 0 15px #72e1db75}
+body[data-screen="race"] .race-panel{position:relative;margin:0 32px;padding:16px 0 6px;border:0;border-radius:0;background:transparent}.typing-caption{font-size:10px;color:#96a5c0;margin-bottom:7px;letter-spacing:.4px}.typing-caption small{color:#4e607e;font-size:9px}.typing-caption b{color:#729ab1;font:11px Consolas}
+body[data-screen="race"] .race-text{font-size:23px;line-height:2.2;letter-spacing:.7px;margin:4px 0 8px;max-height:104px;padding:0 1px}.race-text .c-todo{color:#677b9c}.race-text .c-done{color:#92cfca}.race-text .c-cur{color:#f5fcff;background:#42667d66;box-shadow:inset 0 -2px #8ce4ee;border-radius:3px}.race-text .c-shake{background:#8a395f;color:#fff}.race-text rt{font-size:10px;color:#5c7395}
+.race-input-footer{display:flex;justify-content:space-between;gap:10px;font-size:9px;color:#51627d}.race-input-footer>span:last-child{font:8px Consolas;letter-spacing:1.4px;color:#44536d}
+body:is([data-game="tower"], [data-game="moba"]) :is(.live-standing, .drive-hud, .world-caption) { display: none; }
+.battle-status{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(7px,2vw,18px);z-index:3;pointer-events:none}
+.base-status{display:flex;align-items:center;gap:10px;background:var(--battle-paper,#fffdf4);border:1px solid var(--battle-line,#c8d3bd);border-radius:10px;padding:8px 12px;min-width:175px;box-shadow:0 3px 12px #34443124}
+.base-gem{font-size:23px;color:var(--battle-sage,#40634a)}.base-status.red .base-gem,.base-status.red b{color:var(--battle-clay,#873f30)}
+.base-status>div{display:flex;flex-wrap:wrap;gap:4px 10px;flex:1}.base-status small,.base-status b{font-size:12px;color:var(--battle-ink,#2f4135)}.base-status b{font-family:Consolas,monospace;margin-left:auto}
+.base-track{height:4px;background:#dee6d7;width:100%;border-radius:4px;overflow:hidden}.base-track i{display:block;width:100%;height:100%;background:#6a8964;transition:width .3s}.red .base-track i{background:#bc6b54}
+.battle-versus{font:italic 16px Consolas,monospace;color:#344d3c;text-align:center;letter-spacing:1px}.battle-versus small{display:block;font:12px 'Microsoft YaHei',sans-serif;color:inherit;white-space:nowrap;margin-top:4px}
+.world-location,.battle-field-note{position:absolute;bottom:16px;z-index:3;padding:5px 8px;border-radius:7px;background:#fffdf4;color:#394d3d;font-size:12px;pointer-events:none}.world-location{left:16px;display:flex;flex-direction:column;gap:2px}.world-location :is(span,b){font-size:12px;color:inherit}.battle-field-note{right:16px}.attack-pulse .base-status.red{box-shadow:0 0 0 2px #bc6b54}
+body[data-game="moba"] .moba-hud{position:relative;z-index:6;padding:0;background:none;border:0;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none}.moba-bars{max-width:440px;gap:6px;margin:0}.moba-bars .chip{background:#fffdf4;border:1px solid #c8d3bd;font-size:12px;padding:5px 9px}.moba-bars .chip b{font:12px Consolas;color:#2f4135}.moba-bars .chip:nth-child(2){display:none}.moba-skills{gap:7px;pointer-events:auto}.moba-skills button{position:relative;width:63px;min-height:51px;background:#e5eedc;border:1px solid #c8d3bd;border-bottom:3px solid #a4b69d;border-radius:7px;color:#2f4135;padding:7px 3px;font-size:12px;box-shadow:0 3px 8px #34443112}.moba-skills button b{display:block;font:12px Consolas;color:#40634a;margin:6px 0 0}.moba-skills button:hover{border-color:#83a17e;transform:translateY(-2px)}
+body[data-screen="race"] .countdown{position:absolute;inset:0;background:#0b14233d;backdrop-filter:blur(2px);font:italic 110px Consolas;color:#e5ffff;text-shadow:0 0 50px #46bdcb90;z-index:9}
+body[data-screen="race"] #minimap{width:112px;height:112px;right:30px;top:92px;background:#112135bb;border:1px solid #506a8b4a;padding:10px;border-radius:12px;opacity:.85}
+.result-panel{position:relative;border-radius:18px;padding:32px}.result-emblem{width:70px;height:70px;display:grid;place-items:center;margin-bottom:20px;font-size:33px;border:1px solid #b2955d66;border-radius:19px;transform:rotate(-5deg);background:linear-gradient(140deg,#5b523d,#25273a);color:#f3d18a;box-shadow:0 0 50px #efce7d12}.result-kicker{font:9px Consolas;color:#8d9bb9;letter-spacing:2px;margin-bottom:9px}.result-panel h2{font-size:25px}.result-panel .res-my{font-size:12px;color:#8f9bb8;margin:16px 0 23px}.result-panel .res-my b{color:#91e4e2}.result-panel .btn.primary{background:#74d6d8;border-color:#74d6d8;color:#18313b}.result-panel .res-table tr.me td{background:#6fc4cd12}.result-panel .res-table th{font-size:10px}.result-panel .res-table td{font-size:11px}.result-panel .res-table{margin-bottom:20px}
+/* A training desk rather than another admin form. */
+/* Match preparation carries the same visual vocabulary. */
+
+@media(max-width:1000px){.live-topline{padding:0 22px}.live-mission{display:none}.live-standing{left:22px;width:175px}.live-rank-block>b{font-size:50px}.drive-hud{right:25px}.base-status{min-width:165px}.battle-status{gap:18px}.moba-hud{flex-direction:column;align-items:flex-start}.moba-bars{max-width:none}.moba-skills button{min-height:42px;width:58px}.game-stage .moba-arena{height:clamp(470px,calc(100svh - 300px),750px)!important}}
+
+
+@media(prefers-reduced-motion:reduce){.speed-lines{display:none!important}.typing-error .game-stage{box-shadow:none}.drive-meter{text-shadow:none}}
+/* Keep the stage fitted when the desktop app uses a tall, narrow panel. */
+body[data-screen='race'] .r3d-wrap,body[data-screen='race'] .tower-arena,body[data-screen='race'] .moba-arena{height:max(370px,calc(100svh - 295px))}
+.live-racer>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-screen='race'] .modal{overflow:auto}body[data-screen='race'] .result-panel{max-height:86svh}
+@media(max-width:1000px){.game-stage .moba-arena{height:max(450px,calc(100svh - 295px))!important}}
+
+
+/* 打字赛车：浅色仪表台，保留完整赛道视野。 */
+body[data-screen="race"] {
+  color-scheme: light;
+  color: #42584f;
+  background: #f4f6ee;
+  --ink: #42584f;
+  --muted: #84958a;
+  --surface: #fffdf4;
+  --surface-2: #f1f5e8;
+  --line: #dce5d4;
+  --accent: #48a695;
+  --accent-soft: #e1f1e7;
+  --ok: #4d9c73;
+  --danger: #c96f5b;
+}
+body[data-screen="race"] #screen-race { background: #f4f6ee; color: #42584f; }
+body[data-screen="race"] .live-topline {
+  background: linear-gradient(110deg, #fffdf5 0%, #f5f7ed 100%);
+  border-bottom: 1px solid #dfe7d8;
+  box-shadow: 0 4px 18px #63795b0b;
+}
+body[data-screen="race"] .game-back,
+body[data-screen="race"] .live-fullscreen {
+  color: #567366;
+  background: #fffef8;
+  border-color: #dce5d5;
+}
+body[data-screen="race"] .game-back:hover,
+body[data-screen="race"] .live-fullscreen:hover { background: #eaf3e6; border-color: #bfd7c4; }
+body[data-screen="race"] .live-title-group>span { color: #8e9e85; }
+body[data-screen="race"] .live-title-group h1 { color: #45634f; }
+body[data-screen="race"] .live-mission { color: #819486; }
+body[data-screen="race"] .live-session { color: #84958a; }
+body[data-screen="race"] .live-session:before { background: #62b68d; box-shadow: 0 0 8px #62b68d55; }
+body[data-screen="race"] .live-timer { color: #477b70; }
+body[data-screen="race"] .game-stage:after {
+  background: linear-gradient(180deg, #fff9e322 0%, transparent 28%, transparent 74%, #fff9e31c 100%);
+}
+body[data-screen="race"] .r3d-wrap { background: #e8eedc; }
+body[data-screen="race"] .live-standing {
+  padding: 13px;
+  border: 1px solid #fffdf0c9;
+  border-radius: 15px;
+  background: #fffdf0dc;
+  box-shadow: 0 9px 28px #536a5117;
+  backdrop-filter: blur(10px);
+}
+body[data-screen="race"] .live-overline { color: #849b88; }
+body[data-screen="race"] .live-overline:before { background: #d2a85e; }
+body[data-screen="race"] .live-rank-block>b { color: #466957; text-shadow: none; }
+body[data-screen="race"] .live-rank-block>span { color: #718779; }
+body[data-screen="race"] .live-rank-block small { color: #9aaa98; }
+body[data-screen="race"] .live-racer {
+  color: #657d6c;
+  background: #fffff2d9;
+  border-color: #e2e8d8;
+  box-shadow: 0 2px 8px #6e805c0a;
+  backdrop-filter: none;
+}
+body[data-screen="race"] .live-racer.is-me { color: #386e62; background: #e5f3e7; border-color: #b8d9bf; }
+body[data-screen="race"] .racer-position,
+body[data-screen="race"] .racer-progress { color: #82988a; }
+body[data-screen="race"] .racer-rail { background: #dbe5d9; }
+body[data-screen="race"] .racer-rail>i,
+body[data-screen="race"] .is-me .racer-rail>i { background: #59ad91; }
+body[data-screen="race"] .world-caption {
+  padding: 12px 15px;
+  border: 1px solid #fffdf0b8;
+  border-radius: 14px;
+  background: #fffdf0d9;
+  box-shadow: 0 8px 24px #536a5112;
+  color: #72917d;
+  backdrop-filter: blur(8px);
+}
+body[data-screen="race"] .world-caption>span { color: #a2956d; }
+body[data-screen="race"] .world-caption>b { color: #456b59; font-weight: 650; }
+body[data-screen="race"] .world-caption>small { color: #8ca193; }
+body[data-screen="race"] .drive-hud { gap: 17px; }
+body[data-screen="race"] .drive-meter {
+  width: 138px;
+  height: 138px;
+  border: 1px solid #ffffffd9;
+  background: radial-gradient(circle, #fffff4f2 0 54%, #e5f2e4eb 55% 100%);
+  box-shadow: inset 0 0 0 7px #70a98512, inset 0 0 0 8px #77a68b35, 0 10px 30px #405e4b24;
+}
+body[data-screen="race"] .drive-meter>span { color: #819887; }
+body[data-screen="race"] .drive-meter>b { color: #369885; text-shadow: 0 2px #d3eddd; }
+body[data-screen="race"] .drive-meter>small { color: #779185; }
+body[data-screen="race"] .streak-hud>span { color: #899c86; }
+body[data-screen="race"] .streak-hud>b { color: #bd8a48; }
+body[data-screen="race"] .streak-hud>small { color: #87998a; }
+body[data-screen="race"] .race-head {
+  min-height: 57px;
+  margin: 0 32px;
+  padding: 4px 0;
+  border-bottom: 1px solid #dce5d4;
+}
+body[data-screen="race"] .race-head .stat-chips { gap: 9px; }
+body[data-screen="race"] .race-head .chip.big {
+  min-height: 34px;
+  padding: 6px 11px;
+  gap: 7px;
+  border: 1px solid #e1e8da;
+  border-radius: 10px;
+  background: #fffef7;
+  color: #789080;
+  box-shadow: 0 2px 7px #6175510a;
+}
+body[data-screen="race"] .race-head .chip.big b { color: #4f6f5e; }
+body[data-screen="race"] .race-head .chip .ico { color: #71a18b; }
+body[data-screen="race"] .race-head .stat-chips .chip:first-child {
+  padding-right: 14px;
+  padding-left: 13px;
+  border-color: #bbd9c6;
+  background: #e6f3e8;
+  color: #557d68;
+}
+body[data-screen="race"] .race-head .stat-chips .chip:first-child b {
+  color: #318a78;
+  font-size: 18px;
+  font-weight: 700;
+}
+body[data-screen="race"] #r-map-chip { border-color: #e7d8af; background: #fff7df; color: #947d4d; }
+body[data-screen="race"] #r-map-chip b { color: #826e43; }
+body[data-screen="race"] .race-progress-track { background: #e5e9da; }
+body[data-screen="race"] .race-progress-track>div { background: #52ae91; box-shadow: 0 0 12px #52ae9144; }
+body[data-screen="race"] .race-panel {
+  margin: 0 32px;
+  padding: 14px 19px 10px;
+  border: 1px solid #e0e7d7;
+  border-radius: 0 0 16px 16px;
+  background: #fffdf5;
+  box-shadow: 0 8px 22px #596d4b0b;
+}
+body[data-screen="race"] .typing-caption { color: #6f8979; }
+body[data-screen="race"] .typing-caption small { color: #94a598; }
+body[data-screen="race"] .typing-caption b { color: #568f79; }
+body[data-screen="race"] .race-text {
+  margin: 3px 0 8px;
+  color: #617767;
+  font-size: clamp(21px, 2.2vw, 27px);
+  line-height: 1.95;
+  letter-spacing: .55px;
+}
+body[data-screen="race"] .race-text .c-todo { color: #788c7c; }
+body[data-screen="race"] .race-text .c-done { color: #43a078; }
+body[data-screen="race"] .race-text .c-cur {
+  color: #286f63;
+  background: #e4f1dd;
+  box-shadow: inset 0 -2px #5daf8c;
+  border-radius: 4px;
+}
+body[data-screen="race"] .race-text .c-shake { color: #a95748; background: #f8e3d8; }
+body[data-screen="race"] .race-text rt { color: #8c9c83; }
+body[data-screen="race"] .race-input-footer { color: #829387; }
+body[data-screen="race"] .race-input-footer>span:last-child { color: #a5a58c; }
+body[data-screen="race"] #game-feedback { color: #328b78; text-shadow: 0 2px 12px #fffdf0; }
+body[data-screen="race"] #game-feedback[data-kind="error"] { color: #b65f4d; }
+body[data-screen="race"] .typing-error .game-stage { box-shadow: inset 0 0 85px #d57b6330; }
+body[data-screen="race"] .typing-boost .drive-meter { box-shadow: inset 0 0 0 7px #70a98512, inset 0 0 0 8px #77a68b35, 0 0 0 5px #d8edcf, 0 10px 30px #405e4b24; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-screen="race"] .drive-meter { transition: none; }
+}
+
+/* 竞速准备页与实战 HUD 共用暖亮配色。 */
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-layout { gap: 25px; margin-top: 8px; }
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-preview {
+  padding: 21px;
+  border: 1px solid #dce6d3;
+  border-radius: 21px;
+  background: linear-gradient(145deg, #fffef6, #edf3e5);
+  box-shadow: 0 14px 34px #687e5814;
+}
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-preview>img {
+  margin-bottom: 17px;
+  border: 1px solid #e0e7d8;
+  box-shadow: 0 8px 20px #566c4d12;
+}
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-preview>.eyebrow { color: #9b966d; }
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-preview h1 { color: #456d56; }
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-preview p { color: #758b78; }
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-tip {
+  border: 1px solid #e2e8d8;
+  background: #f7f7e9;
+  color: #7e917d;
+}
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-panel {
+  border: 1px solid #e0e7d8;
+  border-radius: 19px;
+  background: #fffef7;
+  box-shadow: 0 12px 30px #687e580e;
+}
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-panel>.eyebrow { color: #9b966d; }
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-panel h2 { color: #476b55; }
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #screen-setup .setup-panel .form-row>label { color: #738677; }
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #seg-game button.on,
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #seg-play-mode button.on,
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #seg-kind button.on,
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #seg-map button.on,
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #seg-bots button.on {
+  border-color: #bad5c1;
+  background: #e7f2e5;
+  color: #42745b;
+}
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #setup-start {
+  border-color: #4f9577;
+  background: #4f9577;
+  box-shadow: 0 7px 18px #568c6d32;
+}
+body[data-screen="setup"]:has(#seg-game [data-v="race"].on) #setup-start:hover { background: #407f68; }
+
+
+/* Readable shared overlays; the reading panel keeps its existing line metrics. */
+body[data-screen="race"] :is(.live-mission, .live-session, .live-title-group>span, .typing-caption, .typing-caption small,
+  .typing-caption b, .race-input-footer, .race-input-footer>span:last-child) {
+  color: #465c4b;
+  font-size: 12px;
+}
+body[data-screen="race"] .race-head .chip.big { color: #465c4b; font-size: 12px; }
+
+body[data-screen="race"][data-game="race"] :is(.live-rank-block>span, .live-rank-block small,
+  .live-overline, .live-racer, .racer-position, .racer-progress, .world-caption>b, .world-caption>small,
+  .drive-meter>span, .drive-meter>small, .streak-hud>span, .streak-hud>small) {
+  font-size: 12px;
+  color: #3e5948;
+}
+body[data-screen="race"][data-game="race"] .live-racer { grid-template-columns: 17px minmax(0,1fr) max-content; }
+body[data-screen="race"][data-game="race"] .drive-meter>span { letter-spacing: .04em; }
+body[data-screen="race"][data-game="race"] .drive-meter>small { max-width: 84%; text-align: center; line-height: 1.2; }
+body[data-screen="race"][data-game="race"] .streak-hud {
+  margin-bottom: 0;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #fffdf4;
+}
+body[data-screen="race"][data-game="race"] .race-text .c-todo { color: #465d4d; }
+body[data-screen="race"][data-game="race"] .race-text .c-done { color: #34704e; }
+body[data-screen="race"][data-game="race"] .race-text rt { color: #49634f; font-size: 12px; }
+@media (min-width: 431px) {
+  body[data-screen="race"] .live-fullscreen { font-size: 12px; }
+}
+
+
+
+
+/* Sunlit battle: compact ivory cards at the edges, no screen-wide tint. */
+body[data-screen="race"]:is([data-game="moba"], [data-game="tower"]) {
+  --battle-paper: #fffdf4;
+  --battle-ink: #2f4135;
+  --battle-muted: #465a49;
+  --battle-line: #c8d3bd;
+  --battle-sage: #40634a;
+  --battle-sage-bg: #e5eedc;
+  --battle-clay: #873f30;
+  --battle-clay-bg: #f6e6db;
+  --ink: var(--battle-ink);
+  --muted: var(--battle-muted);
+  --surface: var(--battle-paper);
+  --surface-2: var(--battle-sage-bg);
+  --line: var(--battle-line);
+  --accent: var(--battle-sage);
+  --accent-soft: var(--battle-sage-bg);
+  --ok: var(--battle-sage);
+  --danger: var(--battle-clay);
+  background: #f4f3e8;
+  color: var(--ink);
+}
+body[data-screen="race"]:is([data-game="moba"], [data-game="tower"]) #screen-race {
+  background: #f4f3e8;
+  color: var(--battle-ink);
+}
+body[data-screen="race"]:is([data-game="moba"], [data-game="tower"]) .live-topline {
+  background: var(--battle-paper);
+  border-color: var(--battle-line);
+}
+body[data-screen="race"]:is([data-game="moba"], [data-game="tower"]) :is(.live-timer, .live-title-group h1, .game-back, .live-fullscreen) {
+  color: var(--battle-sage);
+}
+body[data-screen="race"]:is([data-game="moba"], [data-game="tower"]) .game-stage,
+body[data-screen="race"]:is([data-game="moba"], [data-game="tower"]) :is(.moba-arena, .tower-arena) { background: #e5ecde; }
+body[data-screen="race"]:is([data-game="moba"], [data-game="tower"]) .game-stage::after { content: none; }
+body[data-screen="race"]:is([data-game="moba"], [data-game="tower"]) #game-feedback:not(:empty) {
+  top: auto;
+  bottom: 13px;
+  max-width: calc(100% - 24px);
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--battle-paper);
+  color: var(--battle-sage);
+  font-size: 14px;
+  letter-spacing: .02em;
+  text-align: center;
+  text-shadow: none;
+  white-space: normal;
+}
+body[data-screen="race"]:is([data-game="moba"], [data-game="tower"]) #game-feedback[data-kind="error"] { color: var(--battle-clay); }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard {
+  top: 12px;
+  display: grid;
+  grid-template-columns: minmax(300px,1fr) minmax(150px,auto) minmax(300px,1fr);
+  width: min(1080px, calc(100% - 36px));
+  gap: clamp(10px, 1.8vw, 24px);
+}
+body[data-screen="race"][data-game="moba"] :is(.daylight-scoreboard .camp, .battle-chapter, .siege-objectives,
+  .camera-controls, .daylight-map-caption, .respawn-note) {
+  border: 1px solid var(--battle-line);
+  border-radius: 9px;
+  background: var(--battle-paper);
+  color: var(--battle-ink);
+  box-shadow: 0 3px 12px #34443124;
+  backdrop-filter: none;
+}
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp {
+  width: auto;
+  min-width: 0;
+  min-height: 68px;
+  padding: 10px 16px;
+  gap: 12px;
+  background: var(--battle-sage-bg);
+  border-radius: 14px;
+  box-shadow: inset 0 1px #ffffffbd, 0 4px 12px #34443118;
+}
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp.red { background: var(--battle-clay-bg); border-color: #d9b8a9; }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp>div { display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 12px; }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp small { color: var(--battle-ink); font-size: 13px; white-space: nowrap; }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp :is(.camp-sigil,strong) { color: var(--battle-sage); text-shadow: none; }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp.red :is(.camp-sigil,strong) { color: var(--battle-clay); }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp strong { font:700 17px/1 Consolas,monospace; }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp i { grid-column:1/-1;height:14px;background:#cdd9c5;border:1px solid #aabca1;border-radius:999px;box-shadow:inset 0 2px 4px #34443135,0 1px #ffffffaf; }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp i b { position:relative;border-radius:999px;background:linear-gradient(180deg,#91bd79 0%,#628b56 52%,#476d45 100%);box-shadow:inset 0 1px #efffd0b0,0 1px 2px #30482b35; }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp i b::after { content:"";position:absolute;left:3px;right:3px;top:2px;height:3px;border-radius:999px;background:#ffffff5c; }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp.red i { background:#e8c8bb;border-color:#d1a597; }
+body[data-screen="race"][data-game="moba"] .daylight-scoreboard .camp.red i b { background:linear-gradient(180deg,#e79676 0%,#c96d58 54%,#a94c47 100%); }
+body[data-screen="race"][data-game="moba"] .battle-chapter { min-width: 0; gap: 2px; padding: 5px 9px; }
+body[data-screen="race"][data-game="moba"] .battle-chapter>b { color: var(--battle-ink); letter-spacing: .08em; }
+body[data-screen="race"][data-game="moba"] .battle-chapter>small { color: var(--battle-muted); font-size: 12px; }
+body[data-screen="race"][data-game="moba"] .siege-objectives { top: 75px; gap: 8px; padding: 4px 8px; }
+body[data-screen="race"][data-game="moba"] .siege-objectives>span { gap: 4px; color: var(--battle-muted); font-size: 12px; }
+body[data-screen="race"][data-game="moba"] .siege-objectives>span i {
+  width: 19px;
+  height: 19px;
+  font-size: 12px;
+  background: var(--battle-paper);
+  color: inherit;
+}
+body[data-screen="race"][data-game="moba"] .siege-objectives>span.current { color: var(--battle-clay); }
+body[data-screen="race"][data-game="moba"] .siege-objectives>span.current i { color: inherit; background: var(--battle-clay-bg); border-color: #c59482; }
+body[data-screen="race"][data-game="moba"] .siege-objectives>span.done { color: var(--battle-sage); }
+body[data-screen="race"][data-game="moba"] .siege-objectives>span.done i { color: #fffdf4; background: var(--battle-sage); border-color: var(--battle-sage); }
+body[data-screen="race"][data-game="moba"].shared-battle .daylight-scoreboard { top: 27px; }
+body[data-screen="race"][data-game="moba"].shared-battle .siege-objectives { top: 90px; }
+body[data-screen="race"][data-game="moba"] .camera-controls { top: 12px; left: 12px; padding: 4px; }
+body[data-screen="race"][data-game="moba"] .camera-controls :is(button,span) { color: var(--battle-ink); font-size: 12px; }
+body[data-screen="race"][data-game="moba"] .camera-controls button.active { color: var(--battle-sage); background: var(--battle-sage-bg); }
+body[data-screen="race"][data-game="moba"] .daylight-map-caption { padding: 6px 10px; gap: 2px; bottom: 13px; left: 12px; }
+body[data-screen="race"][data-game="moba"] .daylight-map-caption>b { color: var(--battle-ink); font-size: 14px; letter-spacing: .08em; }
+body[data-screen="race"][data-game="moba"] .daylight-map-caption>small { color: var(--battle-muted); font-size: 12px; }
+body[data-screen="race"][data-game="moba"] #moba-arena .world-entity-label:not(.destroyed) { opacity: 1; }
+body[data-screen="race"][data-game="moba"] #moba-arena .world-entity-label>span {
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 2px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: var(--battle-paper);
+  color: var(--battle-sage);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-shadow: none;
+}
+body[data-screen="race"][data-game="moba"] #moba-arena .world-entity-label.red>span { color: var(--battle-clay); }
+body[data-screen="race"][data-game="moba"] #moba-arena .world-entity-label.combat>span { background: none; }
+body[data-screen="race"][data-game="moba"] .race-text :is(.c-todo, .c-done, .c-cur, .c-shake) { color: var(--battle-ink); }
+body[data-screen="race"][data-game="moba"] .race-text .c-done { color: var(--battle-sage); }
+body[data-screen="race"][data-game="moba"] .race-text .c-shake { color: var(--battle-clay); }
+body[data-screen="race"][data-game="moba"] .race-text { color: var(--battle-ink); }
+body[data-screen="race"][data-game="moba"] #screen-race #r-text :is(rt, span.py) { color: var(--battle-muted); }
+@media (max-width: 1023px) {
+  body[data-screen="race"][data-game="moba"] .race-text rt { font-size: 12px; }
+}
+@media (max-width: 1000px) {
+  body[data-screen="race"][data-game="moba"] .camera-controls { top: auto; right: 12px; bottom: 12px; left: auto; }
+  body[data-screen="race"][data-game="moba"] #game-feedback:not(:empty) { bottom: 54px; }
+}
+
+
+/* A single lap card beside the circuit, clear of the road and the minimap. */
+body[data-game="race"] #game-stage .world-caption {
+  display:grid;grid-template-columns:28px auto;align-items:center;gap:4px 8px;
+  top:18px;right:22px;text-align:left;z-index:5;line-height:1.25;
+  border:2px solid #315b51;background:#fffcf0;color:#214740;
+  border-radius:15px 15px 15px 5px;box-shadow:0 4px #315b51;
+  padding:10px 16px;backdrop-filter:none;font-variant-numeric:tabular-nums;
+}
+#game-stage .lap-flag{width:24px;height:16px;background:repeating-conic-gradient(#204640 0 25%,white 0 50%) 0 0/8px 8px;transform:skewX(-10deg);border:1px solid #204640}
+body[data-game="race"] #game-stage .world-caption b{font-size:15px;font-weight:800;color:#315b51}
+#game-stage #live-lap{grid-column:span 2;font-size:24px;font-weight:900}
+#game-stage #live-speed{grid-column:span 2;font:700 18px/1.2 Consolas,monospace;margin:0;color:#15705f}
+body[data-game="race"] #game-stage #shift-label{font-size:14px;font-weight:700;color:#244f47}
+body[data-game="race"] #game-stage #game-feedback:not(:empty){border-radius:12px;background:#153f39e8;color:#fff5c9;text-shadow:none;padding:8px 18px;letter-spacing:1px}
+body[data-game="race"] #game-stage #game-feedback[data-kind=error]:not(:empty){background:#972f30ed;color:white}
+
+body[data-game="race"] #game-stage #minimap{top:134px;right:22px}

@@ -1,0 +1,185 @@
+.arcade-intro{padding:16px 0 25px}.arcade-intro h1{font-size:29px;margin:11px 0;color:#5d7967}.arcade-intro p{font-size:12px;line-height:1.9;color:#98a58f}.farm-top{display:flex;justify-content:space-between;align-items:center;gap:20px}.farm-wallet{display:flex;gap:12px}.farm-wallet span{padding:12px 17px;background:#fffdf0;border:1px solid #e5e7d1;border-radius:10px;font-size:11px;color:#a8a379}.farm-wallet b{font:23px Consolas;display:block;margin-top:5px;color:#9a956b}.farm-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:25px}.farm-board{padding:35px;background:radial-gradient(ellipse at top,#e3eed9,#d2e3c8);border:1px solid #cbdcbe;border-radius:20px;position:relative;overflow:hidden}.farm-board:before{content:'';position:absolute;width:140px;height:80px;background:#f7f7dc9c;border-radius:50%;right:-40px;top:-20px}.farm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative}.farm-plot{border:1px solid #b8c89e;border-bottom:8px solid #9fae7e;border-radius:14px;padding:14px 10px 12px;background:linear-gradient(#c1bc8f,#bbb186);cursor:pointer;text-align:center;min-height:185px;transition:transform .2s}.farm-plot:hover{transform:translateY(-3px)}.farm-plot.ripe{background:linear-gradient(#e0d49c,#d2c28c);border-color:#b8af76}.farm-plot>b{display:block;color:#5d7056;font-size:12px;margin:3px 0 6px}.farm-plot>small{color:#7e8865;font-size:10px}.crop-progress{height:3px;background:#9a9d7480;border-radius:4px;display:block;margin:10px auto 0;width:75%;overflow:hidden}.crop-progress i{display:block;height:100%;background:#e4e9b1}.crop-illustration{height:95px;width:95px;margin:auto;position:relative;display:block;transform:scale(var(--growth,1));transform-origin:50% 80%}.leaf{position:absolute;display:block;background:#759b58;border-radius:100% 0 100% 0;width:30px;height:17px;left:30px;top:22px;transform:rotate(-35deg)}.leaf-b{left:44px;top:25px;transform:rotate(60deg)}.leaf-c{top:12px;left:40px;transform:rotate(-75deg)}.crop-fruit{display:block;position:absolute;left:33px;top:40px;width:31px;height:46px;background:#e7a563;border-radius:38% 38% 65% 65%;transform:rotate(10deg);box-shadow:inset -6px 0 #c78e4b55}.crop-fruit.second,.crop-fruit.third{display:none}.crop-illustration.wheat .crop-fruit{height:68px;width:5px;background:#d5b86a;top:12px;left:48px}.crop-illustration.wheat .leaf{background:#e0c77c;width:16px;height:9px;left:34px;top:18px;box-shadow:-5px 15px #dfc576,4px 30px #dfc576}.crop-illustration.wheat .leaf-b{left:48px;top:24px;transform:rotate(75deg)}.crop-illustration.berry .crop-fruit{width:29px;height:28px;border-radius:45% 45% 60% 60%;background:#d98778;box-shadow:inset -5px -3px #b96c5c55;top:45px;left:27px}.crop-illustration.berry .crop-fruit.second{display:block;left:50px;top:39px;transform:scale(.8)}.crop-illustration.empty{transform:none}.crop-illustration.empty:after{content:'＋';position:absolute;left:30px;top:23px;font-size:32px;font-weight:300;color:#8e9d72}.crop-illustration.empty>*{display:none}.farm-seed-panel{background:#fffdf4;padding:22px;border:1px solid #e1e6d5;border-radius:14px}.farm-seed-panel h3{font-size:14px;color:#7c9276;margin-bottom:18px}.seed-choice{display:block;width:100%;text-align:left;padding:13px;border:1px solid #e6e9d8;border-radius:9px;background:#fafbef;margin-bottom:11px;color:#95a185;font-size:11px;cursor:pointer}.seed-choice b{display:block;font-size:13px;color:#7f9472;margin-bottom:6px}.seed-choice.active{background:#ebf3dc;border-color:#b8cd9c}.farm-seed-panel p{font-size:10px;color:#acb597;line-height:1.9;margin:18px 0}.farm-task-panel{margin-top:22px;background:#fffdf3;border-color:#dce6ce}.farm-task-panel h3{font-size:15px;color:#809675}.farm-task-panel .type-text{font-size:24px;color:#9ea88d}.farm-task-panel small{font-size:10px;color:#a8b295}.farm-task-panel .ghost-input{position:relative}.defense-shell{background:linear-gradient(#e8f2ed,#d9e9e4);border:1px solid #cddfd8;border-radius:20px;overflow:hidden;position:relative;min-height:500px}.defense-intro{padding:65px 30px;text-align:center}.defense-intro>span{font-size:60px;color:#95b5ad}.defense-intro h2{color:#72978c;font-size:25px;margin:20px 0 12px}.defense-intro p{font-size:12px;color:#97afa4;line-height:1.9;margin:0 auto 25px;max-width:480px}.defense-hud{display:flex;justify-content:space-between;padding:18px 24px;background:#fffdf1b8;border-bottom:1px solid #ccdcd1;color:#98a990;font-size:11px}.defense-hud b{color:#729a87;font:17px Consolas;margin-left:6px}.defense-field{height:360px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 5%,#f5f9e357,transparent 65%)}.defense-field:after{content:'';position:absolute;bottom:0;height:3px;background:#a1bba4;left:0;right:0}.defense-word{position:absolute;padding:10px 15px;font:16px Consolas;border:1px solid #bdd1bd;background:#f7fbecdd;color:#9eb094;border-radius:10px;box-shadow:0 5px 12px #829b8c12;transform:translateX(-50%);transition:background .1s}.defense-word.targeted{background:#fff9df;border-color:#d0c58c;color:#a69a67;box-shadow:0 0 0 3px #ded6a233}.defense-word.cleared{opacity:0;transform:translateX(-50%) scale(1.25);transition:.2s}.defense-typing{padding:17px 24px;background:#fffdf3;border-top:1px solid #d4e0cd}.defense-typing .type-text{font-size:27px;min-height:45px;color:#8fa58d;margin:0}.defense-typing>small{font-size:10px;color:#a6b59c}.defense-result{position:absolute;inset:0;display:grid;place-items:center;background:#d6e6daa8;backdrop-filter:blur(5px)}.defense-result>div{text-align:center;background:#fffdf1;border:1px solid #d9e2ca;border-radius:15px;padding:35px;width:min(420px,90%)}.defense-result h2{font-size:23px;color:#7d977b}.defense-result p{font-size:12px;color:#a2b093;margin:20px 0}.defense-result .btn{margin:5px}.arcade-source-note{font-size:9px;color:#a7b399;margin:16px 0;line-height:1.8}@media(max-width:1000px){.farm-board{padding:22px}.farm-grid{gap:12px}.farm-layout{grid-template-columns:1fr 200px}}
+.farm-cover{background:#dce9c9;position:relative}.farm-cover-sun{position:absolute;width:58px;height:58px;border-radius:50%;background:#f5e5ad;right:40px;top:21px}.farm-cover-hill{position:absolute;inset:44% -10% -25%;border-radius:50% 50% 0 0;background:#a9bf8f;transform:rotate(-8deg)}.farm-cover-crop{position:absolute;left:35%;top:19%;font:100px Georgia;color:#7c9c61;transform:rotate(-10deg);text-shadow:40px 15px #94ac70}.defense-cover{background:linear-gradient(#d8e9e3,#c1d9d1)}.defense-cover-word{position:absolute;left:25%;top:30%;padding:9px 17px;border-radius:8px;background:#f4f5de;border:1px solid #bfd0b5;color:#98a17a;font:19px Consolas;transform:rotate(-8deg)}.defense-cover-word.second{left:50%;top:57%;font-size:14px;transform:rotate(6deg);background:#e5eee1}.defense-cover-beam{position:absolute;bottom:0;left:44%;width:2px;height:32px;background:#e8f9d1;box-shadow:0 0 18px #f6ffed}.sidebar-tip{margin-top:22px}
+.legion-cover{background:linear-gradient(135deg,#b7d3c2,#d9c19a)}.legion-banner{position:absolute;top:35%;left:0;right:0;text-align:center;font:italic 44px Consolas;color:#f9f8e5;letter-spacing:4px;text-shadow:0 3px 8px #829b7f33}.legion-banner i{font:13px Consolas;letter-spacing:1px;color:#829884;vertical-align:middle;margin:0 12px}.legion-status{color:#465a49;font-size:12px;border-left:1px solid #d7e3cd;padding-left:14px}.shared-battle .live-mission{display:none}.shared-battle .moba-skills button[data-skill="b"]{display:none!important}.shared-battle #m-gold{color:#465a49}.shared-battle .daylight-map-caption>small{max-width:290px;line-height:1.9}
+
+/* 单词跑酷：把生存状态、当前目标和输入区放在第一阅读层。 */
+body[data-screen="defense"] .word-runner-screen { max-width: 1240px; margin: 0 auto; padding: 14px 18px 26px; }
+body[data-screen="defense"] .wr-intro {
+  max-width: 1120px;
+  border-color: #dce6d2;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #fffef7 0%, #f7f7e9 58%, #ecf4e5 100%);
+  box-shadow: 0 18px 42px #637d5214;
+}
+body[data-screen="defense"] .wr-intro h1 { color: #426c55; font-size: clamp(32px, 4vw, 43px); }
+body[data-screen="defense"] .wr-intro p { color: #425747; }
+body[data-screen="defense"] .wr-intro-notes span { border-color: #dce6d4; background: #fffef6; color: #465a45; }
+body[data-screen="defense"] #runner-start { box-shadow: 0 7px 18px #69986430; }
+body[data-screen="defense"] .wr-topline { padding: 0 3px 12px; }
+body[data-screen="defense"] .wr-mark { background: linear-gradient(145deg, #72a77b, #4d927e); box-shadow: 0 5px 12px #568b6929; }
+body[data-screen="defense"] .wr-title b { color: #416850; font-size: 17px; }
+body[data-screen="defense"] .wr-title small { color: #465a45; }
+body[data-screen="defense"] .wr-hud { gap: 8px; }
+body[data-screen="defense"] .wr-hud>span {
+  min-width: 82px;
+  padding: 8px 12px;
+  border-color: #dce6d4;
+  border-radius: 12px;
+  background: #fffef7;
+  box-shadow: 0 4px 12px #647b540b;
+}
+body[data-screen="defense"] .wr-hud small { color: #465a45; }
+body[data-screen="defense"] .wr-hud b { color: #365943; font-size: 19px; }
+body[data-screen="defense"] #runner-distance { color: #315d48; font-size: 22px; }
+body[data-screen="defense"] #runner-combo { color: #674d1d; font-size: 22px; }
+body[data-screen="defense"] #runner-speed { color: #365943; font-size: 21px; }
+body[data-screen="defense"] .wr-hud>span:last-child {
+  min-width: 112px;
+  border-color: #efd5c1;
+  background: #fff4e9;
+}
+body[data-screen="defense"] .wr-hud>span:last-child small { color: #783e30; }
+body[data-screen="defense"] #runner-lives {
+  color: #963f2c;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+body[data-screen="defense"] .wr-stage-wrap {
+  border-color: #d5e1d0;
+  border-radius: 20px;
+  background: #e9f0df;
+  box-shadow: 0 14px 32px #60775117;
+}
+body[data-screen="defense"] .wr-stage { background: #e8efdf; }
+body[data-screen="defense"] .wr-scene-label {
+  border-color: #d9e4d3;
+  border-radius: 10px;
+  background: #fffef2e8;
+  box-shadow: 0 5px 16px #596d4b14;
+}
+body[data-screen="defense"] .wr-scene-label span { color: #465a45; }
+body[data-screen="defense"] .wr-scene-label b { color: #365943; }
+body[data-screen="defense"] .wr-target-card {
+  min-width: 190px;
+  padding: 12px 15px;
+  border-color: #e5d7b5;
+  border-radius: 14px;
+  background: #fffdf1ec;
+  box-shadow: 0 8px 21px #5b68471a;
+}
+body[data-screen="defense"] .wr-target-card.is-hot { border-color: #c5aa69; }
+body[data-screen="defense"] .wr-target-card small { color: #465a45; }
+body[data-screen="defense"] .wr-target-card strong {
+  margin: 5px 0;
+  color: #315841;
+  font-size: clamp(22px, 2.5vw, 29px);
+  letter-spacing: 1px;
+}
+body[data-screen="defense"] .wr-target-card em { color: #674d1d; }
+body[data-screen="defense"] .wr-stage-legend { gap: 9px; padding: 9px 14px; color: #465a45; background: #fffef5; }
+body[data-screen="defense"] .wr-typing-panel {
+  margin-top: 12px;
+  padding: 17px 21px 13px;
+  border-color: #d9e4d1;
+  border-radius: 17px;
+  background: linear-gradient(110deg, #fffef6, #f8f8ed);
+  box-shadow: 0 9px 24px #596d4b0c;
+}
+body[data-screen="defense"] .wr-typing-heading .wr-kicker { color: #62552f; }
+body[data-screen="defense"] .wr-typing-heading b { color: #365943; font-size: 16px; }
+body[data-screen="defense"] .wr-typing-heading small { color: #465a45; }
+body[data-screen="defense"] .wr-type-text {
+  min-height: 56px;
+  margin: 9px 0 4px;
+  color: #334c3a;
+  font-size: clamp(25px, 3vw, 34px);
+  line-height: 1.7;
+  letter-spacing: 1.2px;
+}
+body[data-screen="defense"] .wr-type-text .c-todo { color: #445848; }
+body[data-screen="defense"] .wr-type-text .c-done { color: #34704e; }
+body[data-screen="defense"] .wr-type-text .c-cur {
+  color: #286d5f;
+  background: #e3f1d9;
+  box-shadow: inset 0 -3px #54a77e;
+}
+body[data-screen="defense"] .wr-type-text .c-shake { color: #873f30; background: #f8dfd2; }
+body[data-screen="defense"] .wr-type-footer { border-color: #e7ebdd; color: #465a45; }
+body[data-screen="defense"] .wr-type-footer span:last-child { color: #365943; font-weight: 700; }
+body[data-screen="defense"] .wr-intro .btn:focus-visible,
+body[data-screen="defense"] .wr-type-text:focus-visible { outline-color: #63a27b; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-screen="defense"] .wr-target-card,
+  body[data-screen="defense"] .wr-hud>span { transition: none; }
+}
+
+/* The skills and stats sit below the battlefield, so the center stays clear. */
+body[data-screen="race"][data-game="moba"] #moba-hud {
+  background: var(--battle-paper) !important;
+  border-color: var(--battle-line) !important;
+  padding: 8px 12px !important;
+  box-shadow: 0 3px 12px #34443112;
+}
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-bars { gap: 6px 12px; }
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-bars .chip,
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-hero-health>span {
+  color: var(--battle-muted);
+  font-size: 12px;
+}
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-bars .chip { min-width: auto; }
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-bars .chip b { color: var(--battle-ink); }
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-bars .chip.danger b { color: var(--battle-clay); }
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-skills { gap: 6px; }
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-skills button {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 2px 6px;
+  width: auto;
+  height: auto;
+  min-width: 0 !important;
+  min-height: 47px !important;
+  padding: 5px 8px !important;
+  border-color: var(--battle-line);
+  background: #f4f6eb;
+  color: var(--battle-ink);
+  box-shadow: none;
+}
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-skills button.skill-ready {
+  border-color: #83a17e;
+  background: var(--battle-sage-bg);
+}
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-skills button:is(.ultimate, [data-skill="b"]) {
+  border-color: #ca9d8a !important;
+  background: var(--battle-clay-bg) !important;
+}
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-skills button.skill-cooling {
+  border-color: #c8c7b7 !important;
+  background: #f0efe5 !important;
+}
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-skills button strong {
+  grid-area: 1 / 1;
+  color: var(--battle-ink);
+  font-size: 13px;
+}
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-skills button small {
+  grid-area: 2 / 1 / 3 / -1;
+  color: var(--battle-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: normal;
+}
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-skills button>b {
+  position: static;
+  grid-area: 1 / 2;
+  color: var(--battle-sage) !important;
+  font-size: 12px !important;
+}
+body[data-screen="race"][data-game="moba"] #moba-hud .moba-skills button.skill-cooling>b {
+  color: var(--battle-clay) !important;
+}
+
+

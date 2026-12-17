@@ -1,0 +1,16 @@
+.coin-exchange-card{position:relative;width:min(540px,92vw);padding:36px 38px 30px;border:1px solid #cdd9bc;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#f7f7dd 0,#fbf8e9 48%,#eff3df 100%);box-shadow:0 22px 70px #243b2b38,inset 0 0 0 5px #fffdf5;color:#405543;text-align:center}
+.coin-exchange-close{position:absolute;right:14px;top:12px;border:0;background:#e8eddb;color:#587257;border-radius:50%;width:34px;height:34px;font-size:22px;cursor:pointer}
+.coin-exchange-mark{display:inline-block;padding:5px 13px;border-radius:99px;background:#e9efdc;color:#7e936e;font:800 11px/1.4 system-ui;letter-spacing:.12em}
+.coin-exchange-card h2{margin:13px 0 7px;color:#496a53;font-size:25px;letter-spacing:.04em}
+.coin-exchange-card>p{margin:0 auto;color:#71856e;font-size:13px;line-height:1.7}
+.coin-exchange-balance{display:flex;align-items:center;justify-content:center;gap:13px;margin:25px 0 18px;padding:18px 20px;border:1px solid #e0e5ce;border-radius:17px;background:#ffffffc9;box-shadow:0 5px 15px #58694412}
+.coin-exchange-balance img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 3px #263b2424)}
+.coin-exchange-balance span{display:grid;gap:4px;text-align:left}
+.coin-exchange-balance span b{color:#42634b;font:900 24px/1.1 'Noto Sans SC',system-ui}
+.coin-exchange-balance span small{color:#82927d;font-size:11px}
+.coin-exchange-balance>i{color:#b19a5d;font:900 24px/1 system-ui}
+.coin-exchange-rate{padding:11px 14px;border:1px dashed #d6c58e;border-radius:12px;background:#fff7dc;color:#816d39;font-size:13px;font-weight:750}
+#coin-exchange-status{min-height:20px;margin:12px 0 3px;color:#6e826a;font-size:12px}
+.coin-exchange-actions{display:flex;justify-content:center;gap:10px;margin-top:17px}
+.coin-exchange-actions .btn{min-width:128px;margin:0}
+.coin-exchange-actions .btn:disabled{opacity:.48;cursor:not-allowed}

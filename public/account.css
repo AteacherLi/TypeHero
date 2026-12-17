@@ -1,0 +1,16 @@
+.account-strip{display:flex;align-items:center;gap:9px;margin-top:7px;font-size:9px;color:#91a18d}.account-login-button{font:inherit;color:#6d8e80;background:#eef4e8;border:1px solid #dce6d4;border-radius:7px;padding:5px 9px;cursor:pointer}.student-login-panel{width:min(440px,94vw);padding:31px}.student-login-panel h2{font-size:23px;margin:12px 0;color:#5c7568}.student-login-panel p{line-height:1.9;color:#97a38e;font-size:12px}.student-login-panel label{display:block;font-size:11px;color:#899780;margin:19px 0 8px}.student-login-panel input{padding:12px;border:1px solid #dce4d3;border-radius:8px;background:#f8faef;color:#5a7061;width:100%;font:inherit}.student-login-panel .form-actions{justify-content:space-between}.student-login-panel .err{font-size:11px;color:#b87966;margin-top:10px;min-height:17px}.account-summary{padding:18px;background:#f2f6e8;border:1px solid #e3ead6;border-radius:10px;margin:19px 0;color:#83977a;font-size:12px}.account-summary strong{display:block;font-size:17px;color:#65866b;margin-bottom:9px}.account-summary small{font-size:10px}.account-note{font-size:10px;color:#a4af98;line-height:1.8}.initial-password-note{background:#fbf3da;padding:10px;border-radius:8px;color:#ae9966;font-size:11px;margin:13px 0}.admin-account-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}.admin-account-tools input{max-width:90px;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2)}.credential-output{max-height:230px;overflow:auto;white-space:pre-wrap;background:#f4f7eb;border:1px solid #e0e9d1;padding:15px;font:12px Consolas;color:#77906d;border-radius:8px;margin:15px 0}.account-table-wrap{max-height:360px;overflow:auto}.account-table-wrap table{min-width:480px}#account-status{color:#859976;font-size:11px;line-height:1.9}body[data-screen="race"] .account-strip{display:none}
+
+/* 短屏内滚动；已在游客模式时提供返回按钮。 */
+#student-login-modal .student-login-panel {
+  max-height: calc(100svh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#student-login-modal .student-guest-actions { margin-top: 12px; }
+#student-login-modal .form-actions { justify-content: flex-end; }
+#student-login-modal .stay-guest-button { display: none; }
+body:has(#guest-exit-button:not(.hidden)) #student-login-guest { display: none; }
+body:has(#guest-exit-button:not(.hidden)) #student-login-modal .stay-guest-button { display: inline-flex; }
+#guest-entry-button, #guest-exit-button { white-space: nowrap; }
+#guest-entry-button, #guest-exit-button, #student-account-button { min-height: 32px; }
+#guest-entry-button, #guest-exit-button { color: #405d49; border-color: #adc3ae; }

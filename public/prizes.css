@@ -1,0 +1,7 @@
+#screen-home .game-card,#lesson-list .lesson-card{position:relative}
+#app .prize-tag{position:absolute;z-index:3;right:7px;top:6px;display:inline-flex;align-items:center;gap:4px;line-height:1.25;padding:4px 8px;border:1.5px solid #7b5220;border-radius:11px 11px 3px 11px;box-shadow:0 2px 0 #7b5220;background:#fff0ae;color:#684313;font-size:14px;font-weight:800;transform:rotate(2deg);white-space:nowrap}
+#app .prize-tag:before{content:'★';color:#c57812}
+#app .game-locked .prize-tag{display:none}
+#app #lesson-list .lesson-card>.prize-tag{top:9px;right:10px}
+#app #lesson-list .lesson-card>.no{padding-top:20px}
+#screen-home .cup-board:not(:empty){max-height:145px}

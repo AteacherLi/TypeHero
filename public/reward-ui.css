@@ -1,0 +1,136 @@
+/* Shared panda-notebook reward shop and teacher image editor. */
+#reward-book {
+  width: min(1120px, calc(100vw - 64px));
+  max-width: none; margin:auto;
+  max-height: min(900px, calc(100vh - 56px));
+  padding: 0;
+  overflow: visible;
+  color: #514b43;
+  border: 0;
+  border-radius: 28px;
+  background: transparent;
+  box-shadow: 0 28px 90px #3e2c4960;
+}
+#reward-book::backdrop { background: #302b3ab8; backdrop-filter: blur(7px); }
+.reward-paper {
+  max-height: min(900px, calc(100vh - 56px));
+  overflow: hidden; overflow-wrap:anywhere;
+  border: 2px solid #e4d7aa;
+  border-radius: 28px;
+  background: #fffdf4 url("assets/lobby/panda-hero.svg") no-repeat right -95px top -130px / 390px auto;
+  box-shadow: inset 0 0 0 7px #fffdf1, 0 12px 0 #d8c99a;
+}
+.reward-paper > header {
+  position: relative;
+  display: grid;
+  grid-template-columns: 78px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 25px 70px 20px;
+  border-bottom: 1px dashed #dccfa8;
+  background: linear-gradient(90deg, #fffdf5f5 0%, #fffdf5e8 68%, #fffdf580 100%);
+}
+.reward-paper > header > img { filter: drop-shadow(0 4px 3px #6b5c3925); }
+.reward-paper h2 { margin: 0; color: #526d47; font-size: 29px; letter-spacing: 2px; }
+#reward-balance {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border: 1px solid #f0dc98;
+  border-radius: 999px;
+  background: #fff5ce;
+  color: #8b6b26;
+  font-size: 14px;
+  font-weight: 700;
+}
+#reward-balance img { width: 30px; height: 30px; object-fit: contain; }
+#reward-balance b { font-size: 22px; }
+#reward-close {
+  position: absolute;
+  top: 12px;
+  right: 13px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #e5dcc7;
+  border-radius: 50%;
+  background: #fffef9;
+  color: #817a69;
+  font-size: 24px;
+  cursor: pointer;
+}
+#student-reward-shop {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  max-height: min(650px, calc(100vh - 230px));
+  min-height: 240px;
+  overflow: auto;
+  padding: 26px 30px;
+  overscroll-behavior: contain;
+  scrollbar-color: #c4b586 #f6f0df;
+}
+#student-reward-shop > p { grid-column: 1/-1; align-self: center; text-align: center; color: #857d68; font-size: 17px; }
+#student-reward-shop > article {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid #e7dfc9;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 0 #eee7d5;
+  transition: transform .18s, box-shadow .18s;
+}
+#student-reward-shop > article:hover { transform: translateY(-3px); box-shadow: 0 8px 15px #6a5c2a16; }
+#student-reward-shop > article > img {
+  width: 100%;
+  height: 148px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: linear-gradient(140deg, #f5f4e9, #faf4df);
+}
+#student-reward-shop > article h3 { margin: 13px 2px 5px; color: #4f6946; font-size: 17px; }
+#student-reward-shop > article p { min-height: 38px; margin: 0 2px 8px; color: #857f72; font-size: 12px; line-height: 1.6; }
+#student-reward-shop > article strong {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  color: #9a7426;
+  font-size: 16px;
+}
+#student-reward-shop > article strong small { color: #989181; font-size: 11px; font-weight: 500; }
+#student-reward-shop > article button {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 11px;
+  background: #718f61;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#student-reward-shop > article button:hover:not(:disabled) { background: #5f7d50; }
+#student-reward-shop > article button:disabled { background: #e9e6dc; color: #999486; cursor: not-allowed; }
+.reward-paper > footer { min-height: 36px; padding: 0 32px 17px; color: #71855f; font-size: 13px; }
+.teacher-shop-item { grid-template-columns: minmax(180px,1.2fr) minmax(200px,2fr) 105px 105px 55px auto !important; }
+.teacher-shop-image { grid-column: 1/-1; display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid #e4dfd2; border-radius: 12px; background: #fffdf6; }
+.teacher-shop-image-preview { width: 112px; height: 92px; flex: none; object-fit: contain; border: 1px solid #eee8d8; border-radius: 9px; background: #f7f5ed; }
+.teacher-shop-image-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.teacher-shop-image-controls small { flex-basis: 100%; color: #807a6c; }
+.teacher-shop-image-upload, .teacher-shop-image-remove { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; padding: 0 13px; border: 1px solid #d9d1bd; border-radius: 8px; background: white; color: #526b48; cursor: pointer; }
+.teacher-shop-image-upload input { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden; clip-path: inset(50%); }
+.teacher-shop-image-upload:focus-within { outline: 3px solid #b7a5f1; outline-offset: 3px; }
+.teacher-shop-image-upload[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+.teacher-shop-image-remove[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { #student-reward-shop > article { transition: none; } }
+
+#student-classroom-progress {grid-template-columns:1fr}
+#reward-book button:focus-visible{outline:3px solid #2d653a;outline-offset:2px}

@@ -1,0 +1,19 @@
+.rf-hud{position:absolute;right:14px;top:240px;z-index:7;width:210px;padding:10px;border-radius:12px;background:#fffbe9d9;border:1px solid #e3d9b5;color:#465c4b;font-size:12px;backdrop-filter:blur(8px);pointer-events:none;box-shadow:0 6px 20px #4a5a3a22}
+.rf-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.rf-head b{font-size:13px}.rf-head span{font-size:10px;color:#80917f}
+.rf-row{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;padding:4px 6px;border-radius:7px}
+.rf-row.is-me{background:#d9efe4;color:#27634f;font-weight:600}
+.rf-rank{font:11px Consolas,monospace;color:#7d9283}
+.rf-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-val{font:10px Consolas,monospace;font-style:normal;color:#6e8a76}
+.rf-rail{grid-column:2/4;height:2px;border-radius:2px;background:#dfe5cf;overflow:hidden;display:block}.rf-rail>i{display:block;height:100%;background:#7fbfa6;transition:width .25s}.is-me .rf-rail>i{background:#3f9d80}
+.rf-gap{text-align:center;color:#9aa890;line-height:.8}
+.rf-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(340px,88%);padding:22px 22px 18px;border-radius:18px;background:#fffbe9;border:1px solid #e3d9b5;box-shadow:0 20px 60px #3a4a2a40;text-align:center;overflow:hidden;animation:rf-pop .45s cubic-bezier(.2,1.3,.4,1)}
+.rf-kicker{font-size:11px;letter-spacing:4px;color:#8c9c83}.rf-title{margin:4px 0 14px;font-size:38px;color:#2f8068}
+.rf-stats{display:flex;justify-content:center;gap:22px;margin-bottom:14px}.rf-stat b{display:block;font:22px Consolas,monospace;color:#3f5a47}.rf-stat span{font-size:11px;color:#80917f}
+.rf-final-list{max-height:200px;overflow:auto;text-align:left;margin-bottom:12px}
+.rf-close{border:0;border-radius:999px;padding:8px 26px;background:#52ae91;color:#fff;font-size:14px;cursor:pointer}
+.rf-conf{position:absolute;top:-10px;width:7px;height:12px;border-radius:2px;opacity:0;animation:rf-fall 2.2s ease-in forwards}
+@keyframes rf-pop{from{transform:translate(-50%,-40%) scale(.8);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes rf-fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),360px) rotate(540deg)}}
+
+@media(prefers-reduced-motion:reduce){.rf-card,.rf-conf{animation:none}}

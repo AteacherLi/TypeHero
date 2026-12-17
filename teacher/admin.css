@@ -1,0 +1,16 @@
+.arcade-upload-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px}.arcade-upload-grid label{display:grid;gap:6px;color:var(--muted);font-size:12px}.arcade-upload-grid input{width:100%;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);font:inherit}.arcade-admin-cover{width:56px;height:40px;object-fit:cover;border-radius:6px;vertical-align:middle}#page-arcade .room-table td b,#page-arcade .room-table td small{display:block}#page-arcade .room-table td small{font-size:11px;color:var(--muted);margin-top:4px}.teacher-arcade-window{width:min(1320px,94vw);height:min(900px,90vh);margin:5vh auto;padding:0;overflow:hidden}.teacher-arcade-toolbar{height:48px;display:flex;align-items:center;gap:15px;padding:0 14px;background:#eef3e2}.teacher-arcade-toolbar strong{flex:1}.teacher-arcade-toolbar span{font:800 20px Consolas;color:#9b7631}.teacher-arcade-window iframe{width:100%;height:calc(100% - 48px);border:0;background:#111}
+
+#page-arcade .panel{margin-bottom:20px}
+#page-arcade .arcade-upload-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#page-arcade .arcade-upload-grid label{color:var(--pen);font-size:15px;font-weight:650;min-width:0}
+#page-arcade .arcade-upload-grid :is(input,select){width:100%;height:44px;font-weight:500;font-size:15px;min-width:0;border:1px solid #bfbdad;border-radius:10px;padding:8px;background:#fff}
+#page-arcade .arcade-admin-cover{width:74px;height:64px;border-radius:10px}
+#page-arcade .room-table small{font-size:14px}
+#page-arcade .room-table td{overflow-wrap:anywhere;max-width:235px}
+#page-arcade .room-table td:last-child{max-width:none;white-space:nowrap}
+#points-adjust-panel .admin-account-tools{display:flex;gap:12px;flex-wrap:wrap}
+#points-adjust-panel :is(input,select){font:inherit;padding:9px;border:1px solid var(--line);border-radius:9px;max-width:320px}
+#points-adjust-panel #points-adjust-amount{width:180px}
+#points-adjust-status{width:100%;font-size:15px;color:var(--pen)}
+#teacher-arcade-modal:not(.hidden){position:fixed;inset:0;display:grid;place-items:center;background:#131427ab;z-index:100}
+#teacher-arcade-modal .teacher-arcade-window{margin:auto;padding:0;overflow:hidden;max-width:95vw}

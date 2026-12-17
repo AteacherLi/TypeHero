@@ -1,0 +1,138 @@
+/* 熊猫手账：导航、纸张和按钮共用一套墨色。游戏画面本身保留场景配色。 */
+:root {
+  --pen:#292640;--paper:#fffef8;--blue:#325ed9;--honey:#ffe381;
+  --ink:var(--pen);--muted:#535671;--accent:var(--blue);--accent-soft:#e9edff;
+  --surface:var(--paper);--surface-2:#f8f6ee;--line:#dbd8ca;
+  --stamp:3px 4px 0 var(--pen);
+}
+html[data-look=note] body[data-screen],body.admin-page {
+  background-color:#fffbee;background-image:radial-gradient(#dbcfa48c 1px,transparent 1.3px);background-size:19px 19px;
+  color:var(--pen);--accent:var(--blue);--ink:var(--pen);--muted:#535671;
+}
+body[data-screen] :is(.workspace,main,#app){background:transparent}
+body[data-screen] .page-intro h1,body[data-screen] .panel :is(h2,h3),body[data-screen] .setup-preview h1{color:var(--pen)}
+body[data-screen] :is(.page-intro,.setup-preview,.lesson-card) p{color:#52506b;font-size:15px;line-height:1.7}
+body[data-screen] :is(.panel,.lesson-card,.setup-preview,.room-card,.modal-card,.stat-card,.wr-intro),
+.admin-page :is(.panel,.stat-card),#contacts,.inline-lesson {
+  background:var(--paper)!important;border:2px solid var(--pen)!important;border-radius:18px;
+  box-shadow:var(--stamp)!important;color:var(--pen)
+}
+body :is(.panel,.form-actions,.modal,.page-intro,.wr-intro,.inline-lesson,.lobby-tools,.lesson-card) .btn.primary,
+.admin-page .btn.primary,#screen-home .th-buttons button:first-child {
+  background:var(--blue)!important;color:white!important;border:2px solid var(--pen);
+  border-radius:12px;box-shadow:1px 3px var(--pen);font-weight:700
+}
+body :is(.panel,.form-actions,.page-intro,.wr-intro,.lobby-tools) .btn.ghost,.admin-page .btn.ghost,#screen-home .th-buttons button+button {
+  color:var(--pen);background:#fffef8;border:1.5px solid var(--pen);box-shadow:1px 2px var(--pen);border-radius:11px
+}
+body .seg{background:#f1efe6;border-radius:12px;max-width:100%;flex-wrap:wrap}
+body .seg button{color:#45445d;font-weight:620;font-size:14px;overflow-wrap:anywhere}
+body .seg button.on,#runner-intro [aria-pressed=true]{background:#ffdf75!important;color:var(--pen)!important;border-radius:9px;box-shadow:inset 0 0 0 1.5px var(--pen)}
+body button:not(:disabled){cursor:pointer}
+body :is(button,a,summary):focus-visible{outline:3px solid #2568f1;outline-offset:4px}
+body .btn.primary:enabled:active,#screen-home .th-buttons button:active{transform:translateY(2px);box-shadow:none}
+.points-chip img{width:34px;height:34px;filter:drop-shadow(0 2px 1px #64452234)}
+.points-chip b{font-size:21px}.points-chip span{font-size:14px;border-left:1px dashed #30294080;padding-left:10px}
+#screen-home #exchange-coins[hidden]{display:none}
+#exchange-coins:disabled{opacity:.6}
+#screen-home .th-school{color:#52506b;flex-wrap:wrap;overflow-wrap:anywhere}
+#screen-home .th-school img{border-radius:50%;object-fit:contain;background:white}
+#screen-home .th-school b{color:var(--pen)}
+#screen-setup .setup-preview{display:block;position:relative;padding:17px 17px 24px;min-width:0}
+#screen-setup .setup-panel{min-width:0}
+.inline-lesson:before,.login-panel:before {
+  content:'';width:98px;height:26px;background:repeating-linear-gradient(120deg,#ffdf7bce 0 7px,#ffeda8d9 7px 13px);
+  position:absolute;top:-13px;left:calc(50% - 49px);transform:rotate(-4deg);z-index:1
+}
+#screen-setup #setup-art,.arena-preview{display:block;width:100%;height:auto;aspect-ratio:64/35;object-fit:cover;border-radius:12px;border:1.5px solid var(--pen);margin:0 auto 15px;min-height:0}
+#screen-setup .setup-tip,#mission-line{color:#334569;background:#f0f3ff;border-radius:10px;font-size:14px;line-height:1.65;padding:10px 14px;margin:10px 0 0}
+#screen-setup .setup-preview h1{overflow-wrap:anywhere}
+#screen-setup .setup-panel .form-actions{flex-wrap:wrap;gap:10px}
+#screen-setup #moba-workshop{border:none;background:none;padding:0}
+#screen-setup #mission-line{background:#fff3c8;margin:8px 0}
+#screen-setup #moba-doctrine{max-width:100%;height:40px;color:var(--pen);background:white;border-radius:8px}
+#screen-lobby .room-card{min-width:0;overflow:hidden}
+#room-preview,#create-preview{max-width:550px;margin:14px auto 20px}
+#runner-intro{--wr-green:var(--blue);--wr-ink:var(--pen);--wr-paper:var(--paper);--wr-line:#d5d5e8}
+#runner-intro h1{color:var(--pen)}
+#runner-intro .wr-logo{object-fit:contain;width:145px;height:110px}
+#runner-intro .wr-leaderboard{background:#f0f3ff;border:1.5px solid var(--pen)}
+#screen-practice .th-link{background:var(--honey);border:1px solid var(--pen);padding:5px 11px;color:var(--pen);border-radius:9px;vertical-align:middle}
+.inline-lesson{position:fixed;top:clamp(68px,12vh,120px);right:max(16px,5vw);width:min(385px,calc(100vw - 32px));z-index:1200;max-height:75dvh;overflow:auto;padding:16px 22px 22px;line-height:1.65}
+.inline-lesson header,.admin-brandbar{display:flex;gap:12px;align-items:center;font-weight:800}
+.inline-lesson header img{width:78px;height:64px;object-fit:contain}
+.inline-lesson header button,#contacts form button{border:0;background:transparent;font-size:27px;color:var(--pen);width:36px;margin-left:auto}
+.inline-lesson section{padding:12px 0;border-top:1px dashed #c8c4b9}
+.inline-lesson section b{font-size:16px;color:#274bb5}
+.inline-lesson section p{font-size:15px;color:var(--pen);margin-top:3px}
+.inline-lesson>button{width:100%}
+/* 农场：独立悬浮工具，不给地块与房屋另套边框。 */
+#screen-farm #farm-board{border:0!important;border-radius:22px;box-shadow:0 5px 14px #45351d24;min-height:clamp(375px,calc(100dvh - 190px),950px)!important}
+#farm-world-note{display:none}
+#farm-board .farm-hud{gap:12px;top:18px;left:20px;right:215px}
+#farm-board .farm-view-tools,#farm-board .farm-toolbelt{background:none!important;box-shadow:none!important;border:none!important;padding:0;gap:11px}
+#farm-board .farm-toolbelt{bottom:22px;left:20px}
+#farm-board .farm-chip,#farm-board .farm-view-tools button,#farm-board .farm-toolbelt .farm-tool {
+  color:#49351d!important;background:linear-gradient(#fffef8,#ffefc3)!important;
+  border:1.5px solid #785126!important;box-shadow:inset 0 2px white,inset 0 -3px #ffe2a0,0 3px #ad7438,0 6px 8px #4123104a!important;
+  border-radius:18px;font-weight:740;transition:transform .14s ease
+}
+#farm-board .farm-chip{gap:6px;padding:3px 13px 4px 4px;min-height:38px;overflow:visible}
+#farm-board .farm-chip .farm-icon{width:32px;height:32px;margin:-3px 0 -3px -6px}
+#farm-board .farm-chip select{color:inherit;background:none;border:none;font-size:14px}
+#farm-board .farm-icon{filter:drop-shadow(0 3px 2px #54382136)}
+#farm-board .farm-view-tools{display:flex;overflow:visible}
+#farm-board .farm-view-tools button{padding:7px 10px!important;min-width:34px}
+#farm-board .farm-toolbelt .farm-tool{min-width:62px;min-height:64px;border-radius:19px;padding:0 5px 6px}
+#farm-board .farm-toolbelt .farm-tool span{font-weight:740;line-height:1.3}
+#farm-board .farm-tool .farm-icon{height:48px;width:48px;margin-top:-9px}
+#farm-board .farm-toolbelt .farm-tool:is(.active,:hover),#farm-board .farm-view-tools button:hover,#farm-board .farm-pet-entry:hover{transform:translateY(-4px);background:linear-gradient(#fff7a0,#ffd057)!important}
+#farm-board .farm-modal{border-radius:22px;border:2px solid var(--pen);background:var(--paper);box-shadow:3px 5px var(--pen),0 12px 30px #33271340;top:78px;bottom:18px;right:18px}
+#farm-board .fm-head{background:#ffe381;color:var(--pen);border-radius:20px 20px 0 0;border-bottom:2px solid var(--pen)}
+#farm-board .farm-pet-card .farm-pet-face{width:68px;height:68px;max-width:100%;margin:auto;object-fit:contain}
+#farm-board .farm-pet-card small{font-size:13px}
+#farm-board .farm-pet-shelf .farm-pet-card[aria-current]{background:#ddf6cf;border-color:#418650;box-shadow:0 3px #3b6135}
+/* 教师工作台 */
+.admin-page{padding:0 18px 76px;font-size:15px}
+.admin-brandbar{max-width:1040px;margin:auto;padding:14px 0;border-bottom:2px dashed #bdb8aa;font-size:19px}
+.admin-page .admin-wrap{max-width:1040px}
+.admin-page .login-panel{position:relative;text-align:center;max-width:445px;padding:24px 28px;margin:7vh auto 24px}
+.login-panda{display:block;width:185px;height:134px;object-fit:contain;margin:0 auto 8px}
+.admin-page .login-panel input{height:46px;font-size:16px;background:white}
+.admin-page .login-panel .btn{height:45px;font-size:17px}
+.contact-open{display:grid;width:100%;justify-items:center;gap:6px;background:none;border:0;border-top:1px dashed #b9b5a9;margin-top:27px;padding:17px 0 0;color:var(--blue);font-size:16px}
+.contact-open span,#contacts p{font-size:14px;color:var(--muted);line-height:1.7}
+#contacts{width:min(760px,94vw);max-height:92dvh;margin:auto;padding:23px;text-align:center}
+#contacts::backdrop{background:#1c1c36a8}
+#contacts form{float:right}
+.contact-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:15px}
+.contact-pair a{color:var(--blue);text-decoration:none}
+.contact-pair img{display:block;background:white;border-radius:10px;width:100%;height:min(52dvh,425px);object-fit:contain;margin-bottom:10px}
+.admin-page .panel{margin-top:22px;padding:22px;overflow-x:auto}
+.admin-page .login-panel{overflow:visible}
+.admin-page .cards{margin-top:20px}
+.admin-page .stat-card .label,.admin-page .room-table,.admin-page .hint{font-size:14px;color:#484669}
+.admin-page #identity-panel h2{display:inline-block;font-size:19px;background:linear-gradient(transparent 60%,#ffeda8 60%)}
+.identity-fields,.chapter-card{display:grid;gap:16px;align-items:center;margin:15px auto;grid-template-columns:1fr 1fr auto}
+#identity-panel label{display:grid;gap:6px;min-width:0;font-weight:650}
+#identity-panel :is(input,textarea,select){width:100%;min-width:0;border:1px solid #a7a6b7;background:white;padding:9px;border-radius:9px;font:inherit;font-weight:500;font-size:15px}
+#identity-panel .crest-upload{display:flex;align-items:center;position:relative;cursor:pointer;color:#3157bd}
+.crest-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.crest-upload:focus-within{outline:2px solid var(--blue)}
+.crest-upload img{border-radius:50%;object-fit:contain}
+#lesson-editor summary{cursor:pointer;color:#244ab5;font-size:17px;padding:10px 0;font-weight:750}
+.chapter-card{grid-template-columns:repeat(4,minmax(0,1fr));border:1px dashed #a7a6b7;padding:14px;border-radius:14px;background:#f7f7fd}
+.chapter-card legend{font-weight:700;color:#274bb5}
+.chapter-card label:has(textarea){grid-column:span 2}
+.chapter-card textarea{resize:vertical;min-height:78px}
+#identity-panel .form-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+#publish-status{margin-top:12px;color:#264fa8}
+@media(max-width:1024px){
+ #farm-board .farm-hud{right:205px;gap:7px}
+ #screen-setup .setup-layout{gap:18px}
+ #screen-setup .setup-panel{padding:16px}
+ #screen-setup .form-row{flex-wrap:wrap}
+}
+
+@media(prefers-reduced-motion:reduce){#farm-board .farm-toolbelt .farm-tool{transition:none}}
+

@@ -1,0 +1,33 @@
+{
+  "name": "typing-arena",
+  "version": "5.0.1",
+  "license": "Zlib",
+  "repository": "github:tuocheng2/TypeHero",
+  "description": "面向信息科技课堂的离线打字游戏平台",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js",
+    "test:learning": "node scripts/test-learning.cjs",
+    "test:typing": "node scripts/test-typing.js",
+    "pack": "node scripts/package.js",
+    "test:battle": "node scripts/test-battle.mjs",
+    "test:arcade": "node scripts/test-arcade-library.cjs && node scripts/test-arcade-network.cjs",
+    "test:accounts": "node scripts/test-accounts.cjs && node scripts/test-class-import.cjs && node scripts/test-account-password-migration.cjs && node scripts/test-account-network.cjs",
+    "test:siege": "node scripts/test-siege.cjs",
+    "test:progression": "node scripts/test-progression.cjs",
+    "test:runner": "node scripts/test-runner.cjs",
+    "test:classroom": "node scripts/test-classroom-network.cjs",
+    "test:1000": "node scripts/test-1000.cjs",
+    "test:race1000": "node scripts/test-race-1000.cjs",
+    "test:visual": "node scripts/test-runner.cjs && node scripts/test-moba-lite.mjs && node scripts/test-grove.mjs"
+  },
+  "dependencies": {
+    "pinyin-pro": "^3.29.5",
+    "three": "^0.187.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

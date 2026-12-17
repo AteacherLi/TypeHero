@@ -1,0 +1,50 @@
+:root{--typeface:"Noto Sans SC Variable","PingFang SC","Microsoft YaHei",sans-serif}
+html,body,body *,body *::before,body *::after{font-family:var(--typeface)!important}
+body{font-synthesis:none;text-rendering:optimizeLegibility}
+button,input,select,textarea{font-variant-numeric:tabular-nums}
+#farm-board .fm-body .fm-board-title{font-size:18px;letter-spacing:.04em;font-weight:680}
+#farm-board .fm-market-headline strong{font-size:26px;font-weight:740}
+#farm-board .fm-title,#farm-board .fm-body h3{font-size:17px;font-weight:700}
+#farm-board .fm-body,#farm-board .farm-chip,#farm-board .farm-tool span{font-size:14px;line-height:1.5;font-weight:560}
+#farm-board .fm-body :is(b,button,strong):not(.fm-market-headline strong){font-size:14px;font-weight:650}
+#farm-board .farm-task-float .type-text{font-size:21px;letter-spacing:.03em;line-height:1.75}
+#farm-board .farm-task-float .type-text rt{font-size:13px}
+#farm-board .fm-chalk-chart text{font-weight:550}
+#screen-race .race-text rt,#screen-practice rt{letter-spacing:0}
+/* Context cues occupy the existing controls, not a floating instruction panel. */
+#farm-board[data-hover=shop] .farm-tool:first-child,
+#farm-board[data-hover=market] .farm-tool[data-building=market],
+#farm-board[data-hover=mill] .farm-tool[data-building=mill]{
+  background:#fff5ce;outline:2px solid #e6ac2f;box-shadow:0 0 12px #ffdd7970
+}
+#farm-board .farm-toolbelt .farm-tool{min-width:54px}
+#farm-board .farm-toolbelt .farm-tool span{font-size:13px}
+body .side-nav button.action-ready,body .moba-skills button.action-ready,.th-farm .game-card.action-ready{position:relative}
+body .side-nav button.action-ready:after,body[data-game=moba] #moba-hud .moba-skills button.action-ready:after,.th-farm .game-card.action-ready:after{
+  content:"!";display:grid;place-items:center;position:absolute;z-index:3;right:7px;top:6px;
+  background:#ffce48;color:#552505;border:2px solid #fff6cd;box-shadow:0 1px 3px #27131340;
+  width:20px;height:20px;border-radius:50%;font-weight:900;font-size:15px;line-height:1;pointer-events:none
+}
+body[data-game=moba] #moba-hud .moba-skills button.action-ready:after{top:-4px;right:-3px}
+.th-farm .game-card.action-ready:after{width:27px;height:27px;top:8px;right:8px;font-size:19px}
+body[data-screen=farm] .side-nav button.action-ready:after{display:none}
+#screen-practice .lesson-card.lesson-next{border-color:#248467;box-shadow:inset 0 0 0 1px #248467;background:#eff9f0}
+#screen-practice .lesson-card.lesson-next .no:after{content:" · 下一课";color:#216947;font-weight:750}
+
+/* Learning feedback: visible Chinese word separators, stronger completed keys,
+   and readable pinyin at normal desktop viewing distance. */
+.type-text .c-separator{display:inline-block;margin-inline:.16em;color:#8b9a7d;font-weight:750}
+#screen-practice .type-text .c-done,
+body[data-screen="race"]:not([data-game="moba"]) .race-text .c-done{color:#276343!important;font-weight:750}
+#screen-practice .type-text rt,
+body[data-screen="race"]:not([data-game="moba"]) .race-text rt{font-size:20px!important;line-height:1.2;color:#506c53!important;font-weight:650}
+body[data-screen="race"][data-game="moba"] #screen-race #r-text.battle-deck .battle-word strong .done{color:#fff0a2!important;text-shadow:0 0 8px #ffd8618c;transition:color .12s,text-shadow .12s}
+
+
+body[data-screen=race][data-game=moba] #screen-race #r-text.battle-deck .battle-word strong ruby rt,
+body[data-screen=race][data-game=moba] #screen-race #r-text:not(.battle-deck) rt{font-size:24px!important}
+#screen-practice #p-text .c-done rt{color:#195939!important}
+#farm-board .farm-task-float #farm-text rt{font-size:17px!important}
+
+/* Native menu option rows keep their own readable foreground on Windows. */
+select option{background:#fff!important;color:#26382b!important}

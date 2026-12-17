@@ -1,0 +1,68 @@
+/* Sunlit Kingdoms: parchment, jade and warm limestone. */
+body[data-screen="race"][data-game="moba"]{--ink:#334c49;--muted:#83938a;--surface:#fffcf2;--surface-2:#f3f4e8;--line:#dce2d2;--accent:#348f8d;--accent-soft:#e3f0e6;--ok:#378c76;--danger:#cb775f;background:#eef2e5;color:#334c49}
+body[data-game="moba"] #screen-race{background:#f3f4e9}
+body[data-game="moba"] .live-topline{height:72px;background:#fffdf5;border-bottom:1px solid #dfe7db;box-shadow:0 2px 12px #6a8a6b08}
+body[data-game="moba"] .game-back{background:#edf2e7;border-color:#dce5d8;color:#52776d}
+body[data-game="moba"] .live-title-group>span{color:#9aaa91;letter-spacing:2.4px;font-size:8px}
+body[data-game="moba"] .live-title-group h1{color:#34564f;font-size:20px;letter-spacing:3px}
+body[data-game="moba"] .live-mission{color:#9aa78d;font-size:11px}
+body[data-game="moba"] .live-session{color:#8f9f8c}body[data-game="moba"] .live-session:before{background:#70a68d;box-shadow:none}
+body[data-game="moba"] .live-timer{color:#739084;font-size:19px}
+body[data-game="moba"] .live-fullscreen{background:#f7f7ed;border-color:#e0e6d6;color:#93a08c}
+body[data-game="moba"] .game-stage{background:#e9f2e9;min-height:420px}
+body[data-game="moba"] .game-stage:after{background:linear-gradient(#e9f2e900 78%,#eff3e24d 100%);z-index:0}
+body[data-game="moba"] .moba-arena{height:max(480px,calc(100svh - 302px))!important;background:#e9f2e9;border:0;isolation:isolate}
+body[data-game="moba"] .drive-hud,body[data-game="moba"] .speed-lines{display:none}
+body[data-game="moba"] #game-feedback{color:#478f85;text-shadow:0 3px 15px #fffff5;font-size:17px;top:35%}
+.daylight-battle-ui{position:absolute;inset:0;z-index:3;pointer-events:none}
+.daylight-scoreboard{position:absolute;top:21px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:25px}
+.camp{display:flex;gap:13px;align-items:center;background:#fffdf4e3;border:1px solid #c3d9c88c;border-radius:12px;padding:13px 17px;min-width:186px;box-shadow:0 7px 23px #76977312;backdrop-filter:blur(8px)}
+.camp-sigil{font-size:29px;color:#3a9c99;text-shadow:0 1px #fff}.camp.red .camp-sigil{color:#d88d6c}
+.camp>div{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:6px 25px}.camp small{font-size:10px;color:#7c9184}.camp strong{font:14px Consolas;color:#477d74;margin-left:auto}.camp.red strong{color:#bc826b}
+.camp i{height:4px;width:100%;background:#e2e9d9;overflow:hidden;border-radius:5px}.camp i b{display:block;width:100%;height:100%;background:#58a99a;transition:width .25s}.camp.red i b{background:#d29a78}
+.battle-chapter{text-align:center;min-width:95px;display:flex;flex-direction:column;gap:5px}.battle-chapter>span{font:7px Consolas;letter-spacing:1.8px;color:#8da18d}.battle-chapter>b{font-size:16px;letter-spacing:3px;color:#657e67;font-weight:600}.battle-chapter>small{font-size:8px;color:#9dac92}
+.siege-objectives{position:absolute;top:110px;left:50%;transform:translateX(-50%);display:flex;gap:13px;align-items:center;padding:7px 14px;border:1px solid #d3deca88;background:#f7faedc4;border-radius:25px;box-shadow:0 3px 15px #6e92760a;backdrop-filter:blur(8px)}
+.siege-objectives>span{font-size:9px;color:#9aaa91;display:flex;align-items:center;gap:7px;white-space:nowrap}.siege-objectives>span i{font:10px Georgia;color:#a0b19b;border:1px solid #cedbc4;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;background:#f4f7e9}.siege-objectives>span.current{color:#47857c;font-weight:600}.siege-objectives>span.current i{border-color:#91b7a5;background:#e5f1df;color:#47857c}.siege-objectives>span.done{color:#7fa386}.siege-objectives>span.done i{background:#7da790;color:white;border-color:#7da790}.siege-objectives>em{font-style:normal;font-size:8px;color:#b7c3ac}
+.daylight-map-caption{position:absolute;bottom:28px;left:31px;display:flex;flex-direction:column;gap:8px;color:#80977d}.daylight-map-caption>span{font:8px Consolas;letter-spacing:1.8px;color:#9caf95}.daylight-map-caption>b{font-size:20px;letter-spacing:4px;color:#69856e;font-weight:500}.daylight-map-caption>small{font-size:9px;color:#97aa8c}
+.world-entity-label{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);min-width:55px;text-align:center;opacity:.85}.world-entity-label span{font-size:8px;color:#5b8275;text-shadow:0 1px 2px #fff;display:block;margin-bottom:4px}.world-entity-label.red span{color:#b0836c}.world-entity-label>i{width:48px;height:3px;background:#a0aa8b55;display:block;border:1px solid #fffff4c9;border-radius:4px;overflow:hidden;margin:auto}.world-entity-label b{height:100%;width:100%;background:#4ca79d;display:block}.world-entity-label.red b{background:#d99774}.world-entity-label.destroyed{display:none}
+.hero-marker{position:absolute;transform:translate(-50%,-100%);text-align:center;pointer-events:none}.hero-marker span{font:7px Consolas;letter-spacing:1px;background:#388d8b;color:#fff7d9;border:1px solid #c2e2c7;border-radius:4px;padding:3px 6px;display:block;box-shadow:0 2px 8px #3c83762b}.hero-marker i{display:block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #388d8b;margin:auto}
+.respawn-note{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);background:#fff9e7ed;border:1px solid #dfc693;border-radius:10px;padding:12px 18px;color:#a18459;font-size:12px;text-align:center;box-shadow:0 8px 30px #758b6833;min-width:260px}
+body[data-game="moba"] .moba-hud{position:relative!important;inset:auto!important;background:#fffdf5!important;border:1px solid #e2e8d7!important;box-shadow:0 9px 25px #8297770b;display:flex!important;flex-direction:row;justify-content:space-between;align-items:center;padding:13px 17px!important;margin:0 28px 14px!important;border-radius:12px;pointer-events:auto;z-index:5}
+body[data-game="moba"] .moba-bars{max-width:none;gap:15px;display:flex;align-items:center;margin:0}.moba-bars .chip{box-shadow:none}
+body[data-game="moba"] .moba-bars .chip{border:0;background:none;padding:0;color:#a1ad94;font-size:9px;gap:5px}
+body[data-game="moba"] .moba-bars .chip b{font:13px Consolas,'Microsoft YaHei';color:#66816d}
+body[data-game="moba"] .moba-bars .chip:nth-child(1),body[data-game="moba"] .moba-bars .chip:nth-child(2),body[data-game="moba"] .moba-bars .chip:nth-child(7),body[data-game="moba"] .moba-bars .chip:nth-child(8){display:none}
+body[data-game="moba"] .moba-skills{gap:8px}
+body[data-game="moba"] .moba-skills button{width:62px;min-height:50px;background:linear-gradient(#fbfcf1,#eaf1df);border:1px solid #d7e0c9;border-bottom:3px solid #cbd9bd;box-shadow:0 3px 8px #8f9d7a0c;border-radius:9px;color:#7b9278;font-size:10px;padding:7px 4px;transition:transform .15s,border-color .15s}
+body[data-game="moba"] .moba-skills button b{color:#8da18a;font-size:8px;margin-top:5px}
+body[data-game="moba"] .moba-skills button.skill-ready{background:linear-gradient(#e7f4df,#d8edce);border-color:#98b98d;color:#477b61;box-shadow:0 0 0 2px #8bb38313}
+body[data-game="moba"] .moba-skills button.skill-cooling{background:#f5f4e8;color:#b6b49c;border-color:#e4e3d2}
+body[data-game="moba"] .moba-skills button:last-child{width:75px;background:#f9efd6;border-color:#e7d9b7;color:#b39a6b}
+body[data-game="moba"] .race-head{margin:0 32px;min-height:31px;border-color:#dbe3d1}.race-head .chip.hidden{display:none!important}
+body[data-game="moba"] .race-head .chip.big{color:#9dab96;font-size:9px;background:none;border:0}body[data-game="moba"] .race-head .chip.big b{color:#698372;font-size:12px}
+body[data-game="moba"] .race-head .chip .ico{color:#a1b59c}
+body[data-game="moba"] .race-panel{margin:0 32px;padding:10px 0 5px;background:none}
+body[data-game="moba"] .typing-caption{color:#8c9b84;font-size:10px}body[data-game="moba"] .typing-caption small{color:#b6bfab}body[data-game="moba"] .typing-caption b{color:#9aab8f}
+body[data-game="moba"] .race-text{color:#90a087;font-size:22px;line-height:2.25;max-height:98px;margin:2px 0 5px}
+body[data-game="moba"] .race-text .c-todo{color:#91a08a}body[data-game="moba"] .race-text .c-done{color:#3d8f79}body[data-game="moba"] .race-text .c-cur{color:#286f64;background:#d6e6ce;box-shadow:inset 0 -2px #78a895}body[data-game="moba"] .race-text .c-shake{color:#b26a55;background:#f3d9bb}
+body[data-game="moba"] .race-text rt{color:#a6b39b;font-size:10px}body[data-game="moba"] .race-input-footer{color:#b2bea5}body[data-game="moba"] .race-input-footer>span:last-child{color:#bec8b0}
+body[data-game="moba"] .race-progress-track{background:#dde6d2}body[data-game="moba"] .race-progress-track>div{background:#80aa88;box-shadow:none}
+body[data-game="moba"] .countdown{color:#fffbed;text-shadow:0 4px 25px #6b8a6580;background:#a8bda04d;backdrop-filter:blur(2px)}
+body[data-game="moba"] .modal{background:#82997a66;backdrop-filter:blur(8px)}body[data-game="moba"] .result-panel{background:#fffdf3;border-color:#dbe3cf;box-shadow:0 25px 100px #53765422;color:#5e7663}
+body[data-game="moba"] .result-emblem{color:#b3a068;background:linear-gradient(#fff6d6,#f1e8bd);border-color:#e6d69d;box-shadow:0 4px 25px #d3b57512}
+body[data-game="moba"] .result-kicker{color:#acb69c}body[data-game="moba"] .result-panel .res-my{color:#98a58b}body[data-game="moba"] .result-panel .res-my b{color:#79a17f}body[data-game="moba"] .result-panel .btn.primary{background:#79a58a;border-color:#79a58a;color:#fffdf2}body[data-game="moba"] .result-panel .res-table tr.me td{background:#edf3df}
+body[data-game="moba"] .shop-item{background:#f6f6e7;border-color:#dee5cf;color:#829376}body[data-game="moba"] .shop-item b{color:#739678;font-family:inherit;font-size:11px}body[data-game="moba"] .shop-item:hover{border-color:#8fab8d}
+/* Preparation and the remaining game card use the new artwork too. */
+body[data-screen="setup"]:has(#seg-game [data-v="moba"].on) .setup-preview{background:#edf3e2;border:1px solid #dce5cc;box-shadow:0 15px 50px #8a9d7620;color:#66816b}
+body[data-screen="setup"]:has(#seg-game [data-v="moba"].on) .setup-preview p{color:#98a78b}body[data-screen="setup"]:has(#seg-game [data-v="moba"].on) .setup-tip{background:#e3ecd7;color:#98a283}
+.game-cover.mint{background:#e5eeda}.game-grid>.game-card:last-child:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:1.1fr 1fr}.game-grid>.game-card:last-child:nth-child(3) .game-cover{height:182px}.game-grid>.game-card:last-child:nth-child(3) .game-info{align-self:center;padding:24px 28px}.game-grid>.game-card:last-child:nth-child(3) .game-info h3{font-size:18px}
+@media(max-width:1100px){body[data-game="moba"] .moba-bars{gap:10px}body[data-game="moba"] .moba-hud{margin-left:20px!important;margin-right:20px!important;padding:11px 14px!important}body[data-game="moba"] .moba-skills button{width:53px}.daylight-scoreboard{gap:15px}.camp{min-width:160px}.daylight-map-caption>b{font-size:17px}}
+
+
+body[data-game='moba'] .moba-bars .chip{font-size:11px}body[data-game='moba'] .moba-bars .chip b{font-size:16px}body[data-game='moba'] .moba-bars{gap:20px}body[data-game='moba'] .moba-skills button{font-size:12px;min-height:52px;width:68px}body[data-game='moba'] .moba-skills button b{font-size:9px}body[data-game='moba'] .moba-arena{height:max(450px,calc(100svh - 328px))!important}
+@media(max-width:1000px){body[data-game='moba'] .moba-bars{gap:10px}body[data-game='moba'] .moba-bars .chip{font-size:10px}body[data-game='moba'] .moba-bars .chip b{font-size:14px}body[data-game='moba'] .moba-skills button{width:57px;font-size:11px}}
+
+.daylight-energy{display:block;width:48px;height:4px;border-radius:4px;background:#dce7d0;overflow:hidden;margin-left:3px}.daylight-energy>span{display:block;height:100%;width:0;background:#8eb8a0;transition:width .2s}.shop-item.owned{opacity:.65;cursor:default}.shop-item.owned em{color:#6f997d}body[data-game='moba'] .moba-skills button:before{content:'';display:inline-block;width:10px;height:10px;background:#94b3a0;margin:0 5px 0 0;vertical-align:-1px;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}body[data-game='moba'] .moba-skills button:nth-child(2):before{background:#b1c891;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}body[data-game='moba'] .moba-skills button:nth-child(3):before{background:#d6b780;clip-path:polygon(0 15%,65% 15%,65% 0,100% 50%,65% 100%,65% 85%,0 85%,30% 50%)}body[data-game='moba'] .moba-skills button:nth-child(4):before{background:#c9a869}body[data-game='moba'] .moba-skills button:last-child:before{display:none}
+
+
+.camera-controls{position:absolute;left:24px;top:105px;z-index:7;display:flex;gap:4px;align-items:center;padding:6px;border:1px solid #cddccb;background:#fffdf1e8;border-radius:10px;box-shadow:0 5px 18px #5e806512;backdrop-filter:blur(7px)}.camera-controls button{border:0;background:transparent;border-radius:6px;padding:7px 9px;color:#8aa18c;font-size:10px;cursor:pointer}.camera-controls button.active{background:#e4efdc;color:#498173}.camera-controls span{font:10px Consolas;color:#8aa18c;min-width:32px;text-align:center}

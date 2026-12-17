@@ -1,0 +1,100 @@
+/* 工作台：PC 顶栏与分区 */
+.admin-page{min-width:1000px;color:var(--pen);background-color:#fffbee}
+.admin-page [hidden]{display:none!important}
+.admin-page .admin-brandbar{justify-content:flex-start;max-width:1216px;gap:10px;border-bottom:0;padding:12px 0 6px}
+.admin-page #dashboard{max-width:1216px;margin:8px auto}
+.teachers-nav{display:flex;align-items:center;gap:16px;padding:12px 16px;background:#fffefa;border:1.5px solid #c9c7ba;box-shadow:0 3px #2a284111;border-radius:18px;position:sticky;top:6px;z-index:12}
+.teachers-nav nav{display:grid;isolation:isolate;position:relative;width:54%;grid-template-columns:repeat(5,1fr)}
+.teachers-nav nav>i{position:absolute;height:100%;width:20%;border-radius:11px;z-index:-1;background:#ffdd70;transform:translateX(calc(var(--page,0)*100%));transition:transform .2s cubic-bezier(.18,.78,.2,1)}
+.teachers-nav nav button{border:0;background:none;position:relative;min-height:44px;color:#515773;font-size:16px;font-weight:650}
+.teachers-nav button[aria-pressed=true]{color:#23223c;font-weight:800}
+.teachers-nav nav button:hover{color:#3159cc}
+.teachers-nav .changed:after{content:'';position:absolute;width:8px;height:8px;border-radius:50%;background:#c05026;right:5px;bottom:6px}
+#orders-count{position:absolute;background:#b93629;border-radius:10px;font-size:12px;color:white;min-width:19px;top:-6px;right:0;padding:1px 4px}
+#dashboard #conn{font-size:14px;color:#265f53;background:#e1f5df;white-space:nowrap}
+.desk-search{position:relative;flex:1;min-width:210px}
+.desk-search .ico{position:absolute;left:14px;top:13px;width:18px;height:18px;color:#596079}
+#dashboard #tool-search{width:100%;border-radius:12px;border:1px solid #c1c0bc;padding:9px 12px 9px 40px;color:var(--pen);background:#f7f6f0;min-height:44px;font-size:15px}
+#found-tools{background:#fffefa;color:#515773;position:absolute;top:calc(100% + 9px);right:0;width:max(100%,340px);max-height:55vh;overflow:auto;box-shadow:0 10px 32px #29264029;border:1px solid #c9c7ba;border-radius:14px;padding:9px}
+#found-tools button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:16px;border:0;text-align:left;background:transparent;padding:11px 10px;font-size:15px;color:var(--pen);border-radius:9px}
+#found-tools button:is(:hover,:focus){background:#ffefb4}
+#found-tools small{white-space:nowrap;color:#525675}
+.save-note{display:flex;justify-content:space-between;min-height:24px;padding:6px 10px 0;font-size:14px;color:#56576e}
+#changes{color:#ac4724;font-weight:700}
+#dashboard :is(.panel,.stat-card,.switch-row,.pc-fold){border-radius:17px;border:1px solid #d2cfc1!important;background:#fffef9!important;box-shadow:0 2px #2a284110!important}
+#dashboard :is(.panel,.pc-fold){margin:12px 0!important;padding:22px}
+#dashboard :is(.panel,.pc-fold):focus{outline-offset:0}
+#dashboard .cards{margin:0 0 16px;gap:16px}
+#dashboard .stat-card{padding:17px 22px}
+#dashboard .stat-card .value{color:#294cb8;font-weight:800;font-size:30px}
+#dashboard .stat-card:first-child{background:#ffebaa!important}
+#dashboard .stat-card:first-child .value{color:var(--pen)}
+#dashboard .overview-tools{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+#dashboard .overview-tools :is(.switch-row,.panel){margin:0!important}
+#dashboard .switch-row{padding:20px}
+#dashboard .switch-row strong{font-size:18px}
+#dashboard .broadcast-row{margin:10px 0}
+#dashboard :is(h3,h4){font-size:19px;font-weight:740;color:var(--pen);margin-top:0!important}
+#dashboard .btn{font-weight:660;font-size:15px;min-height:38px}
+#dashboard .btn.small{font-size:14px}
+#dashboard :is(.hint,small,.room-table,.room-table th,.room-table td,.empty-tip,.state,.log){font-size:14px;line-height:1.65;color:#50546a}
+#dashboard .room-table{border-collapse:collapse}
+#dashboard .room-table th{background:#f2f1e9;font-weight:680}
+#dashboard .room-table td{border-color:#e9e6da}
+#dashboard .room-table tbody tr:hover{background:#fff9e5}
+#dashboard .room-table .btn{margin:3px}
+#dashboard input:not([type=checkbox]),#dashboard textarea,#dashboard select{font-size:15px;line-height:1.5;background:#fff;border:1px solid #bbbcc8;border-radius:9px;padding:8px 11px;color:var(--pen)}
+#dashboard :is(input,textarea,select):focus{outline:2px solid #345ace;outline-offset:1px}
+#dashboard summary{font-size:17px;font-weight:700;cursor:pointer;color:#274bb5;list-style-position:inside;padding:0}
+#dashboard :is(details,section,[id]){scroll-margin-top:98px}
+#dashboard details[open]>summary{margin-bottom:18px}
+#dashboard details[open]>:not(summary),.teacher-page:not([hidden]){animation:sheet-in .16s ease-out}
+#dashboard .pc-fold .panel{padding:0;box-shadow:none!important;border:none!important}
+#dashboard .save-line{display:flex;align-items:center;gap:16px;margin-top:18px;color:#3053ad;font-weight:600;font-size:15px}
+#dashboard .config-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#dashboard :is(.config-grid,.chapter-card) label{display:grid;gap:7px;min-width:0;font-size:15px;font-weight:600}
+#dashboard :is(.config-grid,.chapter-card) :is(input,select,textarea){min-width:0;width:100%}
+#dashboard .chapter-card label:has(textarea){grid-column:span 2}
+#dashboard .game-access-list{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
+#dashboard .game-access-list label{background:#f3f2ea;border-radius:12px;padding:12px 16px;color:#44485e;font-size:16px;font-weight:650;cursor:pointer;display:flex;align-items:center;gap:8px}
+#dashboard .game-access-list label:has(:checked){background:#e7eeff;color:#2646a8}
+#dashboard input[type=checkbox]{accent-color:#3159cc;width:18px;height:18px}
+#dashboard .competition-controls{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:12px;align-items:center;margin:14px 0}
+@keyframes sheet-in{from{transform:translateY(4px);opacity:.65}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.admin-page *{animation:none!important;transition:none!important}}
+#classroom-control-panel .class-grades {
+  grid-column: 1 / -1;
+  margin-block: 18px;
+}
+.class-grades p { margin: 6px 0 12px; font-size: 14px; }
+.class-grades fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  min-width: 0;
+  margin: 10px 0;
+  padding: 6px 12px 10px;
+  border: 1px solid #8796aa66;
+  border-radius: 8px;
+}
+.class-grades legend { padding-inline: 5px; font-weight: 600; overflow-wrap: anywhere; }
+#classroom-control-panel .class-grades label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+#classroom-control-panel .class-grades input { width: 16px; height: 16px; margin: 0; }
+
+#year-panel,#data-location{margin-bottom:20px}
+#year-groups{display:grid;gap:8px;max-height:340px;overflow:auto;margin:14px 0}
+#year-groups>div,#shop-years{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#year-groups>div{padding:10px 14px;background:#f5f8ee;border-radius:12px}
+#year-groups strong{min-width:116px;color:#365846}
+#year-groups label{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600}
+#year-groups select{width:auto;padding:5px 7px;font:inherit}
+#shop-years{margin:16px 0}
+#shop-years button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:#375845;border:1px solid #abc9b1;background:#fffef6;padding:8px 14px;border-radius:12px;box-shadow:0 2px #cddfcf}
+#shop-years button[aria-pressed=true]{color:#fff;background:#266952;border-color:#266952;box-shadow:0 2px #154435}
+#data-path{user-select:all;overflow-wrap:anywhere}

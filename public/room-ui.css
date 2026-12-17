@@ -1,0 +1,38 @@
+#screen-room { --ru-border:#d5dfcb; --ru-text:#355643; --ru-paper:#fffef7; }
+#screen-room .room-main, #screen-room .room-chat { min-width:0; }
+#screen-room .panel-head, #screen-room .room-actions { flex-wrap:wrap; gap:10px; }
+#screen-room #rm-title, #room-list h4, #screen-room .chat-log { overflow-wrap:anywhere; }
+#room-list .room-card[aria-disabled=true] { background:#f2f2e9; cursor:not-allowed; }
+#screen-room .ru-panel { margin:12px 0; color:var(--ru-text); font-size:14px; }
+.ru-summary, .ru-row, .ru-search, .ru-pager, .ru-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+.ru-summary { justify-content:space-between; padding:10px 12px; background:#ebf1df; border-radius:10px; overflow-wrap:anywhere; }
+.ru-row, .ru-search, .ru-pager:not(:empty), .ru-hint:not(:empty) { margin-top:10px; }
+.ru-hint, .ru-pager, #screen-room #rm-large-note { font-size:13px; line-height:1.6; color:#53684d; }
+.ru-btn { font:inherit; font-size:13px; font-weight:600; line-height:1.3; cursor:pointer; color:var(--ru-text,#355643); background:var(--ru-paper,#fffef7); border:1px solid var(--ru-border,#d5dfcb); border-radius:9px; padding:7px 10px; min-height:34px; }
+.ru-btn:disabled { opacity:.55; cursor:default; }
+.ru-btn:hover:not(:disabled), .ru-btn:focus-visible, .ru-btn[aria-pressed=true] { outline:2px solid currentColor; outline-offset:1px; opacity:1; }
+.ru-btn[aria-pressed=true] { opacity:1; }
+.ru-blue { color:#185884; background:#deeffb; border-color:#a2cce8; }
+.ru-red { color:#943c29; background:#ffe6db; border-color:#efbca7; }
+.ru-danger, .ru-wait { color:#8c4930; }
+.ru-search .ru-query { flex:1 1 140px; min-width:0; max-width:260px; font-size:14px; }
+#rm-players.ru-roster { display:grid; grid-template-columns:1fr; max-height:clamp(190px,39vh,480px); overflow:auto; overscroll-behavior:contain; gap:5px; padding:3px; margin:10px 0; }
+.ru-member { display:flex; align-items:center; gap:10px; padding:7px 10px; background:var(--ru-paper); color:var(--ru-text); border:1px solid var(--ru-border); border-radius:10px; font-size:13px; }
+.ru-me { background:#f0f6e9; border-color:#91b78b; }
+.ru-id { flex:1; min-width:0; overflow-wrap:anywhere; }
+.ru-id small { display:block; font-size:11px; color:#597153; }
+.ru-side { padding:3px 8px; border-radius:6px; font-weight:700; }
+.ru-ready { color:#276443; font-weight:600; }
+.ru-actions .ru-btn { padding:5px 9px; }
+.ru-live { white-space:nowrap; color:#8c442d; border-color:#e5bda7; }
+.ru-panel[hidden], .ru-search[hidden], .ru-live[hidden] { display:none!important; }
+
+/* Waiting room host controls are stateful game commands, not passive roster text. */
+.room-actions .host-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#screen-room .ru-member {padding:11px;border-radius:11px}
+#screen-room .ru-id small {opacity:.65;font-size:11px}
+#screen-room .ru-actions{gap:5px}
+#screen-room .ru-actions .ru-btn {font-size:12px;min-height:32px}
+#screen-room .ru-side {font-weight:800}
+#screen-room .ru-ready {color:#25754e;font-weight:800}
+#screen-room .ru-wait {color:#ad7932}

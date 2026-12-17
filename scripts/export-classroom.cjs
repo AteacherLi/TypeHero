@@ -1,0 +1,14 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const {DatabaseSync}=require('node:sqlite');
+const folder=path.resolve(__dirname,'../dist/课堂账号数据-1000人');
+fs.mkdirSync(folder,{recursive:true});
+const target=path.join(folder,'students-complete-'+Date.now()+'.sqlite');
+const db=new DatabaseSync(path.resolve(__dirname,'../students.sqlite'));
+db.exec("VACUUM INTO '"+target.replaceAll("'","''")+"'");db.close();
+const check=new DatabaseSync(target);const count=check.prepare('SELECT count(*) n FROM students').get().n;
+if(count!==1000||check.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw Error('Classroom export failed validation');
+check.close();fs.renameSync(target,path.join(folder,'students.sqlite'));
+fs.copyFileSync(path.resolve(__dirname,'../学生账号-本次发号清单.csv'),path.join(folder,'学生账号-本次发号清单.csv'));
+fs.writeFileSync(path.join(folder,'迁移说明.txt'),'这份数据包含 1000 个学生账号与初始密码。\r\n新教师机：先解压 3.0 通用包，停止服务，再复制 students.sqlite 到服务根目录。已有课堂数据库请先备份，不要直接覆盖。\r\n账号密码 CSV 留给老师单独保管。当前工作目录已包含这批账号，无需重复导入。\r\n');
+console.log('Validated classroom export: '+count+' accounts and independent saves.');

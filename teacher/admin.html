@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教师工作台 · TypeHero 打字英雄</title>
+<link rel="icon" href="assets/lobby/panda-logo.svg">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css">
+<style>
+  .admin-wrap { max-width: 960px; margin: 40px auto; }
+  .admin-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .admin-head .ico { width: 24px; height: 24px; color: var(--accent); }
+  .admin-head h1 { font-size: 22px; }
+  .admin-sub { color: var(--muted); margin-bottom: 24px; }
+  .login-panel { max-width: 400px; margin: 80px auto; }
+  .login-panel h2 { margin-bottom: 8px; }
+  .login-panel input { width: 100%; margin: 14px 0; }
+  .login-panel .btn { width: 100%; }
+  .err { color: var(--danger); font-size: 13px; min-height: 20px; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 18px; }
+  .switch-row .state { color: var(--muted); margin-top: 4px; }
+  .toggle { width: 52px; height: 28px; border-radius: 999px; border: none; background: #c7ced8; position: relative; cursor: pointer; flex: none; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .18s; }
+  .toggle.on { background: var(--ok); }
+  .toggle.on::after { transform: translateX(24px); }
+  .class-text { width: 100%; min-height: 90px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 13px; resize: vertical; outline: none; }
+  .contact-img { display: block; max-width: 340px; width: 100%; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; }
+  .content-table input { width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 12.5px; }
+  .content-new { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .content-new textarea { min-height: 70px; }
+  .badge-off { background: #eef0f3; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .stat-card .label { color: var(--muted); font-size: 12px; }
+  .stat-card .value { font-size: 26px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .room-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .room-table th { text-align: left; color: var(--muted); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .room-table td { padding: 10px; border-bottom: 1px solid var(--surface-2); }
+  .badge-status { font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+  .bs-waiting { background: var(--ok-soft); color: var(--ok); }
+  .bs-racing { background: var(--warn-soft); color: var(--warn); }
+  .broadcast-row { display: flex; gap: 10px; margin-top: 12px; }
+  .broadcast-row input { flex: 1; }
+  .log { margin-top: 8px; font-size: 12px; color: var(--muted); min-height: 20px; }
+  .teacher-shop-item { display:grid; grid-template-columns:minmax(120px,1.2fr) minmax(160px,2fr) 105px 105px 55px auto; gap:12px; align-items:end; padding:16px 0; border-bottom:1px solid var(--line); }
+  .teacher-shop-item input:not([type=checkbox]) { width:100%; min-width:0; padding:9px; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); color:var(--ink); font:inherit; }
+  .teacher-shop-item input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); }
+  
+</style><link rel="stylesheet" href="platform.css"><link rel="stylesheet" href="account.css"><link rel="stylesheet" href="sunlit.css">
+<link rel="stylesheet" href="fonts/noto.css">
+<link rel="stylesheet" href="typography.css">
+<link rel="stylesheet" href="panda.css"><link rel="stylesheet" href="desk-admin.css">
+<link rel="stylesheet" href="cups.css"><link rel="stylesheet" href="reward-ui.css"></head>
+<body class="admin-page"><div class="admin-brandbar"><img src="assets/lobby/panda-logo.svg" width="44" alt="打字英雄"><span>教师工作台</span></div>
+<div id="login-view" class="admin-wrap">
+  <div class="panel login-panel">
+    <img class="login-panda" src="assets/lobby/panda-practice.svg" alt=""><h2>教师登录</h2>
+    <p class="admin-sub hidden"></p>
+    <input id="pwd" type="password" placeholder="请输入管理密码" autocomplete="current-password">
+    <div id="login-err" class="err"></div>
+    <button class="btn primary" onclick="login()">登录</button>
+    <button type="button" class="contact-open" onclick="document.getElementById('contacts').showModal()">
+      <b>联系方式 ↗</b><span>AI+教育资源分享 / 作品指导 / 课题申报 / 比赛交流</span></button>
+    <dialog id="contacts" aria-labelledby="contact-title">
+      <form method="dialog"><button aria-label="关闭联系方式">×</button></form>
+      <h2 id="contact-title">联系李老师</h2>
+      <p>AI+教育资源分享 · 作品指导 · 课题申报 · 比赛交流</p>
+      <div class="contact-pair">
+       <a href="contact.jpg" target="_blank" rel="noopener"><img src="contact.jpg" alt="小红书个人主页名片"><b>小红书 · 查看大图</b></a>
+       <a href="wechat.png" target="_blank" rel="noopener"><img src="wechat.png" alt="微信二维码"><b>微信 · 查看大图</b></a>
+      </div>
+    </dialog>
+  </div>
+</div>
+
+<div id="dashboard" class="admin-wrap hidden">
+  <div class="teachers-nav">
+    <nav aria-label="工作台分区">
+      <i aria-hidden="true"></i>
+      <button type="button" id="tab-overview" data-section="overview">课堂概览</button>
+      <button type="button" id="tab-students" data-section="students">学生与账号</button>
+      <button type="button" id="tab-games" data-section="games">游戏设置</button>
+      <button type="button" id="tab-arcade" data-section="arcade">熊猫网吧</button>
+      <button type="button" id="tab-content" data-section="content">内容与兑换<b hidden id="orders-count"></b></button>
+    </nav>
+    <div class="desk-search" role="search">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="搜索工作台功能" placeholder="搜索功能，如画质、发号" autocomplete="off" id="tool-search" aria-controls="found-tools">
+      <div id="found-tools" hidden></div>
+    </div>
+    <span id="conn" class="chip">连接中…</span>
+    <button class="btn ghost" onclick="location.reload()">退出</button>
+  </div>
+  <div class="save-note" role="status"><span id="changes"></span><span id="last-edit"></span></div>
+<section class="teacher-page" id="page-overview" aria-labelledby="tab-overview">
+  <div class="cards">
+    <div class="stat-card"><div class="label">在线人数</div><div class="value" id="s-online">0</div></div>
+    <div class="stat-card"><div class="label">房间数量</div><div class="value" id="s-rooms">0</div></div>
+    <div class="stat-card"><div class="label">累计开赛</div><div class="value" id="s-races">0</div></div>
+    <div class="stat-card"><div class="label">累计完赛</div><div class="value" id="s-finishes">0</div></div>
+  </div>
+<div class="overview-tools">  <div class="switch-row">
+    <div>
+      <strong>对战模式</strong>
+      <div class="state" id="battle-state">正在读取状态…</div>
+    </div>
+    <button id="toggle" aria-label="切换联机对战" class="toggle" onclick="toggleBattle()"></button>
+  </div>
+  <div id="broadcast-panel" class="panel" style="margin-top:18px">
+    <h3>课堂通知</h3>
+    <p class="hint"></p>
+    <div class="broadcast-row">
+      <input id="bc-text" placeholder="输入通知内容，例如：请各房间准备开始" maxlength="120">
+      <button class="btn primary" onclick="broadcast()">发送广播</button>
+    </div>
+    <div id="log" class="log"></div>
+  </div>
+</div>  <div id="rooms-panel" class="panel">
+    <h3 style="margin-bottom:6px">房间管理</h3>
+    <table class="room-table">
+      <thead><tr><th>房间名</th><th>状态</th><th>地图</th><th>人数</th><th>玩家</th><th>操作</th></tr></thead>
+      <tbody id="room-body"></tbody>
+    </table>
+    <div id="empty-rooms" class="empty-tip hidden">当前没有房间</div>
+  </div>
+<details id="branding" class="pc-fold"><summary>学校、作者和校徽</summary>
+  <section id="identity-panel" class="panel">
+    <h2>学生首页署名</h2>
+    <div class="identity-fields"><label>学校名称<input id="school-edit" maxlength="48" required></label>
+    <label>作者<input id="author-edit" maxlength="48" required></label>
+    <label class="crest-upload"><img id="school-mark" width="64" height="64" alt="校徽">更换校徽<input id="crest-edit" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+    <div class="form-actions"><button class="btn ghost" id="restore-school">恢复默认署名和校徽</button><button class="btn primary" id="save-school">发布到学生端</button></div>
+    <p role="status" id="publish-status"></p>
+  </section>
+</details>
+<details id="shortcut-panel" class="pc-fold"><summary>学生快捷方式</summary>
+  <div class="panel" style="margin-top:18px">
+    <h3>学生快捷方式</h3>
+    <p class="hint">在教师电脑桌面生成 HTML 快捷方式。可发给学生，双击进入游戏。</p>
+    <button class="btn primary" onclick="makeShortcut()">生成桌面快捷方式</button>
+  </div>
+</details>
+</section>
+<section class="teacher-page" id="page-students" aria-labelledby="tab-students" hidden>
+  <section class="panel" id="year-panel">
+    <h3>年级与班级</h3>
+    <p class="hint">导入名单后，在班级右侧选择所属年级。待分配的班级只能兑换全校奖品。</p>
+    <div id="year-groups"></div>
+    <div class="save-line"><button type="button" id="save-years" class="btn primary">保存班级分配</button><span role="status" id="year-status"></span></div>
+  </section>
+  <section id="students-panel" class="panel account-import-panel" style="margin-bottom:22px"><div class="panel-head"><div><span class="eyebrow hidden"></span><h3>班级账号与个人存档 <span class="badge" id="account-count">0</span></h3><p class="hint">导入班级、姓名、学号，核对预览后生成密码。学生用班级、学号和密码登录。</p></div><button class="btn ghost small" onclick="loadStudentAccounts()">刷新账号</button></div>
+  <div class="account-import-steps"><b>01 导入名单</b><span>→</span><b>02 核对预览</b><span>→</span><b>03 生成并导出密码</b></div>
+  <div class="admin-account-tools"><label class="btn ghost" for="class-import-file">选择 CSV / TSV 文件</label><input type="file" id="class-import-file" accept=".csv,.tsv,.txt" onchange="readClassImport(this)" class="hidden"><button class="btn ghost" onclick="downloadClassTemplate()">下载名单模板</button><small class="hint">支持从 Excel 复制三列，也可增加「年级」表头列。学号请用文本格式保留前导零。</small></div>
+  <label for="class-import-text" class="hint">班级、姓名、学号（每行一位同学，支持带表头）</label><textarea id="class-import-text" class="class-text" rows="6" oninput="invalidateClassPreview()" placeholder="班级,姓名,学号&#10;三年级1班,张三,001&#10;三年级1班,李四,002&#10;三年级2班,王五,001"></textarea>
+  <div class="admin-account-tools"><button class="btn ghost" onclick="previewClassImport()">检查名单并预览</button><button class="btn primary" id="account-provision-button" onclick="importClassAccounts()" disabled>按预览生成账号密码</button><span id="class-preview-count" class="hint"></span></div><p id="account-status" role="status">同班学号不能重复；不同班级可以使用相同学号。重复导入保留原密码与存档。</p>
+  <div id="class-preview-panel" class="account-table-wrap hidden"><table class="room-table"><thead><tr><th>班级</th><th>姓名</th><th>学号</th><th>操作</th></tr></thead><tbody id="class-preview-body"></tbody></table></div>
+  <div id="credential-panel" class="hidden"><p class="initial-password-note">初始密码仅在本次发号后显示，请立即导出并妥善保管。</p><pre id="credential-output" class="credential-output"></pre><button class="btn primary small" onclick="exportIssuedCredentials()">导出班级账号密码清单</button></div>
+  <div class="admin-account-tools"><select id="account-year-filter" aria-label="筛选年级"><option value="">所有年级</option></select><select id="account-class-filter" aria-label="筛选班级" onchange="renderStudentAccounts()"><option value="">所有班级</option></select><input id="account-search" style="max-width:260px" placeholder="搜索姓名或学号" oninput="renderStudentAccounts()"><span id="account-list-note" class="hint"></span></div>
+  <div class="account-table-wrap"><table class="room-table"><thead><tr><th>班级</th><th>姓名</th><th>学号</th><th>密码状态</th><th>操作</th></tr></thead><tbody id="student-account-body"></tbody></table></div></section>
+  <details class="panel pc-fold" id="data-location"><summary>用户数据与迁移</summary><p>当前数据目录：<strong id="data-path"></strong></p><p>先停止服务，再把整个目录复制到新电脑的软件目录，命名为「用户数据」。请勿覆盖已有数据。</p></details>
+  <div id="grades-panel" class="panel" style="margin-bottom:18px">
+    <div class="panel-head"><div><h3>课堂练习成绩</h3><p class="hint">显示最近 100 条成绩，包含练习、单人挑战和联机比赛。重启后仍保留。</p></div><button class="btn ghost small" onclick="exportClassReports()">导出成绩 CSV</button></div>
+    <table class="room-table"><thead><tr><th>班级</th><th>学生</th><th>学号</th><th>练习项目</th><th>字/分</th><th>正确率</th><th>时间</th></tr></thead><tbody id="report-body"></tbody></table>
+    <div id="empty-reports" class="empty-tip">学生完成练习后，成绩会显示在这里。</div>
+  </div>
+<section class="panel" id="competition-panel">    <h4 style="margin-top:25px">登记教师比赛名次并发放积分</h4><div class="competition-controls"><select id="competition-class" aria-label="比赛班级"></select><input id="competition-event" placeholder="比赛名称，如校园打字赛"><textarea id="competition-results" placeholder="每行：学号,名次&#10;001,1&#10;002,2"></textarea><button class="btn primary" onclick="submitCompetitionResults()">按名次发放积分</button><span id="competition-status" class="hint"></span></div>
+</section>  
+<section class="panel" id="points-adjust-panel"><h4>教师积分调整</h4><p class="hint">可补分或扣分；扣到负数会记为学生欠分，后续获得积分会先抵债。</p><div class="admin-account-tools"><select id="points-adjust-user" aria-label="选择学生"></select><input id="points-adjust-amount" aria-label="积分变动" type="number" step="1" placeholder="例如 -10 或 20"><input id="points-adjust-reason" placeholder="原因，如课堂纪律扣分"><button type="button" id="points-apply" class="btn primary" onclick="adjustStudentPoints()">确认扣分 / 补分</button><span id="points-adjust-status" class="hint"></span></div></section>
+</section>
+<section class="teacher-page" id="page-games" aria-labelledby="tab-games" hidden>
+  <section id="classroom-control-panel" class="classroom-config-panel panel">
+    <span class="eyebrow hidden"></span><h3>开放玩法</h3><p class="hint">关闭玩法后，学生不能开始该游戏。</p>
+    <div class="game-access-list"><label><input type="checkbox" data-game-toggle="practice"> 词语训练</label><label><input type="checkbox" data-game-toggle="race"> 打字赛车</label><label><input type="checkbox" data-game-toggle="moba"> 推塔对战</label><label><input type="checkbox" data-game-toggle="defense"> 词语跑酷</label><label><input type="checkbox" data-game-toggle="farm"> 打字农场</label></div>
+<div class="config-grid"><label>学生游戏画质<select id="graphics-quality"><option value="standard">标准 3D · 保留原版</option><option value="lite">低配 2D · 无显卡电脑</option></select></label><label>推塔对战时长（1–60 分钟）<input id="battle-minutes" type="number" min="1" max="60" step="1" value="10" required></label></div>
+<p class="hint">画质从下一局生效，适用于推塔、跑酷和赛车。农场保持 3D。</p>
+<details id="reward-rules" class="pc-fold"><summary>积分奖励</summary>
+    <div class="config-grid"><label>新手首课积分<input id="reward-tutorial" type="number" min="0"></label><label>每课首次完成<input id="reward-lesson" type="number" min="0"></label><label>首次收获<input id="reward-harvest" type="number" min="0"></label><label>首次获胜<input id="reward-win" type="number" min="0"></label><label>比赛参与<input id="reward-participation" type="number" min="0"></label><label>各游戏每日首个达标记录<input id="reward-game-completion" type="number" min="0"></label><label>前三名（1,2,3）<input id="reward-podium"></label></div>
+</details>
+<details id="farm-rules" class="pc-fold"><summary>农场规则</summary><p class="hint">最多开垦 100 块地。从第 7 块起，每 5 块加价 40 金币。宠物按稀有度定价，守护概率为 10%–100%。</p>
+    <div class="config-grid"><label>成长一天（小时）<input id="farm-day-hours" type="number" min="1"></label><label>前六块地价格（逗号分隔）<input id="farm-land-prices"></label><label>土地湿润时长 / 浇水间隔（分钟）<input id="farm-water-minutes" type="number" min="1" max="1440"></label><label>浇水促进生长（%）<input id="farm-water-growth" type="number" min="0" max="100"></label><label>浇水壶价格（10 次）<input id="farm-can-price" type="number"></label><label>水壶首次升级价格（4 格）<input id="farm-can-upgrade-price" type="number"></label><label>肥料价格<input id="farm-fertilizer-price" type="number"></label><label>肥料缩短成长比例（%）<input id="farm-fertilizer-boost" type="number" min="0" max="50"></label><label>市场波动上限（%）<input id="farm-market-volatility" type="number" min="0" max="40"></label><label>储蓄每日利率（基点）<input id="farm-bank-rate" type="number" min="0" max="100"></label><label>皮肤价格<input id="farm-skin-price" type="number"></label><label>兑换积分金币花费<input id="farm-exchange-cost" type="number"></label><label>兑换获得积分<input id="farm-exchange-points" type="number"></label><label>跑酷金币兑换花费<input id="runner-exchange-cost" type="number" min="0"></label><label>跑酷金币兑换积分<input id="runner-exchange-points" type="number" min="0"></label><label>偷取比例（0–100）<input id="farm-steal-percent" type="number"></label><label>偷菜冷却（小时）<input id="farm-steal-hours" type="number"></label><label>胡萝卜种植金币<input id="crop-carrot-price" type="number"></label><label>小麦种植金币<input id="crop-wheat-price" type="number"></label><label>草莓种植金币<input id="crop-berry-price" type="number"></label><label>胡萝卜收获金币<input id="crop-carrot-reward" type="number"></label><label>小麦收获金币<input id="crop-wheat-reward" type="number"></label><label>草莓收获金币<input id="crop-berry-reward" type="number"></label><label>胡萝卜每块收获数<input id="crop-carrot-yield" type="number" min="1" max="100"></label><label>小麦每块收获数<input id="crop-wheat-yield" type="number" min="1" max="100"></label><label>草莓每块收获数<input id="crop-berry-yield" type="number" min="1" max="100"></label></div>
+</details>
+<div class="save-line"><button class="btn primary" onclick="saveClassroomConfig()">保存游戏设置</button><span id="classroom-config-status" role="status"></span></div></section>
+    <details class="pc-fold" id="lesson-editor"><summary>推塔对战 · 编辑关卡与教学词句</summary>
+     <p>学生下次开始单人挑战时生效。词语之间用空格隔开；留空使用课堂词库。指定词句的练习不计成绩。</p>
+     <div id="chapter-settings"></div>
+<div class="save-line"><button class="btn primary" id="save-chapters">发布推塔关卡</button><span id="chapter-status" role="status"></span></div></details></section>
+<section class="teacher-page" id="page-arcade" aria-labelledby="tab-arcade" hidden>
+  <section class="panel arcade-admin-panel"><div class="panel-head"><div><h3>熊猫网吧游戏库</h3><p class="hint">学生上机和续费实付积分的 10% 归作者。零头累计满 1 分到账，未匹配的作品在绑定作者后补发。</p></div><button class="btn ghost small" onclick="loadArcadeGames()">刷新游戏库</button></div>
+    <div id="arcade-upload-folder" class="arcade-upload-grid"><label>游戏文件夹<input id="arcade-folder-input" type="file" webkitdirectory directory multiple></label><label>或选单个 HTML<input id="arcade-single" type="file" accept=".html,.htm"></label><label>启动文件<select id="arcade-entry"><option value="">请先选择游戏文件</option></select></label><label>游戏名称<input id="arcade-title" placeholder="例如 合成大西瓜"></label><label>作者姓名<input id="arcade-author" placeholder="学生姓名"></label><label>绑定作者学生账号<select id="arcade-author-user" aria-label="作者学生账号"><option value="">按姓名自动匹配账号</option></select></label><label>简介<input id="arcade-description" placeholder="一句话介绍游戏"></label><label>积分价格<input id="arcade-price" type="number" min="0" value="15"></label><label>上机时长（分钟）<input id="arcade-minutes" type="number" min="1" max="240" value="10"></label><label>封面<input id="arcade-cover-input" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+    <div class="save-line"><input type="hidden" id="arcade-edit-id"><button class="btn primary" id="arcade-save-button" onclick="uploadArcadeGame()">上传到网吧</button><button class="btn ghost hidden" id="arcade-cancel-edit" type="button" onclick="cancelArcadeEdit()">取消编辑</button><span id="arcade-upload-status" role="status"></span></div>
+  </section>
+  <section class="panel"><h3>已配置游戏</h3><div class="account-table-wrap"><table class="room-table"><thead><tr><th>封面</th><th>游戏 / 作者</th><th>启动文件</th><th>价格 / 时长</th><th>状态</th><th>操作</th></tr></thead><tbody id="arcade-admin-body"></tbody></table></div></section>
+</section>
+<div class="modal hidden" id="teacher-arcade-modal"><div class="panel teacher-arcade-window"><div class="teacher-arcade-toolbar"><strong id="teacher-arcade-title">教师免费试玩</strong><span id="teacher-arcade-countdown"></span><button class="btn ghost small" onclick="window.stopTeacherArcade?.()">关闭试玩</button></div><iframe id="teacher-arcade-frame" title="教师网吧试玩" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer"></iframe></div></div>
+<section class="teacher-page" id="page-content" aria-labelledby="tab-content" hidden>
+<section class="panel" id="orders-panel">    <h4 style="margin-top:25px">学生兑换申请</h4><table class="room-table"><thead><tr><th>商品</th><th>积分</th><th>状态</th><th>申请时间</th><th>处理</th></tr></thead><tbody id="teacher-redemption-orders"></tbody></table>
+<div id="no-orders" class="empty-tip">暂无待处理的兑换申请</div></section>
+<section class="panel" id="goods-panel">    <div class="config-block"><h4>分年级设置奖品</h4><p class="hint">全校奖品共用库存。切换到某个年级添加的奖品，只有本年级能兑换，库存单独计算。</p><div id="shop-years" role="group" aria-label="奖品年级"></div><div id="teacher-shop-items"></div><button id="teacher-shop-add" type="button" class="btn ghost small" style="margin-top:12px">＋ 添加商品</button><textarea id="classroom-shop-json" hidden aria-hidden="true" spellcheck="false"></textarea></div>
+<div class="save-line"><button class="btn primary" id="save-goods">保存兑换商品</button><span id="goods-status" role="status"></span></div></section>
+  <div id="words-panel" class="panel" style="margin-top:18px">
+    <h3>打字内容库</h3>
+    <p class="hint">默认使用离线小学课文词库。新增并启用的自编词组优先用于赛车和推塔，词语间请用空格分隔；旧版预置课文仅保留供查阅。</p>
+    <div class="content-new">
+      <div class="seg" id="seg-content-kind"><button data-v="cn" class="on">语文</button><button data-v="en">英语</button></div>
+      <textarea id="content-new-text" class="class-text" placeholder="输入一段课文或题目内容…"></textarea>
+      <button class="btn primary small" onclick="addContent()">添加到内容库</button>
+    </div>
+    <table class="room-table content-table" style="margin-top:16px">
+      <thead><tr><th style="width:74px">类型</th><th>内容</th><th style="width:70px">状态</th><th style="width:180px">操作</th></tr></thead>
+      <tbody id="content-body"></tbody>
+    </table>
+  </div>
+</section>
+</div>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
+</svg>
+<script src="student-import.js"></script><script src="classroom-admin.js"></script><script src="teacher-settings.js"></script><script src="desk-admin.js"></script><script src="cups.js"></script><script src="class-grades.js"></script><script src="admin.js"></script><script src="admin-accounts.js"></script><script src="teacher-shop.js"></script><script src="arcade-admin.js"></script>
+</body>
+</html>
+

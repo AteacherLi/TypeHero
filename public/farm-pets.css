@@ -1,0 +1,61 @@
+#farm-board .farm-pet-shelf {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+#farm-board .farm-pet-shelf .farm-pet-card {
+  display:grid;
+  justify-items:stretch;
+  align-content:start;
+  gap:3px;
+  min-width:0;
+  padding:7px 4px 5px;
+  color:#49351f;
+  background:linear-gradient(#fff9e1,#f5e2b6);
+  border:2px solid #b38c54;
+  border-radius:13px;
+  box-shadow:inset 0 2px #fffcef,0 3px #94683c;
+  font-size:13px;
+  line-height:1.3;
+  text-align:center;
+  white-space:normal;
+}
+#farm-board .farm-pet-card[aria-current] {
+  background:linear-gradient(#f5ffd5,#d8ecac);
+  border-color:#477341;
+  box-shadow:inset 0 2px #fff,0 3px #355935;
+}
+#farm-board .farm-pet-card .farm-pet-face {
+  display:block;
+  width:42px;
+  height:42px;
+  justify-self:center;
+  object-fit:contain;
+  font:32px/1.28 "Segoe UI Emoji","Apple Color Emoji",sans-serif;
+  text-shadow:0 2px 1px #7d512834;
+}
+#farm-board .farm-pet-card small { color:#624629; font-size:11px; }
+#farm-board .farm-pet-card .farm-pet-rarity {
+  justify-self:center;
+  padding:1px 8px;
+  border-radius:8px;
+  background:#fff9dd;
+  color:#67431c;
+  font-weight:700;
+}
+#farm-board [data-pet="dragon"] .farm-pet-rarity { background:#8a4b11; color:#fff5cd; }
+#farm-board .farm-pet-status { line-height:1.55; }
+#farm-board .farm-pet-card .farm-pet-action {
+  padding:5px 1px;
+  background:#356343;
+  color:#fffbe5;
+  border-radius:8px;
+  font-weight:700;
+  font-size:12px;
+}
+#farm-board .farm-pet-card:disabled { opacity:1; }
+#farm-board .farm-pet-card:disabled .farm-pet-action { background:#776c59; }
+#farm-board .farm-pet-card:enabled:hover { border-color:#985013; }
+#farm-board .farm-pet-card:focus-visible { outline:3px solid #135586; outline-offset:2px; }
+#farm-board .farm-pet-card:enabled:active { transform:translateY(2px); box-shadow:none; }
+

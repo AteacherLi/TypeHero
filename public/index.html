@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-look="note">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeHero · 打字英雄</title>
+<meta name="theme-color" content="#66885d"><link rel="icon" href="assets/lobby/panda-logo.svg">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="platform.css"><link rel="stylesheet" href="reward-ui.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="daylight.css"><link rel="stylesheet" href="account.css"><link rel="stylesheet" href="arcade.css"><link rel="stylesheet" href="sunlit.css"><link rel="stylesheet" href="tower-upgrade.css"><link rel="stylesheet" href="farm-upgrade.css"><link rel="stylesheet" href="word-runner.css">
+<link rel="stylesheet" href="room-ui.css"><link rel="stylesheet" href="typehero.css">
+<link rel="stylesheet" href="fonts/noto.css">
+<link rel="stylesheet" href="typography.css">
+<link rel="stylesheet" href="lobby-themes.css">
+<link rel="stylesheet" href="farm-pets.css"><link rel="stylesheet" href="panda.css">
+<link rel="stylesheet" href="cups.css"><link rel="stylesheet" href="prizes.css"><link rel="stylesheet" href="coin-exchange.css"><link rel="stylesheet" href="arcade-net.css"></head>
+<body>
+<!-- SVG 图标库（统一线性图标，无表情符号） -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 21V4m0 1c4-3 8 3 12 0v9c-4 3-8-3-12 0"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 20v-2a4 4 0 0 0-3-3.87M16 2.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m7 7-7-7 7-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></symbol>
+  <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11l-3-2-4 2-4-2-3 2Z"/><path d="M9 10h.01M15 10h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+</svg>
+
+<div id="app">
+  <div class="workspace">
+  <header class="topbar">
+    <button class="pc-brand" onclick="navigateTo('home')" aria-label="TypeHero 打字英雄首页"><img src="assets/lobby/panda-logo.svg" width="46" height="46" alt=""><b>TypeHero</b>打字英雄</button>
+    <nav class="pc-nav" aria-label="主导航">
+      <i class="slider" aria-hidden="true"></i>
+      <button data-nav="home" onclick="navigateTo('home')">游戏大厅</button>
+      <button data-nav="lobby" onclick="navigateTo('lobby')">联机大厅</button>
+      <button data-nav="records" onclick="navigateTo('records')">我的成长</button>
+      <button data-nav="arcade" onclick="navigateTo('arcade')">熊猫网吧</button>
+    </nav>
+    <span id="page-title" class="hidden"></span>
+    <div class="top-status"><span class="connection-status"><span id="conn-dot" class="dot off"></span><span id="connection-label">连接中</span><span id="online-count">在线 0 人</span></span><button class="icon-button" onclick="toggleSound()" id="sound-toggle" aria-label="关闭音效" title="关闭音效">♪</button><button id="guest-exit-button" class="account-login-button hidden" onclick="logoutStudent()">退出游客</button><div class="th-login"><span id="cloud-state"></span><button class="account-login-button" id="student-account-button" onclick="openStudentLogin()">学生登录</button><button class="account-login-button" id="guest-entry-button" onclick="enterGuestMode()">游客体验</button></div><button class="points-chip" aria-haspopup="dialog" aria-controls="reward-book" onclick="openRewards()" aria-label="我的积分与兑换"><img src="assets/art/points.png" alt=""><b id="home-points">0</b><span>积分兑换</span></button><button class="profile-button" onclick="openProfile()" aria-label="学生账号" title="学生账号"><span class="profile-avatar" id="profile-initial">玩</span><span id="my-name">玩家</span><span class="profile-chevron">⌄</span></button></div>
+  </header>
+  <main>
+    <section id="screen-home" class="screen">
+      <div class="th-sky">
+        <img id="lobby-panorama" src="assets/lobby/panda-hero.svg" alt="" fetchpriority="high">
+        <div class="th-hero-text">
+          <div id="lesson-number" hidden></div>
+          <h1 id="lesson-name">打字英雄</h1>
+          <p id="lesson-blurb">从第一个词开始</p>
+          <div class="th-buttons"><button id="quick-practice" onclick="quickPractice()">开始练习 →</button>
+            <button id="pick-lesson" hidden onclick="chooseGame('practice')">换一课</button></div>
+        </div>
+      </div>
+      <div class="th-chapter"><h2>选个游戏</h2>
+        <div class="daily-progress"><span>今日练习 <b id="daily-done">0</b> / 3</span><i id="daily-ring"></i><span id="daily-message" class="hidden"></span></div>
+      </div>
+      <div class="th-games"><article class="th-tile th-practice"><button class="game-card" data-game-id="practice" onclick="chooseGame('practice')"><span class="th-tile-art"><img data-drawing="practice" src="assets/lobby/panda-practice.svg" alt=""></span><strong>词语训练</strong></button></article>
+<article class="th-tile th-race"><button class="game-card" data-game-id="race" onclick="chooseGame('race')"><span class="th-tile-art"><img data-drawing="race" src="assets/lobby/panda-race.svg" alt=""></span><strong>打字赛车</strong></button></article>
+<article class="th-tile th-moba"><button class="game-card" data-game-id="moba" onclick="chooseGame('moba')"><span class="th-tile-art"><img data-drawing="moba" src="assets/lobby/panda-moba.svg" alt=""></span><strong>推塔对战</strong></button></article>
+<article class="th-tile th-farm"><button class="game-card" data-game-id="farm" onclick="chooseGame('farm')"><span class="th-tile-art"><img data-drawing="farm" src="assets/lobby/panda-farm.svg" alt=""></span><strong>打字农场</strong></button></article>
+<article class="th-tile th-defense"><button class="game-card" data-game-id="defense" onclick="chooseGame('defense')"><span class="th-tile-art"><img data-drawing="defense" src="assets/lobby/panda-defense.svg" alt=""></span><strong>词语跑酷</strong></button></article>
+      </div>
+      <div class="th-achievements" hidden><button onclick="navigateTo('records')">最快 <b id="best-cpm">—</b> 字/分</button>
+        <button onclick="navigateTo('records')">最佳正确率 <b id="best-acc">—</b></button></div>
+      <footer class="th-school"><img src="assets/art/crest-white.png" id="school-crest" alt="校徽"><b id="school-label">四川省科学城春蕾学校</b><span id="author-label">作者：信息科技李老师</span></footer>
+    </section>
+    <section id="screen-records" class="screen hidden"><div class="page-intro"><span class="eyebrow hidden"></span><h1>我的成长</h1><p>查看练习记录与进步。</p></div><div id="records-summary" class="records-summary"></div><div class="panel"><div class="panel-head"><h3>最近成绩</h3><button class="btn ghost small" onclick="exportRecords()">导出记录 CSV</button></div><div id="records-list"></div></div></section>
+    <section id="screen-arcade" class="screen hidden" data-game-id="arcade">
+      <header class="arcade-page-head">
+        <img src="assets/lobby/panda-logo.svg" alt="" width="76" height="76">
+        <div><h1>熊猫网吧</h1><p id="arcade-summary">同学们的游戏作品</p></div>
+        <input type="search" id="arcade-search" aria-label="搜索作品或作者" placeholder="搜索作品或作者">
+        <div class="arcade-wallet"><img src="assets/art/points.png" alt="" width="36"><span>我的积分 <b id="arcade-point-balance">0</b></span></div>
+      </header>
+      <div class="arcade-catalog" id="arcade-catalog" aria-live="polite"></div>
+      <section class="arcade-stage hidden" id="arcade-stage">
+        <div id="arcade-frame-wrap"></div>
+        <aside id="arcade-session-rail">
+          <button class="arcade-rail-tab" type="button" aria-label="展开上机时间和续费" aria-expanded="true"><span id="arcade-mini"></span> ◀</button>
+          <div class="arcade-rail-inner"><strong id="arcade-rail-title"></strong>
+            <span>剩余上机时间</span><b id="arcade-countdown">00:00</b>
+            <button class="btn primary" id="arcade-renew" type="button">续费</button>
+            <small id="arcade-rail-note"></small>
+            <button class="btn ghost" id="arcade-quit" type="button">退出游戏</button>
+          </div>
+        </aside>
+      </section>
+      <dialog id="arcade-order" aria-labelledby="arcade-confirm-title">
+        <form method="dialog">
+          <img id="arcade-ticket-img" alt="" width="82" height="82">
+          <h2 id="arcade-confirm-title"></h2><p id="arcade-cost"></p><p id="arcade-hint"></p>
+          <div><button value="cancel" class="btn ghost" autofocus>取消</button><button id="arcade-buy" value="pay" class="btn primary">确认兑换</button></div>
+        </form>
+      </dialog>
+    </section>
+    <section id="screen-farm" data-game-id="farm" class="screen hidden">
+      <div class="farm-layout"><div class="farm-board" id="farm-board"><div id="farm-world" role="img" aria-label="等距视角农场，包含小屋、风车、溪流和最多一百块可种植土地"></div><div class="farm-world-heading"><span class="hidden"></span><b>种植区</b></div><div class="farm-view-tools"><button onclick="openTutorial('farm')">教程</button><button onclick="window.FarmWorld?.zoom(-1)" aria-label="缩小农场">−</button><button onclick="window.FarmWorld?.resetView()">全景</button><button onclick="window.FarmWorld?.zoom(1)" aria-label="放大农场">＋</button></div><div class="farm-grid" id="farm-grid"></div><p class="farm-world-note" id="farm-world-note">点击地块播种或照料 · 作物随账号保存</p></div>
+      </div>
+      <div class="panel farm-task-panel hidden" id="farm-task-panel"><div class="panel-head"><h3 id="farm-task-title">照料作物</h3><button class="btn ghost small" onclick="cancelFarmTask()">稍后继续</button></div><div id="farm-text" class="type-text"></div><input id="farm-input" class="ghost-input" aria-label="农场打字输入区" autocomplete="off" autocapitalize="off" spellcheck="false"><small id="farm-task-status"></small></div>
+    </section>
+    <section id="screen-defense" data-game-id="defense" class="screen hidden"></section>
+
+    <!-- 练习 -->
+    <section id="screen-practice" data-game-id="practice" class="screen hidden">
+      <div class="page-intro"><span class="eyebrow hidden"></span><h1>词语训练 <button class="th-link" onclick="openTutorial('practice')">玩法教程</button></h1><p>练习老师选定的课文词语，汉字附有拼音提示。</p><div class="seg" id="practice-language" aria-label="输入内容"><button data-v="zh" class="on">汉字词语</button><button data-v="en">英语单词</button></div></div><div id="lesson-list" class="lesson-list"></div>
+      <details class="vocabulary-browser" id="vocabulary-browser"><summary>查看课文词语资料库</summary>
+        <div class="vocabulary-controls"><strong id="vocabulary-scope"></strong><label>课文 / 单元 <select id="vocabulary-unit" aria-label="词库课次"></select></label></div>
+        <div id="vocabulary-preview"></div><p id="vocabulary-source"></p>
+      </details>
+      <div id="practice-area" class="hidden">
+        <div class="panel practice-panel">
+          <div class="panel-head">
+            <button class="btn ghost small" onclick="backToLessons()"><svg class="ico"><use href="#i-back"/></svg>返回课程</button>
+            <div class="stat-chips">
+              <span class="chip">速度 <b id="p-cpm">0</b> 字/分</span>
+              <span class="chip">正确率 <b id="p-acc">100%</b></span>
+              <span class="chip">进度 <b id="p-prog">0%</b></span>
+              <span class="chip danger">错误 <b id="p-err">0</b></span>
+            </div>
+          </div>
+          <div id="p-text" class="type-text"></div>
+          <input id="p-input" aria-label="练习输入区" class="ghost-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div id="kbd-p" class="keyboard"></div>
+          <div class="hint" id="p-hint">跟着光标输入，中文课程可参照拼音提示</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 比赛设置 -->
+    <section id="screen-setup" class="screen hidden">
+      <div class="pc-heading"><h1 id="match-title">打字赛车</h1><button class="th-link" onclick="openGameTutorial(setupGame)">玩法教程</button></div>
+      <div class="setup-layout"><div class="setup-preview"><img id="setup-art" loading="lazy" src="assets/art/race-0.jpg" alt="当前游戏预览"><span class="eyebrow hidden"></span><h2 id="setup-title">打字赛车</h2><p id="setup-description">打对第一个字发车，先跑完规定圈数的车手获胜。</p><div id="mission-line" hidden></div><div class="setup-tip" id="setup-tip">连对升档，打错降档。</div></div><div class="panel setup-panel">
+        <span class="eyebrow hidden"></span>
+        <div class="form-row setup-game-row"><label>当前游戏</label>
+          <div class="seg" id="seg-game"><button data-v="race" data-game-id="race" class="on">打字赛车</button><button data-v="moba" data-game-id="moba">推塔对战</button></div>
+        </div>
+        <div class="form-row" id="play-mode-row"><label>对战方式</label><div class="seg match-mode" id="seg-play-mode"><button data-v="solo" class="on"><b>单人挑战</b><small>自己练习</small></button><button data-v="online"><b>联机对战</b><small id="online-mode-hint">与同学一起竞速 · 最多 1000 人</small></button></div></div>
+        <div class="form-row hidden" id="level-row"><label>选择地图</label>
+          <div class="seg" id="seg-level"><button data-v="1" class="on">暮星渡口</button><button data-v="2">碧林防线</button><button data-v="3">赤枫高地</button></div>
+        </div>
+        <div class="hidden" id="moba-workshop">
+          
+          <label for="moba-doctrine">援军类型</label>
+          <select id="moba-doctrine">
+            <option value="vanguard">先锋 · 跑得快，拆塔更快</option>
+            <option value="guardian">守护 · 打对词可以给队友加生命</option>
+            <option value="marksman">射手 · 能从远处攻击敌人</option>
+          </select>
+
+        </div>
+        <div class="form-row"><label>输入内容</label>
+          <div class="seg" id="seg-kind"><button data-v="zh" class="on">汉字词语</button><button data-v="en">英语单词</button></div>
+        </div>
+        <div class="form-row" id="map-row"><label>赛道地图</label>
+          <div class="seg" id="seg-map"><button data-v="0" class="on">原野环道</button><button data-v="1">翡翠海岸</button><button data-v="2">赤陶峡谷</button></div>
+        </div>
+        <div class="form-row" id="laps-row"><label>比赛圈数</label><div class="seg" id="seg-laps"><button data-v="1">1 圈</button><button data-v="2">2 圈</button><button data-v="3" class="on">3 圈</button><button data-v="5">5 圈</button><button data-v="10">10 圈</button></div></div>
+        <div class="form-row"><label>AI 陪练</label>
+          <div class="seg" id="seg-bots"><button data-v="0">无</button><button data-v="2">2 人</button><button data-v="4" class="on">4 人</button><button data-v="7">7 人</button></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn ghost" onclick="showScreen('home')">返回</button>
+          <button class="btn primary big" id="setup-start" onclick="startConfiguredGame()"><svg class="ico"><use href="#i-play"/></svg>开始比赛</button>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 竞速 -->
+    <section id="screen-race" class="screen hidden">
+      <div class="live-topline"><button class="game-back" onclick="quitRace()" aria-label="退出比赛" title="退出比赛">←</button><div class="live-title-group"><span id="live-subtitle">原野环道</span><h1 id="live-title">打字赛车</h1></div><span id="legion-status" class="legion-status hidden"></span><span class="live-mission" id="live-mission">跑完规定圈数，先冲线的车手获胜。</span><div class="live-top-right"><span class="live-session" id="live-connection">单人挑战</span><time class="live-timer" id="live-clock">00:00</time><button class="live-fullscreen" onclick="toggleGameFullscreen()">⛶ 全屏</button></div></div>
+      <div class="game-stage" id="game-stage">
+        <div class="live-standing"><div class="live-overline hidden"></div><div class="live-rank-block"><b id="live-rank">01</b><span>当前名次<small>/ <span id="live-total">5</span> 人</small></span></div><div id="live-leaderboard"></div></div>
+        <div class="world-caption"><i class="lap-flag" aria-hidden="true"></i><b>原野环道</b><strong id="live-lap">第 1 / 3 圈</strong><small id="live-speed">0 km/h</small></div>
+        <div class="drive-hud"><div class="streak-hud"><span class="hidden"></span><b id="live-streak">0</b><small>连击</small></div><div class="drive-meter"><span>档位</span><b id="live-gear">0</b><small id="shift-label">待发车</small></div></div><div id="game-feedback" role="status" aria-live="polite"></div><div class="speed-lines"></div>
+      
+      <div id="moba-arena" class="moba-arena hidden"><div id="moba-countdown" class="countdown hidden"></div></div>
+      <div id="r3d" class="r3d-wrap">
+        <div id="r-countdown" class="countdown hidden"></div>
+      </div>
+      </div>
+      <div id="moba-hud" class="moba-hud hidden">
+        <div class="moba-bars">
+          <span class="chip">关卡 <b id="m-level">第一关</b></span>
+          <span class="chip">路线 <b>中路单线</b></span>
+          <span class="chip">等级 <b id="m-hero-level">1</b></span>
+          <span class="chip moba-hero-health"><span>生命</span><i class="hero-hp-rail"><span class="damage-trail"></span><span id="m-hp-fill"></span><b id="m-hp">140 / 140</b></i></span>
+          <span class="chip"><span>能量</span><i class="daylight-energy"><span id="daylight-energy-fill"></span><b id="m-energy">0 / 100</b></i></span>
+          <span class="chip">金币 <b id="m-gold">40</b></span>
+          <span class="chip danger">敌核心 <b id="m-core">100%</b></span><span class="chip">目标 <b id="m-target">前哨塔</b></span>
+        </div>
+        <div class="moba-skills">
+          <span data-skill-key="q"><i>↗</i><strong>光矢</strong><small>远程穿透 · 20 能量</small><b id="m-cd-q">就绪</b></span>
+          <span data-skill-key="w"><i>＋</i><strong>复苏</strong><small>恢复生命 · 25 能量</small><b id="m-cd-w">就绪</b></span>
+          
+          <span data-skill-key="r" class="ultimate"><i>✦</i><strong>星陨</strong><small>范围爆发 · 60 能量</small><b id="m-cd-r">就绪</b></span>
+          <span data-skill-key="b"><i>¤</i><strong>商店</strong><small>金币与补给</small></span>
+        </div>
+      </div>
+      <div class="race-head">
+        <div class="stat-chips">
+          <span class="chip big"><svg class="ico"><use href="#i-bolt"/></svg><b id="r-cpm">0</b> 字/分</span>
+          <span class="chip big"><svg class="ico"><use href="#i-target"/></svg><b id="r-acc">100%</b></span>
+          <span class="chip big"><svg class="ico"><use href="#i-trophy"/></svg><b id="r-rank">-</b>/<b id="r-total">-</b></span>
+          <span class="chip big"><svg class="ico"><use href="#i-ghost"/></svg><b id="r-ghosts">0</b> 虚影车流</span>
+          <span class="chip big" id="r-map-chip"><svg class="ico"><use href="#i-map"/></svg><b id="r-map">原野环道</b></span>
+          <span class="chip big" id="r-game-chip"><b id="r-game">打字赛车</b></span>
+        </div>
+        <button class="btn ghost small" onclick="quitRace()">退出比赛</button>
+      </div>
+      <div class="race-progress-track"><div id="race-progress-fill"></div></div><div class="panel race-panel"><div class="typing-caption"><span>按光标顺序输入 <small class="hidden"></small></span><b id="race-progress-label">0%</b></div>
+        <div id="r-text" class="type-text race-text"></div>
+        <input id="r-input" aria-label="比赛输入区" class="ghost-input" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="race-input-footer"><span id="race-input-footer">连对升档，打错降档。</span><span class="hidden"></span></div>
+      </div>
+    </section>
+
+    <!-- 联机大厅 -->
+    <section id="screen-lobby" class="screen hidden">
+      <div class="lobby-head">
+        <h2>联机大厅</h2>
+        <div class="stat-chips">
+          <span class="chip live"><span class="dot on"></span>在线 <b id="l-online">0</b> 人</span>
+          <span class="chip">房间 <b id="l-rooms">0</b></span>
+        </div>
+      </div>
+      <div id="battle-notice" class="notice hidden"></div>
+      <div class="lobby-actions"><input type="search" id="find-room" placeholder="搜索房间名" aria-label="搜索房间名" oninput="refreshLobbyUI()">
+        <button class="btn primary" id="btn-create" onclick="showCreateRoom()"><svg class="ico"><use href="#i-plus"/></svg>创建房间</button>
+        <button class="btn ghost" onclick="refreshLobby()"><svg class="ico"><use href="#i-refresh"/></svg>刷新</button>
+        <span class="hint">赛车与推塔 · 最多 1000 人</span>
+      </div>
+      <div id="create-room" class="hidden">
+        <div class="pc-heading"><h1>创建房间</h1><span>选游戏　›　定规则　›　邀请同学</span></div>
+        <div class="setup-layout">
+        <div class="setup-preview"><img class="arena-preview" id="create-preview" alt="对战地图">
+        <h2 id="create-map-name"></h2><p id="create-hint"></p></div>
+        <div class="panel setup-panel">
+        <div class="form-row"><label for="cr-name">房间名</label><input id="cr-name" placeholder="我的房间" maxlength="20"></div>
+        <div class="form-row"><label>游戏模式</label>
+          <div class="seg" id="seg-game2"><button data-v="race" class="on">打字赛车</button><button data-v="siege">推塔对战</button></div>
+        </div>
+        <p class="hint room-mode-hint hidden"></p><div class="form-row"><label>人数上限</label>
+          <div class="seg" id="seg-max"><button data-v="4">4</button><button data-v="8" class="on">8</button><button data-v="16">16</button><button data-v="30">30</button><button data-v="100">100</button><button data-v="500">500</button><button data-v="1000">1000</button></div>
+        </div>
+        <div class="form-row"><label>输入内容</label>
+          <div class="seg" id="seg-kind2"><button data-v="zh" class="on">汉字词语</button><button data-v="en">英语单词</button></div>
+        </div>
+        <div class="form-row"><label>赛道地图</label>
+          <div class="seg" id="seg-map2"><button data-v="0" class="on">原野环道</button><button data-v="1">翡翠海岸</button><button data-v="2">赤陶峡谷</button></div>
+        </div>
+        <div class="form-row" id="laps-row2"><label>比赛圈数</label><div class="seg" id="seg-laps2"><button data-v="1">1 圈</button><button data-v="2">2 圈</button><button data-v="3" class="on">3 圈</button><button data-v="5">5 圈</button><button data-v="10">10 圈</button></div></div>
+        <div class="form-row"><label>AI 补位</label>
+          <div class="seg" id="seg-cr-bots"><button data-v="0" class="on">关闭</button><button data-v="1">自动补位</button></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn ghost" onclick="hideCreateRoom()">取消</button>
+          <button class="btn primary" id="confirm-create" onclick="createRoom()">创建并进入</button>
+        </div>
+      </div>
+      </div></div>
+      <div id="room-list" class="room-list"></div>
+    </section>
+
+    <!-- 房间 -->
+    <section id="screen-room" class="screen hidden">
+      <div class="room-grid">
+        <div class="panel room-main">
+          <div class="panel-head">
+            <h3 id="rm-title">房间</h3>
+            <div class="stat-chips"><span class="chip" id="rm-status">等待中</span><span class="chip" id="rm-count">1/8</span></div>
+          </div>
+          <img class="arena-preview" id="room-preview" alt="本局地图"><div id="rm-players" class="player-grid"></div><p id="rm-large-note" class="hint hidden"></p>
+          <div class="form-actions room-actions">
+            <button class="btn ghost" onclick="leaveRoom()"><svg class="ico"><use href="#i-back"/></svg>退出房间</button>
+            <div class="host-tools hidden" id="host-tools">
+              <button class="btn ghost small" onclick="changeBot(1)"><svg class="ico"><use href="#i-plus"/></svg>添加 AI 车手</button>
+              <button class="btn ghost small" onclick="changeBot(-1)"><svg class="ico"><use href="#i-minus"/></svg>移除 AI</button>
+            </div>
+            <button class="btn ghost" id="btn-ready" onclick="toggleReady()">准备</button>
+            <button class="btn primary big hidden" id="btn-start" onclick="startRoomRace()"><svg class="ico"><use href="#i-play"/></svg>开始比赛</button>
+          </div>
+        </div>
+        <div class="panel room-chat">
+          <h3>房间聊天</h3>
+          <div id="chat-log" class="chat-log"></div>
+          <div class="chat-input-row">
+            <input id="chat-input" placeholder="输入消息…" maxlength="120">
+            <button class="btn primary small" onclick="sendChat()"><svg class="ico"><use href="#i-send"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结算 -->
+    <div id="modal-results" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="res-title">
+      <div class="panel result-panel"><div class="result-emblem" id="result-emblem">★</div><div class="result-kicker hidden" id="result-kicker"></div>
+        <h2 id="res-title">比赛结束</h2>
+        <div id="res-my" class="res-my"></div>
+        <table class="res-table"><thead><tr><th>名次</th><th>玩家</th><th>进度</th><th>速度</th><th>正确率</th><th>用时</th></tr></thead><tbody id="res-body"></tbody></table>
+        <div class="form-actions">
+          <button class="btn primary big" id="res-again" onclick="closeResults()">再来一局</button>
+          <button class="btn ghost" onclick="closeResults(true)">返回大厅</button>
+        </div>
+      </div>
+    </div>
+
+    <div role="status" aria-live="polite" id="toast-wrap"></div>
+
+    <div id="profile-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profile-title"><form class="panel compact-modal" onsubmit="saveProfile(event)"><span class="eyebrow hidden"></span><h2 id="profile-title">修改昵称</h2><p class="hint">同学们会在联机房间里看到这个名字。</p><label for="profile-name">玩家昵称</label><input id="profile-name" maxlength="12" placeholder="输入你的昵称" autocomplete="off"><div class="form-actions"><button type="button" class="btn ghost" onclick="closeProfile()">取消</button><button class="btn primary" type="submit">保存昵称</button></div></form></div>
+    
+    <div id="practice-complete" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="practice-complete-title"><div class="panel compact-modal"><span class="completion-medal"><svg class="ico"><use href="#i-trophy"/></svg></span><span class="eyebrow hidden"></span><h2 id="practice-complete-title">本课完成</h2><p id="practice-complete-stats"></p><div class="form-actions"><button class="btn ghost" onclick="finishPractice(false)">返回课程</button><button class="btn primary" id="practice-next" onclick="finishPractice(true)">继续下一课 →</button></div></div></div>
+    <!-- MOBA 商店 -->
+    <dialog id="ally-choice" aria-labelledby="ally-heading">
+        <small>战斗已暂停，选好后继续</small><h2 id="ally-heading">打对了 3 个词！选一个奖励吧</h2>
+        <button data-ally="march"><img src="assets/art/march.png" alt=""><kbd>1</kbd><b>跑得快</b>让所有小兵跑得更快</button>
+        <button data-ally="spring"><img src="assets/art/skill-w.png" alt=""><kbd>2</kbd><b>加生命</b>每打对一个词，你和附近队友恢复 5 点生命</button>
+        <button data-ally="spark"><img src="assets/art/energy.png" alt=""><kbd>3</kbd><b>加能量</b>每打对一个词，多得 5 点能量</button>
+      </dialog>
+      <div id="moba-shop" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <div class="panel result-panel tower-shop-panel">
+        <div class="tower-shop-heading"><div><span class="eyebrow hidden"></span><h2 id="shop-title">装备商店</h2><p class="hint hidden"></p></div><div class="tower-shop-wallet"><span>当前金币</span><b><img src="assets/art/coin.png" width="26" alt="金币"> <strong id="shop-gold-label">40</strong></b></div></div>
+        <div class="tower-shop-player"><span>英雄生命 <b id="shop-hp-label">140 / 140</b></span><span>等级 <b id="shop-level-label">1</b></span><span>进攻目标 <b id="shop-target-label">前哨塔</b></span></div>
+        <div class="shop-grid"></div>
+        <div class="form-actions"><button class="btn primary" onclick="closeShop()">继续战斗</button></div>
+      </div>
+    </div>
+
+    <div id="student-login-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="student-login-title"><form class="panel student-login-panel" onsubmit="submitStudentLogin(event)"><span class="eyebrow hidden"></span><button type="button" class="close-student" aria-label="关闭登录" onclick="accountPendingAction=null;closeDialog('student-login-modal')">×</button><h2 id="student-login-title">学生登录</h2><p>用班级、学号和密码登录，保存成绩、课程和农场进度。</p><div class="student-guest-actions"><button type="button" id="student-login-guest" class="btn ghost" onclick="enterGuestMode()">游客体验</button><button type="button" class="btn ghost stay-guest-button" onclick="closeDialog('student-login-modal')">继续游客体验</button></div><label for="student-class">所在班级</label><select id="student-class" autocomplete="organization"><option value="">选择所在班级</option></select><label for="student-username">学号</label><input id="student-username" autocomplete="username" maxlength="32" placeholder="例如 001"><label for="student-password">密码</label><input id="student-password" type="password" autocomplete="current-password" placeholder="输入密码"><div id="student-login-error" class="err"></div><div class="form-actions"><button class="btn primary" id="student-login-submit">登录</button></div><p class="account-note">游客进度在退出或断线后清空。农场升级、互访和积分兑换需要学生账号。</p></form></div>
+    <div id="student-account-panel" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="student-account-title"><div class="panel student-login-panel"><span class="eyebrow hidden"></span><h2 id="student-account-title">我的账号</h2><div class="account-summary"><strong id="account-user-label"></strong><small id="account-save-label">存档已同步</small></div><p>忘记密码请找老师重置，原有进度会保留。</p><div class="form-actions"><button class="btn ghost" onclick="logoutStudent()">退出账号</button><button class="btn ghost" onclick="openPasswordChange()">修改密码</button><button class="btn primary" onclick="closeDialog('student-account-panel')">继续玩</button></div></div></div>
+    <div id="password-change-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="password-change-title"><form class="panel student-login-panel" onsubmit="submitPasswordChange(event)"><h2 id="password-change-title">修改密码</h2><p id="password-change-hint" class="account-note"></p><label for="old-student-password">原密码</label><input id="old-student-password" type="password" autocomplete="current-password"><label for="new-student-password">新密码，至少 6 位</label><input id="new-student-password" type="password" autocomplete="new-password" minlength="6"><label for="confirm-student-password">再输入一次新密码</label><input id="confirm-student-password" type="password" autocomplete="new-password" minlength="6"><div id="password-change-error" class="err"></div><div class="form-actions"><button type="button" id="password-change-logout" class="btn ghost hidden" hidden onclick="logoutStudent()">退出账号</button><button type="button" id="password-change-cancel" class="btn ghost" onclick="closeDialog('password-change-modal')">取消</button><button class="btn primary">更新密码</button></div></form></div>
+  </main>
+  </div>
+</div>
+<div id="coin-exchange-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="coin-exchange-title">
+  <section class="panel coin-exchange-card">
+    <button type="button" class="coin-exchange-close" aria-label="关闭" onclick="closeDialog('coin-exchange-modal')">×</button>
+    <span class="coin-exchange-mark">✦　积分兑换所　✦</span>
+    <h2 id="coin-exchange-title">金币换积分</h2>
+    <p id="coin-exchange-source-label">把游戏里的金币换成学习积分</p>
+    <div class="coin-exchange-balance"><img id="coin-exchange-coin-icon" src="assets/art/coin.png" alt=""><span><b id="coin-exchange-balance">0</b><small id="coin-exchange-unit">可用金币</small></span><i>→</i><img src="assets/art/points.png" alt=""><span><b id="coin-exchange-points">0</b><small>学习积分</small></span></div>
+    <div class="coin-exchange-rate" id="coin-exchange-rate"></div>
+    <p id="coin-exchange-status" role="status" aria-live="polite"></p>
+    <div class="coin-exchange-actions"><button type="button" class="btn ghost" onclick="closeDialog('coin-exchange-modal')">稍后再说</button><button type="button" id="coin-exchange-submit" class="btn primary" onclick="submitCoinExchange()">确认兑换</button></div>
+  </section>
+</div>
+<dialog id="reward-book" aria-labelledby="reward-title" aria-describedby="reward-balance">
+  <div class="reward-paper">
+    <header>
+      <img src="assets/lobby/panda-logo.svg" alt="" width="76" height="76">
+      <h2 id="reward-title">熊猫积分小铺</h2>
+      <span id="reward-balance"><img src="assets/art/points.png" alt="" width="36" height="36">我的积分 <b id="reward-total">0</b></span>
+      <button type="button" autofocus aria-label="关闭积分兑换" id="reward-close">×</button>
+    </header>
+    <section id="student-reward-shop" aria-label="兑换商品" tabindex="0"></section>
+    <footer><span id="student-order-note" role="status" aria-live="polite"></span></footer>
+  </div>
+</dialog>
+<script src="vendor/pinyin-pro.js"></script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script src="data/primary-vocabulary.js"></script><script src="lobby-themes.js"></script><script src="learning-content.js"></script><script src="typing.js"></script><script src="classroom-ui.js"></script><script src="battle-cards.js"></script><script src="cups.js"></script><script src="race-engine.js"></script><script src="app.js"></script>
+<script src="platform.js"></script><script src="accounts.js"></script><script src="coin-exchange.js"></script><script src="farm-rules.js"></script><script src="farm-social.js"></script><script src="arcade.js"></script><script src="arcade-net.js"></script><script src="runner-world.js"></script><script src="tutorials.js"></script><script src="word-runner.js"></script><script src="room-ui.js"></script><script src="game-experience.js"></script><script src="siege.js"></script>
+
+<script src="prizes.js"></script><script src="desktop.js"></script>
+</body>
+</html>
+

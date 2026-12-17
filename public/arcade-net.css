@@ -1,0 +1,42 @@
+/* PC · 熊猫网吧 */
+.arcade-page-head,.arcade-wallet,.arcade-catalog footer{display:flex;align-items:center;gap:14px}
+.arcade-page-head{margin:0 0 24px;color:var(--pen)}
+.arcade-page-head h1{font-size:32px;letter-spacing:.04em;line-height:1.4;margin:0}
+.arcade-page-head p{font-size:15px;color:var(--muted);margin:2px 0}
+#arcade-search{margin-left:auto;width:240px;border:1.5px solid #afaebd;border-radius:12px;background:var(--paper);padding:11px 16px;font:inherit}
+.arcade-wallet{border-radius:30px;gap:7px;padding:6px 16px 6px 7px;background:#ffedab;font-size:15px}
+.arcade-wallet b{font-size:20px;margin-left:5px}.arcade-wallet .debt{color:#a12c2a}
+.arcade-catalog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px}
+.arcade-catalog article{background:var(--paper);color:var(--pen);border:2px solid var(--pen);border-radius:19px;box-shadow:var(--stamp);display:flex;flex-direction:column;overflow:hidden;transition:transform .18s}
+.arcade-catalog article:hover{transform:translateY(-4px)}
+.arcade-catalog img{width:100%;aspect-ratio:1.52;object-fit:cover;border-bottom:2px solid var(--pen);background:#e4f2f8}
+.arcade-catalog article>div{padding:14px 16px 16px;display:flex;flex:1;flex-direction:column}
+.arcade-catalog h2{font-size:21px;margin:0 0 5px;overflow-wrap:anywhere}
+.arcade-catalog small{color:#3553a6;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.arcade-catalog p{color:#55556c;line-height:1.6;font-size:15px;margin:9px 0 14px;overflow-wrap:anywhere}
+.arcade-catalog footer{border-top:2px dashed #dedbc9;padding-top:13px;margin-top:auto;justify-content:space-between;gap:6px;font-size:14px}
+.arcade-catalog button,.arcade-rail-tab{background:var(--honey);color:var(--pen);border:2px solid var(--pen);border-radius:12px;box-shadow:2px 2px var(--pen);cursor:pointer;font-family:inherit;padding:7px 14px;white-space:nowrap}
+.arcade-catalog button{font-size:16px;font-weight:800}
+.arcade-catalog button:hover{background:#ffc943}.arcade-catalog button:active{transform:translate(2px,2px);box-shadow:none}
+#arcade-order{margin:auto;padding:30px;width:450px;border:2px solid var(--pen);border-radius:24px;background:var(--paper);color:var(--pen);text-align:center;box-shadow:var(--stamp)}
+#arcade-order::backdrop{background:#181933a6}
+#arcade-ticket-img{border:2px solid var(--pen);border-radius:18px;transform:rotate(-4deg)}
+#arcade-confirm-title{margin:12px 0;font-size:23px;overflow-wrap:anywhere}
+#arcade-cost{font-size:22px;padding:10px;background:#fff0b8;font-weight:800;border-radius:12px}
+#arcade-hint{line-height:1.65;margin:15px 0;font-size:15px}
+#arcade-order form div{display:flex;justify-content:center;gap:18px}
+body.cafe-playing{overflow:hidden}
+.cafe-playing #app .topbar,.cafe-playing .arcade-page-head,.cafe-playing .arcade-catalog{display:none}
+body.cafe-playing #app main #screen-arcade{animation:none;transform:none}
+#arcade-stage,#arcade-frame-wrap,#arcade-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#161829}
+#arcade-stage{z-index:50}
+#arcade-session-rail{position:fixed;top:18%;right:0;z-index:2;color:var(--pen);transition:transform .26s var(--ease)}
+#arcade-session-rail.collapsed{transform:translateX(100%)}
+.arcade-rail-tab{position:absolute;right:calc(100% - 2px);top:18px;border-radius:14px 0 0 14px;border-right:0;writing-mode:vertical-rl;text-orientation:mixed;padding:12px 6px;box-shadow:0 3px var(--pen);font:bold 16px Consolas}
+.arcade-rail-inner{box-sizing:border-box;width:211px;background:var(--paper);border:2px solid var(--pen);border-right:0;border-radius:20px 0 0 20px;box-shadow:0 5px 18px #0003;padding:18px;display:grid;gap:9px;text-align:center;font-size:15px}
+.arcade-rail-inner strong{font-size:19px;overflow-wrap:anywhere}
+.arcade-rail-inner small{font-size:14px}
+#arcade-countdown{font:900 38px/1.1 Consolas;color:var(--blue)}
+.urgent #arcade-countdown{color:#ad392e}.urgent .arcade-rail-tab{background:#ffac83}
+#arcade-renew,#arcade-quit{font-size:15px;margin:0;padding:9px 6px}
+@media(prefers-reduced-motion:reduce){#arcade-session-rail,.arcade-catalog article{transition:none}}

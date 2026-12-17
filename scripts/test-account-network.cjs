@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process'),WebSocket=require('ws');
+const directory=fs.mkdtempSync(path.join(os.tmpdir(),'arena-account-network-')),port=3342,connections=[];
+const child=spawn(process.execPath,[path.join(__dirname,'../server.js')],{env:{...process.env,PORT:String(port),DATA_DIR:directory,ADMIN_PASSWORD:'test-only'},windowsHide:true,stdio:['ignore','pipe','pipe']});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),until=async(fn)=>{for(let i=0;i<400;i++){const result=fn();if(result)return result;await sleep(25);}throw Error('network account timeout');};
+async function client(teacherSocket=false){const ws=new WebSocket('ws://127.0.0.1:'+(teacherSocket===true?require('../lib/teacher-port.cjs').teacherPort(port):port)),c={ws,messages:[],send:m=>ws.send(JSON.stringify(m)),last:type=>c.messages.findLast(m=>m.type===type),wait:(type,pred=()=>true)=>until(()=>c.messages.findLast(m=>m.type===type&&pred(m)))};connections.push(c);ws.on('message',data=>c.messages.push(JSON.parse(data)));ws.on('error',()=>{});await c.wait('welcome');return c;}
+(async()=>{
+  await until(()=>fs.existsSync(path.join(directory,'content.json')));await sleep(80);const teacher=await client(true),a=await client(),b=await client();
+  a.send({type:'admin_accounts_provision',count:2});await a.wait('account_error',m=>m.msg.includes('权限'));
+  teacher.send({type:'admin_auth',password:'test-only'});await teacher.wait('admin_ok');teacher.send({type:'admin_accounts_provision',count:2,prefix:'S',fromRoster:false});const issued=await teacher.wait('admin_credentials');const [one,two]=issued.created;assert.equal(issued.created.length,2);
+  a.send({type:'get_text',kind:'en'});await a.wait('account_required');
+  a.send({type:'account_login',username:one.username,password:one.password});const initial=await a.wait('account_ok',m=>m.user.mustChange);assert.equal(initial.save,undefined,'pending first login must not receive the student save');a.send({type:'account_save'});await a.wait('account_error',m=>m.msg.includes('修改密码'));
+  a.send({type:'account_password',oldPassword:'chunlei',newPassword:'network-pass-a'});const login=await a.wait('account_ok',m=>!m.user.mustChange);
+  b.send({type:'account_login',username:two.username,password:two.password});await b.wait('account_ok',m=>m.user.mustChange);b.send({type:'account_password',oldPassword:'chunlei',newPassword:'network-pass-b'});await b.wait('account_ok',m=>!m.user.mustChange);
+  a.send({type:'report_result',eventId:'network-forged',resultType:'practice',lesson:1,title:'伪造记录',chars:5000,cpm:600,acc:100});await a.wait('result_rejected');
+  a.send({type:'score_start',sessionId:'network-scoring',gameType:'practice'});a.send({type:'score_progress',sessionId:'network-scoring',position:1});await sleep(3200);a.send({type:'score_progress',sessionId:'network-scoring',position:30});a.send({type:'report_result',sessionId:'network-scoring',eventId:'network-tutorial',resultType:'practice',lesson:1,title:'上排键位',chars:500,cpm:600,acc:100});const save=await a.wait('account_data',m=>m.save.lessons['1']);assert.equal(save.save.totalChars,30);assert.equal(save.save.points.balance,7,'server timing and typed-character count drive points');a.send({type:'report_result',eventId:'network-replay',resultType:'practice',lesson:1,title:'重复令牌',chars:500,cpm:600,acc:100});await a.wait('result_rejected');assert.equal(a.last('account_data').save.totalChars,30);
+  b.send({type:'account_save',userId:one.id});assert.equal((await b.wait('account_data')).save.totalChars,0);
+  a.send({type:'farm_task',index:0,seed:'carrot'});const task=(await a.wait('farm_update',m=>m.task)).task;
+  b.send({type:'farm_complete',token:task.token,answer:task.text});await b.wait('account_error',m=>m.msg.includes('过期'));
+  a.send({type:'farm_complete',token:task.token,answer:task.text});await a.wait('farm_update',m=>m.save?.farm.plots[0]);
+  const other=await client();other.send({type:'account_resume',token:login.token});const resumed=await other.wait('account_ok');assert(resumed.save.farm.plots[0]);assert(resumed.save.lessons['1']);
+  teacher.send({type:'admin_account_reset',userId:one.id});const reset=(await teacher.wait('admin_credentials',m=>m.created[0]?.username===one.username&&m.created.length===1)).created[0];await a.wait('account_out');a.messages=[];
+  a.send({type:'account_login',username:one.username,password:'chunlei'});const after=await a.wait('account_ok',m=>m.user.mustChange&&m.token!==login.token);assert.equal(after.save,undefined);a.send({type:'account_password',oldPassword:'chunlei',newPassword:'network-reset-pass'});const resetLogin=await a.wait('account_ok',m=>!m.user.mustChange);assert(resetLogin.save.farm.plots[0]);
+  teacher.send({type:'admin_accounts_import',rows:[{className:'验收1班',name:'甲同学',studentNo:'001'},{className:'验收2班',name:'乙同学',studentNo:'001'}]});
+  const imported=await teacher.wait('admin_credentials',m=>m.created[0]?.className==='验收1班');assert.equal(imported.created.length,2);const pupils=imported.created;
+  const pupil=await client();pupil.send({type:'account_login',className:'验收2班',username:'001',password:pupils[1].password});const pupilLogin=await pupil.wait('account_ok');assert.equal(pupilLogin.user.className,'验收2班');assert.equal(pupilLogin.user.mustChange,true);
+  const guest=await client();guest.send({type:'account_guest'});assert.equal((await guest.wait('guest_ok')).save.totalChars,0);guest.send({type:'get_text',kind:'en'});await guest.wait('text');
+  guest.send({type:'score_start',sessionId:'guest-score',gameType:'practice'});guest.send({type:'score_progress',sessionId:'guest-score',position:1});await sleep(1700);guest.send({type:'score_progress',sessionId:'guest-score',position:15});guest.send({type:'report_result',sessionId:'guest-score',resultType:'practice',chars:15,lesson:0,eventId:'guest-practice'});assert.equal((await guest.wait('account_data')).save.totalChars,15);
+  guest.send({type:'farm_task',index:0,seed:'carrot'});const guestTask=(await guest.wait('farm_update',m=>m.task)).task;guest.send({type:'farm_complete',token:guestTask.token,answer:guestTask.text});await guest.wait('farm_update',m=>m.save?.farm.plots[0]);
+  guest.send({type:'create_room',game:'siege',maxPlayers:1000,textKind:'en'});await guest.wait('room');guest.send({type:'leave_room'});
+  guest.send({type:'account_login',className:'验收1班',username:'001',password:'chunlei'});const clean=await guest.wait('account_ok');assert.equal(clean.user.mustChange,true);assert.equal(clean.save,undefined);guest.send({type:'account_password',oldPassword:'chunlei',newPassword:'imported-account-pass'});const cleanChanged=await guest.wait('account_ok',m=>!m.user.mustChange);assert.equal(cleanChanged.save.totalChars,0);assert.equal(cleanChanged.save.farm.plots[0],null);
+  const independentGuest=await client();independentGuest.send({type:'account_guest'});assert.equal((await independentGuest.wait('guest_ok')).save.farm.plots[0],null);
+  console.log('PASS imported class/student-number login, playable guest text/rooms/farm, no guest data merged into student accounts');
+  console.log('PASS network teacher issuance, mandatory login, account-isolated records, farm token ownership, session resume and password reset retaining saves');
+})().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{for(const c of connections)c.ws.terminate();child.kill();await sleep(200);fs.rmSync(directory,{recursive:true,force:true});});
+
+
+

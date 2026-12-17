@@ -1,0 +1,35 @@
+node_modules/
+runtime/
+handoff/
+artifacts/
+dist/
+*.log
+*.pid
+logs/
+reports.json
+classroom-data.json
+*.sqlite
+*.sqlite-*
+学生账号*.csv
+
+.art-backup/
+
+/panda-cafe/
+
+/用户数据/
+/.data-import-*/
+
+# Local classroom files, teacher contacts and development backups
+/classroom-settings.json
+/roster.json
+/content.json
+/teacher/contact.jpg
+/teacher/wechat.png
+/.farm-backup-*/
+*.bak-*
+.env
+.env.*
+!.env.example
+
+# Student submissions and author identities: not for automatic publication
+/arcade-library/

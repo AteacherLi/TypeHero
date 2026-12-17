@@ -1,0 +1,147 @@
+/* TypeHero 4.1 | PC classroom. Navigation and paper components. */
+:root{--desk-ink:#262643;--desk-muted:#565b73;--desk-line:#d8d6cc;--desk-gold:#ffdd70;--desk-blue:#3159cc;--desk-pad:clamp(26px,5vw,86px);--ease:cubic-bezier(.2,.75,.23,1)}
+body:not([data-screen=race]):has(#app){min-width:1000px}
+#app>.workspace{margin:0}
+body:not([data-screen=race]) #app main{width:100%;max-width:1580px;margin:auto;padding:24px var(--desk-pad) 32px}
+body:not([data-screen=race]) #app main>.screen{max-width:none;padding:0}
+#app .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;height:72px;padding:0 clamp(22px,3.6vw,76px);margin:0;background:#fffefa;border:0;border-bottom:1px solid #e2dfd1;position:relative;z-index:6}
+#app .topbar button:not(.hidden),.pc-heading,.th-buttons,.th-chapter,.th-school,.daily-progress,.th-achievements:not([hidden]){display:flex;align-items:center}
+#app .topbar button:not(.hidden){justify-content:center;white-space:nowrap;font-size:15px;font-weight:680;color:var(--desk-ink);height:42px;background:none;border:0;box-shadow:none;padding:0 12px;gap:7px}
+#app .topbar .pc-brand:not(.hidden){font-size:17px;padding:0;gap:10px}
+.pc-brand b{font-size:22px;letter-spacing:-.045em}
+.pc-nav{display:grid;position:relative;grid-template-columns:repeat(4,1fr);width:clamp(352px,32vw,460px);isolation:isolate}
+.pc-nav .slider{position:absolute;inset:0 auto 0 0;width:25%;background:var(--desk-gold);border-radius:13px;transform:translateX(calc(var(--page,0)*100%));transition:transform .21s var(--ease);z-index:-1}
+#app .topbar .pc-nav button:not(.active){color:var(--desk-muted)}
+#app .topbar .pc-nav button:hover{color:var(--desk-blue)}
+#app .top-status,.th-login{display:flex;align-items:center;gap:10px}
+#app .topbar .connection-status{font-size:14px;color:var(--desk-muted);gap:6px}
+#app #connection-label,#app #cloud-state,body:not([data-screen=home]) #app .topbar button.points-chip,body:not([data-identity=student]) #app .topbar button:is(.points-chip,.profile-button),body[data-identity=student] .th-login{display:none}
+#app .topbar #student-account-button:not(.hidden),#app .topbar #guest-entry-button:not(.hidden),#app .topbar #guest-exit-button:not(.hidden){border-radius:11px;border:1px solid #a7aabb;min-width:94px}
+#app .topbar #student-account-button:not(.hidden){order:2;background:var(--desk-blue);color:white;border:2px solid var(--desk-ink);box-shadow:1px 2px var(--desk-ink)}
+#app .topbar button.points-chip:not(.hidden){background:#fff0b7;border-radius:25px;padding:0 14px 0 6px}
+#app .topbar button.points-chip b{font-size:18px}
+#app .topbar button.points-chip span{font-size:14px;border-left:none;padding-left:0}
+#app .topbar #sound-toggle{font-size:21px;width:38px;height:38px;background:#f1f0e9;border-radius:50%}
+#app .topbar .profile-button #my-name{max-width:8em;overflow:hidden;text-overflow:ellipsis}
+#app .topbar button:hover{filter:brightness(.96)}
+#app .topbar button:active{transform:translateY(1px)}
+#app #connection-label:has(+ #online-count){display:none}
+#app .connection-status:has(.dot.off) #connection-label{display:inline;color:#ad392a}
+#app .connection-status:has(.dot.off) #online-count{display:none}
+#app .topbar .pc-nav button:active{transform:none}
+body[data-screen=home] #app main{padding-top:clamp(18px,3.4vh,40px);padding-bottom:10px}
+#screen-home{margin:auto;--hero-height:clamp(202px,min(35vh,22vw),344px)}
+#screen-home [hidden],#app .th-buttons button[hidden]{display:none!important}
+.th-sky{height:var(--hero-height);position:relative;isolation:isolate;display:flex;align-items:center;overflow:hidden;border-radius:24px;border:2px solid var(--desk-ink);background:#ffdc70;padding:0 4%}
+#lobby-panorama{width:100%;height:100%;object-fit:cover;object-position:50% 49%;position:absolute;inset:0;z-index:-1}
+.th-hero-text{max-width:48%;color:var(--desk-ink)}
+.th-hero-text h1{font-size:clamp(34px,3.4vw,55px);line-height:1.3;letter-spacing:.02em;font-weight:850;color:inherit;margin:0}
+#lesson-number{font-weight:720;letter-spacing:.04em;margin-bottom:6px;font-size:16px}
+#lesson-blurb{font-size:clamp(16px,1.4vw,20px);font-weight:550;margin:8px 0 0}
+#screen-home .th-buttons{gap:14px;margin-top:clamp(14px,2.5vh,27px)}
+#screen-home .th-buttons button{padding:0 24px;min-height:46px;font-size:17px;font-weight:720}
+#screen-home .th-buttons button:hover{filter:brightness(1.06)}
+.th-chapter{justify-content:space-between;gap:18px;margin:clamp(15px,2.6vh,28px) 0 14px;color:var(--desk-ink)}
+.th-chapter h2{font-size:24px;line-height:1.4;margin-right:auto}
+.th-chapter button,.th-achievements button,.th-link{color:var(--desk-blue);font-size:15px;font-weight:650;border:none;background:transparent}
+.th-chapter button:disabled{color:#65657a;opacity:1}
+.daily-progress{font-size:16px;font-weight:650;color:var(--desk-muted);gap:9px}
+#daily-ring{background:conic-gradient(var(--desk-blue) var(--progress,0%),#e1dfd3 0);border-radius:50%;width:21px;height:21px;display:grid;place-items:center}
+#daily-ring:after{content:"";width:13px;height:13px;background:#fffbee;border-radius:50%}
+.th-games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.35vw,26px)}
+#screen-home .th-tile{min-width:0}
+#screen-home .th-games .game-card{width:100%;display:block;position:relative;text-align:center;min-height:0;height:auto;border-radius:18px;background:#fffefb;border:1.5px solid #cbc8bf;padding:5px;overflow:hidden;box-shadow:0 2px 0 #30294912;transition:box-shadow .18s var(--ease),border-color .18s}
+#screen-home .th-games .game-card:before,#screen-home .th-games .game-card:not(.action-ready,.next-lesson):after{content:none}
+#screen-home .th-tile-art{display:block;overflow:hidden;border-radius:13px}
+#screen-home .th-tile-art img{display:block;width:100%;height:clamp(96px,min(18.5vh,11vw),169px);object-fit:cover;transition:transform .24s var(--ease)}
+#screen-home .game-card strong{display:block;padding:clamp(9px,1.6vh,18px) 2px;color:var(--desk-ink);font-size:clamp(18px,1.55vw,23px);font-weight:750;line-height:1.5}
+#screen-home .th-games .game-card:is(:hover,:focus-visible){border-color:var(--desk-ink);box-shadow:2px 4px var(--desk-ink);transform:none}
+#screen-home .game-card:is(:hover,:focus-visible) img{transform:scale(1.045)}
+#screen-home .th-games .game-card:active{transform:translateY(2px);box-shadow:none}
+#screen-home .th-games .game-card:is(.action-ready,.next-lesson):not(.game-locked):after{position:absolute;inset:12px 12px auto auto;background:#fffbed;border:1px solid currentColor;line-height:26px;padding:0 10px;font-size:14px;font-weight:740;color:#a33622;border-radius:22px;height:auto;width:auto;content:attr(data-ripe);animation:stamp-in .24s var(--ease)}
+#screen-home .th-games .game-card.next-lesson:not(.game-locked):after{content:attr(data-next);color:#264db1}
+#screen-home .th-games .game-card.game-locked:after{content:none}
+.th-achievements:not([hidden]){gap:25px;justify-content:center;margin:15px 0 0}
+.th-achievements button{color:var(--desk-muted)}
+.th-school{justify-content:flex-start;margin-top:clamp(15px,3vh,34px);gap:12px;border-top:1px solid #dcd8c9;padding:10px 0 0;font-size:15px}
+.th-school img{width:40px;height:40px}
+.th-school span{margin-left:auto}
+#app .pc-heading{justify-content:space-between;margin:8px 0 23px}
+.pc-heading h1{margin:0;color:var(--desk-ink);font-size:31px;line-height:1.35}
+.pc-heading span{font-size:16px;color:var(--desk-muted)}
+.pc-heading .th-link{padding:8px 15px;font-size:16px;background:#fff2bf;border-radius:10px;color:var(--desk-ink)}
+#app :is(#screen-setup,#create-room){max-width:1220px;margin:0 auto}
+#app :is(#screen-setup,#create-room) .setup-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(490px,1.09fr);gap:clamp(27px,4vw,68px);margin:0;max-width:none;align-items:start}
+#app :is(#screen-setup,#create-room) .setup-preview{display:block;position:relative;background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0}
+#app #screen-setup .setup-preview:before{content:none}
+#app :is(#screen-setup,#create-room) .setup-preview>img{display:block;width:100%;height:auto;max-height:38vh;margin:0 0 22px;aspect-ratio:64/35;border:2px solid var(--desk-ink);border-radius:18px;object-fit:cover;box-shadow:2px 3px #332e4920}
+#app .setup-preview h2{font-size:24px;color:var(--desk-ink);line-height:1.45;overflow-wrap:anywhere;margin:8px 0 10px}
+#app .setup-preview :is(p,#setup-tip,#mission-line){color:var(--desk-muted);font-size:16px;line-height:1.7;margin:7px 0;background:none;padding:0}
+#app .setup-preview #mission-line{color:var(--desk-ink);font-weight:660}
+#app .setup-preview #setup-tip:empty{display:none}
+#app :is(#screen-setup,#create-room) .setup-panel{background:#fffefa!important;border:1.5px solid #cfcfc9!important;box-shadow:0 3px #2728440d!important;border-radius:20px;margin:0;padding:clamp(20px,3.5vh,36px) clamp(22px,2.4vw,36px);width:100%;display:grid;gap:clamp(14px,2.4vh,24px);min-width:0}
+#app .setup-panel :is(.form-row,#moba-workshop){margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:7px;align-items:center;min-width:0;background:none;border:none}
+#app .setup-panel #play-mode-row>label,#app .setup-panel #play-mode-row small,#app .setup-panel .setup-game-row{display:none!important}
+#app .setup-panel :is(.form-row,#moba-workshop)>label{margin:0;color:var(--desk-muted);font-weight:650;font-size:15px;line-height:1.4}
+#app .setup-panel .seg{border:0;padding:0;display:flex;gap:7px;background:none;width:100%;flex-wrap:nowrap}
+#app .setup-panel .seg button{flex:1;padding:7px 6px;font-size:16px;font-weight:670;border:0;background:#f2f1ec;box-shadow:none;color:var(--desk-ink);border-radius:10px;min-height:43px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+#app .setup-panel .seg button:hover:not(.on){background:#e9ecf9}
+#app .setup-panel .seg button.on{background:#ffdd70!important;box-shadow:inset 0 0 0 1.5px var(--desk-ink)}
+#app .setup-panel :is(select,input){padding:7px 13px;border-radius:10px;min-height:42px;width:100%;font-size:16px;color:var(--desk-ink);background:#fff;border:1px solid #bcbcca}
+#app .setup-panel .form-actions{margin:4px 0 0;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;padding-top:18px;border-top:1px solid #e6e2d8}
+#app .setup-panel .form-actions .btn{font-size:16px;padding:0 21px;height:46px}
+#app .setup-panel .form-actions .primary{flex:1;font-size:18px}
+#app #create-room .setup-layout{grid-template-columns:minmax(0,1fr) minmax(530px,1.24fr)}
+#app #create-room .form-row{grid-template-columns:86px minmax(0,1fr)}
+#app #create-room .form-row:has(#seg-game2){order:-1}
+#app #create-room #seg-max button{padding:5px 1px;font-size:15px}
+#screen-lobby:has(#create-room:not(.hidden)) :is(.lobby-head,.lobby-actions,.room-list){display:none}
+#app #room-preview{height:clamp(105px,20vh,214px);width:100%;max-width:none;object-fit:cover;margin:0 0 14px}
+#app #find-room{font-size:16px;background:white;border:1px solid #a7aabc;border-radius:11px;height:42px;padding:0 15px;width:260px}
+#app .lobby-actions{flex-wrap:wrap;gap:14px}
+#app #screen-lobby .lobby-actions .btn{font-size:16px;padding:10px 19px}
+#app #screen-lobby .lobby-actions .primary{color:white;background:var(--desk-blue);border:2px solid var(--desk-ink);box-shadow:1px 2px var(--desk-ink)}
+#app :is(.lobby-actions,.lobby-head,.room-card,.room-main,.room-chat,.lesson-card,.page-intro,.student-login-panel,.practice-panel,.wr-intro) :is(.btn,.hint,.chip,small,.meta,label,.ru-btn){font-size:14px}
+#app .student-login-panel{position:relative}
+#app .close-student{position:absolute;right:16px;top:12px;color:var(--desk-ink);font-size:24px;border:0;background:none;width:34px;height:34px}
+#app #screen-practice:has(#practice-area:not(.hidden)) :is(.page-intro,.vocabulary-browser){display:none}
+#app #screen-farm #farm-board{min-height:clamp(470px,calc(100vh - 126px),1100px)!important}
+#app #farm-board[aria-busy=true]:after{content:"正在打开农场…";position:absolute;inset:0;display:grid;place-content:center;background:#eff3dd;color:var(--desk-ink);font-size:20px;z-index:8}
+#app .inline-lesson{z-index:150;animation:stamp-in .18s var(--ease)}
+@keyframes stamp-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:1140px){
+ #app #online-count{display:none}
+ #app .topbar{height:66px;padding:0 24px;gap:10px}
+ #app .topbar .pc-brand:not(.hidden){font-size:15px;gap:6px}
+ #app .topbar button:not(.hidden){font-size:14px;padding:0 9px}
+ #app .top-status,.th-login{gap:6px}
+ #app .topbar .profile-button #my-name{max-width:5em}
+ #app #create-room .setup-layout{grid-template-columns:1fr 510px}
+}
+@media(max-height:760px){
+ #app .pc-heading{margin:0 0 16px}
+ #app :is(#screen-setup,#create-room) .setup-panel{gap:14px;padding:20px 24px}
+ #app .setup-panel .seg button{min-height:41px}
+ #app .setup-panel .form-actions{padding-top:14px}
+ #screen-home{--hero-height:min(31vh,22vw)}
+ #screen-home .th-school{margin-top:14px}
+ #screen-home .th-buttons{margin-top:13px}
+}
+@media(prefers-reduced-motion:reduce){#app *,#app *:before,#app *:after{animation:none!important;transition:none!important}}
+/* Game view height is measured below the toolbar, not below a second menu. */
+body.runner-active[data-screen=defense] #app .topbar{height:var(--wr-bar)}
+body.runner-active[data-screen=defense] #app main{padding:var(--wr-gutter) 20px}
+body.runner-active[data-screen=defense] #app .word-runner-screen{min-height:0}
+body.runner-active[data-screen=defense] #app #sound-toggle{display:none}
+#app .pc-nav button{border-radius:13px}
+#app .topbar .connection-status .dot{margin:0}
+#app .setup-panel #seg-level button{line-height:1.3;max-height:84px;overflow:auto}
+#app .setup-panel #seg-max button{flex:1 1 0;min-width:0}
+#app .th-games .game-card.game-locked .game-locked-badge{font-size:14px}
+#app #screen-practice .page-intro h1{margin-top:0}
+#app .room-actions .btn,#app .wr-intro-actions .btn,#app .student-login-panel .btn{font-size:16px}
+#app .student-login-panel .close-student{border-radius:9px}
+#app .student-login-panel .close-student:hover{background:#efede1}
+#app :is(.room-main,.room-chat) .ru-btn,#app .room-chat input{font-size:15px}
+#app .setup-panel .seg button{transition:background-color .14s ease-out}
+#app #create-room .setup-panel .form-row{padding:0;margin:0}
