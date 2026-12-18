@@ -10,12 +10,9 @@
 <p align="center">
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.1.0）</strong></a>
   &nbsp; · &nbsp;
-  <a href="#三步启动">先看启动方法</a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>\r\n  &nbsp; · &nbsp;\r\n  <a href="https://github.com/AteacherLi/TypeHero/issues">问题反馈</a>
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
 
-<p align="center">约 55 MB · 无需安装 Node.js · 不包含课堂账号和学生数据</p>
 
 ## 三步启动
 
@@ -100,7 +97,6 @@ npm start
 npm run pack
 ```
 
-课堂数据库保存在本机「用户数据」目录。带数据包包含账号与学生进度，仅用于本机备份，请勿公开分享。
 
 </details>
 
