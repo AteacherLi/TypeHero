@@ -17,6 +17,8 @@ const {ArcadeLibrary}=require('./lib/arcade.cjs');
 
 const PORT = Number(process.env.PORT || 3210);
 const TEACHER_PORT=require('./lib/teacher-port.cjs').teacherPort(PORT);
+const TEACHER_HOST=process.env.TEACHER_HOST||'127.0.0.1';
+if(!['127.0.0.1','0.0.0.0'].includes(TEACHER_HOST))throw new Error('TEACHER_HOST must be 127.0.0.1 or 0.0.0.0');
 const TEACHER_DIR=path.join(__dirname,'teacher');
 const DATA_DIR = require('./lib/user-data.cjs').resolveDataDir(__dirname);
 console.log('[课堂数据]',DATA_DIR);
@@ -270,6 +272,45 @@ function broadcastAll(msg) {
 function classDirectory(){
   const classes=accounts.classes();
   return {classes,classYears:Object.fromEntries(classes.map(name=>[name,yearOf(classroom.config,name)]))};
+}
+function assertNoArcadeAuthorDeletion(userIds){
+  const ids=userIds instanceof Set?userIds:new Set(userIds);
+  const deleted=accounts.db.prepare(`SELECT id,name FROM students WHERE disabled=0 AND id IN (${[...ids].map(()=>'?').join(',')})`).all(...ids);
+  const names=new Set(deleted.map(user=>String(user.name||'').toLowerCase()));
+  const games=arcade.catalog().filter(game=>ids.has(game.authorId)||(!game.authorId&&names.has(String(game.author||'').trim().toLowerCase())));
+  if(games.length)throw Error('账号绑定了网吧作品作者身份（'+games.map(game=>game.title).slice(0,3).join('、')+(games.length>3?'等':'')+'），请先在熊猫网吧转移作者账号后再删除');
+}
+function removeClassSettings(className){
+  const classYears=Object.fromEntries(Object.entries(classroom.config.classYears||{}).filter(([name])=>name!==className));
+  const classGrades=Object.fromEntries(Object.entries(classroom.config.classGrades||{}).filter(([name])=>name!==className));
+  const updated=classroom.update({classYears,classGrades});gameConfig=updated.games;return updated;
+}
+function removeClassReports(className){
+  const before=reports.length;reports=reports.filter(row=>row.className!==className);
+  if(reports.length!==before)persistReports();
+}
+function removeStudentReports(users){
+  const keys=new Set(users.map(user=>String(user.className||'')+'\u0000'+String(user.studentNo||'').toLowerCase()));
+  const names=new Set(users.map(user=>String(user.className||'')+'\u0000'+String(user.name||'').toLowerCase()));
+  const before=reports.length;reports=reports.filter(row=>{
+    const student=String(row.className||'')+'\u0000'+String(row.studentId||'').toLowerCase();
+    if(row.studentId)return !keys.has(student);
+    return !names.has(String(row.className||'')+'\u0000'+String(row.name||'').toLowerCase());
+  });
+  if(reports.length!==before)persistReports();
+}
+function evictDeletedStudents(userIds){
+  const ids=userIds instanceof Set?userIds:new Set(userIds);
+  for(const peer of clients){
+    if(!peer.account||!ids.has(peer.account.id))continue;
+    // Erase the member from the active siege simulation as well as the room
+    // roster, so a later match-end callback cannot recreate deleted reports.
+    rooms.get(peer.room)?.siege?.members.delete(peer.id);
+    if(peer.room)leaveRoom(peer);
+    peer.arcadeStartId=null;closeArcadeSession(peer,'学生账号已被教师删除');
+    peer.scoreSessions.clear();peer.account=null;peer.sessionToken=null;peer.guest=false;peer.guestId=null;
+    if(peer.ws.readyState===1)peer.ws.send(JSON.stringify({type:'account_out',msg:'学生账号已被教师删除，请联系老师'}));
+  }
 }
 function studentConfig(config,grade=0){
   return {...config,shop:gradeShop(config.shop,grade)};
@@ -571,7 +612,7 @@ function endRace(room) {
   for (const result of results) {
     if (result.bot) continue;
     const client=owners.get(result.id);
-    if(client)raceReports.push({client,data:{title:'打字赛车 · 联机',cpm:result.cpm,acc:result.acc,chars:result.pos,source:'room'}});
+    if(client)raceReports.push({client,data:{title:'打字赛车 · 联机',cpm:result.cpm,acc:result.acc,chars:result.pos,win:result.rank===1&&result.finished,source:'room'}});
   }
   recordReportsBatch(raceReports);
   if(room.cup){
@@ -771,7 +812,7 @@ wss.on('connection', (ws, req) => {
     try { msg = JSON.parse(raw); } catch { return; }
     if (!msg || typeof msg !== 'object' || Array.isArray(msg) || typeof msg.type !== 'string') return;
     const room = client.room ? rooms.get(client.room) : null;
-    if (msg.type.startsWith?.('account_') || msg.type.startsWith?.('farm_') || msg.type.startsWith?.('admin_account')) {
+    if (msg.type.startsWith?.('account_') || msg.type.startsWith?.('farm_') || msg.type.startsWith?.('admin_account') || msg.type==='admin_class_delete') {
       try {
         if (client.account?.mustChange && !['account_login','account_resume','account_classes','account_password','account_logout'].includes(msg.type)){
           throw new Error('首次登录请先修改密码');
@@ -859,9 +900,31 @@ wss.on('connection', (ws, req) => {
           } else if(msg.type==='admin_account_reset') {
             const result=await accounts.reset(msg.userId);for(const c of clients)if(c.account?.id===msg.userId){if(c.room)leaveRoom(c);c.arcadeStartId=null;closeArcadeSession(c,'账号密码已重置');c.account=null;c.sessionToken=null;c.ws.send(JSON.stringify({type:'account_out',msg:'老师重置了你的密码，请重新登录'}));}
             ws.send(JSON.stringify({type:'admin_credentials',created:[result],existing:[]}));ws.send(JSON.stringify({type:'admin_accounts',accounts:accounts.list()}));broadcastAdmin();
+          } else if(msg.type==='admin_account_delete') {
+            if(provisioningAccounts)throw new Error('正在生成账号，请稍候再删除');
+            const userId=String(msg.userId||'').trim(),row=accounts.db.prepare('SELECT id FROM students WHERE id=? AND disabled=0').get(userId);
+            if(!row)throw Error('账号不存在或已删除');
+            assertNoArcadeAuthorDeletion([userId]);
+            const deleted=accounts.deleteStudent(userId);removeStudentReports([deleted]);evictDeletedStudents([userId]);
+            let updated=null;if(deleted.className&&!accounts.classes().includes(deleted.className))updated=removeClassSettings(deleted.className);
+            if(updated)broadcastSettings(updated);
+            broadcastAll({type:'accounts_ready',count:accounts.count,...classDirectory()});
+            ws.send(JSON.stringify({type:'admin_account_deleted',userId,deleted}));
+            ws.send(JSON.stringify({type:'admin_accounts',accounts:accounts.list()}));refreshAuthors();broadcastAdmin();
+          } else if(msg.type==='admin_class_delete') {
+            if(provisioningAccounts)throw new Error('正在生成账号，请稍候再删除');
+            const className=String(msg.className||'').trim();
+            const users=accounts.db.prepare('SELECT id FROM students WHERE class_name=? AND disabled=0').all(className);
+            if(!users.length)throw Error('班级不存在或没有学生账号');
+            const ids=users.map(user=>user.id);assertNoArcadeAuthorDeletion(ids);
+            const deleted=accounts.deleteClass(className);removeClassReports(className);evictDeletedStudents(ids);
+            const updated=removeClassSettings(className);broadcastSettings(updated);
+            broadcastAll({type:'accounts_ready',count:accounts.count,...classDirectory()});
+            ws.send(JSON.stringify({type:'admin_class_deleted',className:deleted.className,deletedCount:deleted.count,deletedAccountIds:deleted.users.map(user=>user.id),classYears:classDirectory().classYears}));
+            ws.send(JSON.stringify({type:'admin_accounts',accounts:accounts.list()}));refreshAuthors();broadcastAdmin();
           }
         }
-      }catch(error){ws.send(JSON.stringify({type:msg.type==='account_guest'?'guest_error':client.admin?'admin_account_error':'account_error',msg:error.message}));}
+      }catch(error){ws.send(JSON.stringify({type:msg.type==='account_guest'?'guest_error':client.admin?'admin_account_error':'account_error',...(client.admin&&msg.type==='admin_class_delete'?{section:'class',className:msg.className}:{}),...(client.admin&&msg.type==='admin_account_delete'?{section:'accounts',userId:msg.userId}:{}),msg:error.message}));}
       return;
     }
     if(msg.type.startsWith('admin_cup_')){
@@ -1210,6 +1273,7 @@ const teacherFiles=new Set(['admin.html','cups.js','class-grades.js','admin.js',
 function serve(req,res,teacher){
   res.setHeader('X-Typing-Arena-Version',require('./package.json').version);
   res.setHeader('X-Typing-Arena-Instance',require('node:crypto').createHash('sha256').update(__dirname.toLowerCase()).digest('hex').slice(0,16));
+  res.setHeader('X-Typing-Arena-Teacher-LAN',TEACHER_HOST==='0.0.0.0'?'1':'0');
   let urlPath;
   try { urlPath = decodeURIComponent((req.url || '/').split('?')[0]); } catch { res.writeHead(400); return res.end('Bad Request'); }
   if (urlPath.includes('\0')) { res.writeHead(400); return res.end('Bad Request'); }
@@ -1277,10 +1341,12 @@ function shutdown(signal){
   server.close(()=>{try{accounts.close();}catch{}try{guestAccounts.close();}catch{}try{arcade.dispose();}catch{}clearTimeout(force);process.exit(0);});
 }
 process.once('SIGTERM',()=>shutdown('SIGTERM'));process.once('SIGINT',()=>shutdown('SIGINT'));
-teacherServer.listen(TEACHER_PORT,'127.0.0.1',()=>console.log('[教师工作台] http://127.0.0.1:'+TEACHER_PORT+'/'));
+teacherServer.listen(TEACHER_PORT,TEACHER_HOST,()=>{
+  console.log('[教师工作台] http://127.0.0.1:'+TEACHER_PORT+'/');
+  if(TEACHER_HOST==='0.0.0.0')console.log('[教师工作台局域网] http://'+lanIP()+':'+TEACHER_PORT+'/');
+});
 server.listen(PORT, process.env.TYPEHERO_LOOPBACK==='1'?'127.0.0.1':undefined, () => {
   console.log(`[TypeHero 打字英雄] 已启动: http://localhost:${PORT}`);
   console.log('[课堂连接] 学生与教师机处于同一局域网，使用以下地址：');
   for (const addresses of Object.values(os.networkInterfaces())) for (const entry of addresses || []) if (entry.family === 'IPv4' && !entry.internal) console.log('  http://' + entry.address + ':' + server.address().port);
 });
-

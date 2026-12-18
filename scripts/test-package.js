@@ -13,7 +13,7 @@ async function run(){
   assert(fs.statSync(archive).size>1000000); assert(fs.existsSync(runtime));
   assert(fs.existsSync(path.join(stage,'lib/accounts.cjs')));assert(fs.existsSync(path.join(stage,'lib/siege.cjs')));
   assert(fs.existsSync(path.join(stage,'lib/classroom.cjs')));
-  assert.equal(require(path.join(stage,'package.json')).version,'5.0.1');
+  assert.equal(require(path.join(stage,'package.json')).version,require('../package.json').version);
   assert(fs.existsSync(path.join(stage,'docs/screenshots/home.jpg')));
   assert(fs.existsSync(path.join(stage,'scripts/test-race-1000.cjs')),'Release includes the 1000-racer regression harness');
   assert(fs.existsSync(path.join(stage,'scripts/test-account-password-migration.cjs')),'Release includes the initial-password migration test');assert(fs.existsSync(path.join(stage,'scripts/test-farm-watering-exchange.cjs')),'Release includes the farm cooldown and exchange regression test');assert(fs.existsSync(path.join(stage,'scripts/test-arcade-library.cjs')),'Release includes the arcade library regression test');assert(fs.existsSync(path.join(stage,'arcade-library/catalog.json')),'Release includes the panda internet cafe catalog');

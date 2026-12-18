@@ -742,7 +742,7 @@ function showResults(results) {
     if(local){local.finished=true;local.distance=race.length;local.velocity=0;}
   }
   const rank = me?.rank ?? (results.findIndex(r => r.id === myId) + 1);
-  if (me && me.pos) addRecord({ type:race.game, online:race.online, title:SETUP_INFO[race.game].title + (race.online ? ' · 联机' : ' · 单人'), cpm:me.cpm, acc:me.acc, chars:me.pos,durationMs:race.myTime||0 });
+  if (me && me.pos) addRecord({ type:race.game, online:race.online, title:SETUP_INFO[race.game].title + (race.online ? ' · 联机' : ' · 单人'), cpm:me.cpm, acc:me.acc, chars:me.pos,win:rank===1&&!!me.finished,durationMs:race.myTime||0 });
   $('res-title').textContent = rank === 1 ? '比赛结束 · 第 1 名' : `比赛结束 · 第 ${rank} 名`;
   $('res-my').innerHTML = me ? `你的成绩：<b>${me.cpm}</b> 字/分 · 正确率 <b>${Math.round(me.acc)}%</b>` : '';
   const body = $('res-body'); body.innerHTML = '';

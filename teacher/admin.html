@@ -144,7 +144,8 @@
 <section class="teacher-page" id="page-students" aria-labelledby="tab-students" hidden>
   <section class="panel" id="year-panel">
     <h3>年级与班级</h3>
-    <p class="hint">导入名单后，在班级右侧选择所属年级。待分配的班级只能兑换全校奖品。</p>
+    <p class="hint">导入名单后，在班级右侧选择所属年级。可按年级批量升班；删除班级会永久删除该班全部学生账号及其存档。</p>
+    <div class="admin-account-tools year-bulk-tools"><b>批量升年级</b><button type="button" id="bulk-promote-classes" class="btn ghost">所选班级升一级</button><button type="button" id="clear-selected-classes" class="btn ghost small">清除选择</button><small class="hint">勾选下方要升班的班级后操作；六年级升班会转为“待分配”。升班后请保存班级分配。</small></div>
     <div id="year-groups"></div>
     <div class="save-line"><button type="button" id="save-years" class="btn primary">保存班级分配</button><span role="status" id="year-status"></span></div>
   </section>
@@ -158,6 +159,7 @@
   <div class="admin-account-tools"><select id="account-year-filter" aria-label="筛选年级"><option value="">所有年级</option></select><select id="account-class-filter" aria-label="筛选班级" onchange="renderStudentAccounts()"><option value="">所有班级</option></select><input id="account-search" style="max-width:260px" placeholder="搜索姓名或学号" oninput="renderStudentAccounts()"><span id="account-list-note" class="hint"></span></div>
   <div class="account-table-wrap"><table class="room-table"><thead><tr><th>班级</th><th>姓名</th><th>学号</th><th>密码状态</th><th>操作</th></tr></thead><tbody id="student-account-body"></tbody></table></div></section>
   <details class="panel pc-fold" id="data-location"><summary>用户数据与迁移</summary><p>当前数据目录：<strong id="data-path"></strong></p><p>先停止服务，再把整个目录复制到新电脑的软件目录，命名为「用户数据」。请勿覆盖已有数据。</p></details>
+  <details class="panel pc-fold" id="teacher-lan-access"><summary>在其他电脑打开教师工作台</summary><p>默认教师端只允许这台电脑访问。如需从同一可信局域网内的另一台教师电脑管理，请先在主机双击 <b>stop-game.bat</b>，再双击 <b>start-teacher-lan.bat</b> 并设置至少 10 位专用密码；启动窗口会显示“教师工作台局域网”地址（默认端口 13210）。其他电脑浏览器打开该地址并输入专用密码即可。学生端地址使用窗口显示的 3210 端口地址。</p><p class="hint">只在可信的学校专用网络使用；如 Windows 防火墙询问，仅允许专用网络。不要将教师端端口转发到公网。需要详细步骤可查看项目目录 docs/teacher-lan-access.md。</p></details>
   <div id="grades-panel" class="panel" style="margin-bottom:18px">
     <div class="panel-head"><div><h3>课堂练习成绩</h3><p class="hint">显示最近 100 条成绩，包含练习、单人挑战和联机比赛。重启后仍保留。</p></div><button class="btn ghost small" onclick="exportClassReports()">导出成绩 CSV</button></div>
     <table class="room-table"><thead><tr><th>班级</th><th>学生</th><th>学号</th><th>练习项目</th><th>字/分</th><th>正确率</th><th>时间</th></tr></thead><tbody id="report-body"></tbody></table>

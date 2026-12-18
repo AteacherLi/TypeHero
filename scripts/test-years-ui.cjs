@@ -68,6 +68,13 @@ async function test(){
     assert(g.left>=0&&g.right<=1024&&g.top>=0&&g.bottom<=384);
     if(i)assert(g.top>=labels[i-1].bottom);
   }
-  assert.deepEqual(errors,[]);console.log('PASS rendered 3 non-overlapping crop lines, glyphs including outline inside texture');
+  await teacher.click('#tab-students');
+  await teacher.check('[aria-label="选择班级 星星班 批量升年级"]');
+  teacher.once('dialog',dialog=>dialog.accept());
+  await teacher.click('#bulk-promote-classes');
+  await teacher.waitForFunction(()=>document.querySelector('#year-status').textContent.includes('批量升高 1 个'));
+  assert.equal(await teacher.locator('[aria-label="星星班所属年级"]').inputValue(),'2');
+  await teacher.click('#save-years');await teacher.waitForFunction(()=>document.querySelector('#year-status').textContent.startsWith('已保存'));
+  assert.deepEqual(errors,[]);console.log('PASS rendered crop labels and bulk-promoted selected class by one grade');
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();if(child&&child.exitCode===null){child.kill();await new Promise(r=>child.once('exit',r));}fs.rmSync(dir,{recursive:true,force:true});});

@@ -14,3 +14,11 @@
 #points-adjust-status{width:100%;font-size:15px;color:var(--pen)}
 #teacher-arcade-modal:not(.hidden){position:fixed;inset:0;display:grid;place-items:center;background:#131427ab;z-index:100}
 #teacher-arcade-modal .teacher-arcade-window{margin:auto;padding:0;overflow:hidden;max-width:95vw}
+
+.year-bulk-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 20px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.year-bulk-tools select{min-width:145px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit}
+.year-bulk-tools small{flex-basis:100%;margin-left:0}
+.year-class-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.year-class-picker{display:flex;align-items:center;gap:12px;min-width:280px}
+.year-class-picker select{min-width:130px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit}
+.year-delete-class,.danger-account-button{color:#8b3d37;border-color:#c98d83}

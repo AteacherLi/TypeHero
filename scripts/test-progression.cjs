@@ -121,7 +121,10 @@ try{
     for(let lesson=1;lesson<8;lesson++)accounts.record(a.id,{eventId:`lesson-${lesson}`,type:'practice',lesson,chars:30,cpm:80,acc:98});
     assert(accounts.load(a.id).achievements.some(item=>item.id==='tutorial-complete'));
     accounts.record(a.id,{eventId:'client-win',type:'moba',win:true,chars:20});
-    assert.equal(accounts.load(a.id).points.balance,62,'first tutorial rewards and the daily practice bonus are both once-only');
+    assert.equal(accounts.load(a.id).points.balance,72,'first tutorial rewards, daily completion and the configured first-win bonus are awarded');
+    accounts.record(a.id,{eventId:'client-win-replay',type:'moba',win:true,chars:20});
+    assert.equal(accounts.load(a.id).points.balance,72,'the configured first-win bonus is only granted once');
+    assert.equal(accounts.db.prepare('SELECT amount FROM point_events WHERE user_id=? AND event_id=?').get(a.id,'first-win:'+a.id).amount,10);
     assert(accounts.load(a.id).achievements.some(item=>item.id==='first-game-win'));
     assert.equal(accounts.load(b.id).points.balance,0,'积分账户按用户隔离');
     const raceBonus=accounts.record(b.id,{eventId:'race-daily-1',type:'race',chars:40,cpm:80,acc:96});assert.equal(raceBonus.points.balance,2);
@@ -129,6 +132,12 @@ try{
     accounts.record(b.id,{eventId:'siege-daily-1',type:'siege',chars:40,cpm:80,acc:96});assert.equal(accounts.load(b.id).points.balance,4);
     accounts.record(b.id,{eventId:'moba-daily-2',type:'moba',chars:50,cpm:100,acc:99});assert.equal(accounts.load(b.id).points.balance,4,'siege and solo tower defense share one daily game reward');
     accounts.record(b.id,{eventId:'defense-low-quality',type:'defense',chars:10,cpm:120,acc:99});assert.equal(accounts.load(b.id).points.balance,4,'short runs do not earn completion points');
+    accounts.mutate(b.id,data=>{data.gameWins=4;});
+    accounts.record(b.id,{eventId:'moba-first-win',type:'moba',win:true,chars:50,cpm:100,acc:99});assert.equal(accounts.load(b.id).points.balance,14,'a valid tower victory grants the configured first-win points even if the daily completion was already claimed');
+    assert.equal(accounts.load(b.id).gameWins,5,'legacy saves with an existing win counter still receive the missing first-win event');
+    accounts.rewardCompetition([{userId:b.id,rank:1}],'win-reward-idempotency');assert.equal(accounts.load(b.id).points.balance,46,'teacher competition rewards do not pay the first-win bonus twice');
+    now+=86400000;
+    accounts.record(b.id,{eventId:'race-next-day',type:'race',win:true,chars:50,cpm:100,acc:99});assert.equal(accounts.load(b.id).points.balance,48,'daily race completion still works and the shared first-win award remains once-only');
     classroom.update({shop:[
       {id:'badge',title:'课堂徽章',cost:20,stock:1,enabled:true,description:'一次兑换'},
       {id:'expensive',title:'高价商品',cost:999,stock:1,enabled:true,description:'余额不足测试'}
@@ -137,15 +146,15 @@ try{
     assert.equal(accounts.db.prepare('SELECT stock FROM inventory WHERE item_id=?').get('expensive').stock,1,'积分不足不得扣库存');
     accounts.awardPoints(a.id,{amount:50,reason:'教师奖励',eventId:'teacher-1'});
     accounts.awardPoints(a.id,{amount:50,reason:'教师奖励',eventId:'teacher-1'});
-    assert.equal(accounts.load(a.id).points.balance,112,'教师奖励事件幂等');
+    assert.equal(accounts.load(a.id).points.balance,122,'教师奖励事件幂等');
 
     const order=accounts.redeem(a.id,'badge','request-1');
     assert.equal(order.status,'pending');
     assert.equal(accounts.redeem(a.id,'badge','request-1').orderId,order.orderId);
-    assert.equal(accounts.load(a.id).points.balance,92);
+    assert.equal(accounts.load(a.id).points.balance,102);
     assert.throws(()=>accounts.redeem(b.id,'badge','request-b'),/库存不足/);
     accounts.updateRedemption(order.orderId,{status:'cancelled',note:'测试退款'});
-    assert.equal(accounts.load(a.id).points.balance,112);
+    assert.equal(accounts.load(a.id).points.balance,122);
     assert.equal(accounts.orders(a.id).length,1);
 
     accounts.mutate(a.id,data=>{data.farm.coins+=3000;});accounts.farmBuy(a.id,'land',1);accounts.farmBuy(a.id,'land',2);accounts.farmBuy(a.id,'land',3);accounts.farmBuy(a.id,'land',4);for(const i of [0,1,3,4])accounts.farmBuy(a.id,'carrot',i);accounts.farmBuy(a.id,'wateringCan');const beforeWater=accounts.load(a.id).farm.wateringCans;const watered=accounts.farmWater(a.id,0);assert.equal(watered.farm.wateringCans,beforeWater-1);assert.deepEqual([0,1,3,4].map(i=>watered.farm.plots[i].watered),[1,0,0,0]);
@@ -164,7 +173,7 @@ try{
     assert.equal(harvested.farm.harvests,1);
     assert.equal(harvested.farm.inventory.carrot,2,'the stolen unit is transferred as produce');
     assert.equal(harvested.farm.coins,coinsBeforeHarvest,'harvesting stores produce instead of selling automatically');
-    assert.equal(accounts.load(a.id).points.balance,122,'首次收获只奖励一次');
+    assert.equal(accounts.load(a.id).points.balance,132,'首次收获只奖励一次，且不抹掉首次获胜积分');
     const unitPrice=accounts.load(a.id).farm.market.crops.carrot.price;
     const sold=accounts.farmSell(a.id,'carrot',2);
     assert.equal(sold.farm.inventory.carrot,0);
@@ -210,6 +219,25 @@ try{
     assert.equal(badge().stock,4,'教师补货持久化');
     assert.throws(()=>classroom.update({shop:[{...restock[0],stock:-1}]}),/范围无效/);
     assert.equal(badge().stock,4,'非法配置不修改库存');
+    const pendingBeforeDelete=accounts.orders(b.id,{status:'pending'}).length;
+    accounts.redeem(b.id,'badge','delete-pending-a');
+    accounts.redeem(b.id,'badge','delete-pending-b');
+    assert.equal(accounts.orders(b.id,{status:'pending'}).length,pendingBeforeDelete+2);
+    const stockBeforeDelete=badge().stock;
+    const deleted=accounts.deleteStudent(b.id);
+    assert.equal(deleted.id,b.id);assert.throws(()=>accounts.load(b.id),/存档不存在/);
+    assert.equal(accounts.db.prepare('SELECT count(*) AS n FROM students WHERE id=?').get(b.id).n,0);
+    assert.equal(accounts.db.prepare('SELECT count(*) AS n FROM results WHERE user_id=?').get(b.id).n,0);
+    assert.equal(accounts.db.prepare('SELECT count(*) AS n FROM farm_steals WHERE thief_id=? OR target_id=?').get(b.id,b.id).n,0);
+    assert.equal(badge().stock,stockBeforeDelete+pendingBeforeDelete+2,'all unfulfilled redemptions are restocked when a student is deleted');
+    assert.throws(()=>accounts.deleteStudent(b.id),/账号不存在/);
+    const deleteClassRows=await accounts.importStudents([{className:'删除测试班',name:'删一',studentNo:'101'},{className:'删除测试班',name:'删二',studentNo:'102'}]);
+    const classIds=deleteClassRows.created.map(row=>row.id);
+    classroom.update({classYears:{'删除测试班':2},classGrades:{'删除测试班':[2]}});
+    const classDeleted=accounts.deleteClass('删除测试班');
+    assert.equal(classDeleted.count,2);assert.deepEqual(classDeleted.users.map(row=>row.id),classIds);
+    assert(!accounts.classes().includes('删除测试班'));
+    assert.equal(accounts.db.prepare('SELECT count(*) AS n FROM saves WHERE user_id IN (?,?)').get(...classIds).n,0);
     checkClassroomUI();checkThousandRewards();checkGuestCleanup();
     console.log('ALL PROGRESSION CHECKS PASSED');
   })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{if(accounts)accounts.close();fs.rmSync(directory,{recursive:true,force:true});});

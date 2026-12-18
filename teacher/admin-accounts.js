@@ -1,5 +1,6 @@
 let teacherAccounts=[],issuedCredentials=[],classPreviewRows=null,importBusy=false;
 let accountPage=1,accountFilterKey='',pendingResetId=null,pointsAdjustPending=false;
+const deletePending=new Set();
 function renderPointsAdjustUsers(){
   const select=$('points-adjust-user');if(!select)return;
   const chosen=select.value;select.replaceChildren();
@@ -21,6 +22,18 @@ function renderCredentials(){
 function setImportBusy(value){importBusy=value;$('account-provision-button').disabled=value||!classPreviewRows;}
 function accountAdminMessage(message){
   if(message.type==='admin_accounts'){window.loadArcadeGames?.();teacherAccounts=message.accounts;window.classroomAdminAccounts=teacherAccounts;window.refreshArcadeAuthors?.(teacherAccounts);renderPointsAdjustUsers();if(window.adminSnapshotData)window.adminSnapshotData.accounts=teacherAccounts;window.updateClassroomAdmin?.({...window.adminSnapshotData,accounts:teacherAccounts});window.yearEditor?.filter();return true;}
+  if(message.type==='admin_account_deleted'){
+    const id=message.userId||message.user?.id;deletePending.delete(id);teacherAccounts=teacherAccounts.filter(row=>row.id!==id);issuedCredentials=issuedCredentials.filter(row=>row.id!==id);window.classroomAdminAccounts=teacherAccounts;
+    renderStudentAccounts();renderCredentials();renderPointsAdjustUsers();$('account-status').textContent='已永久删除学生账号「'+(message.deleted?.name||'')+'」及其个人存档。';return true;
+  }
+  if(message.type==='admin_account_error'&&message.section==='accounts'){
+    deletePending.delete(message.userId);renderStudentAccounts();$('account-status').textContent=message.msg||'删除账号失败。';return true;
+  }
+  if(message.type==='admin_class_deleted'){
+    const ids=new Set(message.deletedAccountIds||[]);for(const id of ids)deletePending.delete(id);
+    teacherAccounts=teacherAccounts.filter(row=>!ids.has(row.id));issuedCredentials=issuedCredentials.filter(row=>!ids.has(row.id));window.classroomAdminAccounts=teacherAccounts;
+    window.yearEditor?.classDeleted(message);renderStudentAccounts();renderCredentials();renderPointsAdjustUsers();return true;
+  }
   if(message.type==='admin_account_renamed'){
     const {user}=message;
     for(const row of [...teacherAccounts,...issuedCredentials])if(row.id===user.id)row.name=user.name;
@@ -50,6 +63,7 @@ function accountAdminMessage(message){
     $('credential-panel').classList.remove('hidden');setImportBusy(false);$('account-status').textContent='本次新增 '+(message.created?.length||0)+' 个账号，保留已有 '+(message.existing?.length||0)+' 个。清单累计 '+issuedCredentials.length+' 项，请导出保存。';return true;
   }
   if(message.type==='admin_account_error'&&message.section==='points'){pointsAdjustPending=false;$('points-apply').disabled=false;$('points-adjust-status').textContent=message.msg;return true;}
+  if(message.type==='admin_account_error'&&message.section==='class')return false;
   if(message.type==='admin_account_error'){pendingResetId=null;$('account-status').textContent=message.msg;setImportBusy(false);return true;}return false;
 }
 function loadStudentAccounts(){send({type:'admin_accounts_list'});}
@@ -63,7 +77,7 @@ function renderStudentAccounts(){
   if(key!==accountFilterKey){accountFilterKey=key;accountPage=1;}
   accountPage=Math.min(accountPage,pages);
   const start=(accountPage-1)*100;
-  $('student-account-body').innerHTML=list.slice(start,start+100).map(a=>'<tr><td>'+esc(a.className||'未分班账号')+'</td><td>'+esc(a.name)+'</td><td>'+esc(a.studentNo||a.username)+'</td><td>'+(a.mustChange?'初始密码':'已修改密码')+'</td><td><button class="btn ghost small" data-rename-user="'+esc(a.id)+'">改名</button> <button class="btn ghost small" data-reset-user="'+esc(a.id)+'">重置密码</button> <button class="btn ghost small" data-points-user="'+esc(a.id)+'">扣分 / 补分</button></td></tr>').join('');
+  $('student-account-body').innerHTML=list.slice(start,start+100).map(a=>'<tr><td>'+esc(a.className||'未分班账号')+'</td><td>'+esc(a.name)+'</td><td>'+esc(a.studentNo||a.username)+'</td><td>'+(a.mustChange?'初始密码':'已修改密码')+'</td><td><button class="btn ghost small" data-rename-user="'+esc(a.id)+'">改名</button> <button class="btn ghost small" data-reset-user="'+esc(a.id)+'">重置密码</button> <button class="btn ghost small" data-points-user="'+esc(a.id)+'">扣分 / 补分</button> <button class="btn ghost small danger-account-button" data-delete-user="'+esc(a.id)+'" '+(deletePending.has(a.id)?'disabled':'')+'>删除账号</button></td></tr>').join('');
   const note=$('account-list-note');
   note.textContent='共 '+list.length+' 个匹配账号，第 '+accountPage+' / '+pages+' 页 ';
   if(pages>1)for(const [label,step] of [['上一页',-1],['下一页',1]]){
@@ -78,14 +92,14 @@ function downloadAccountCSV(rows,filename){const cell=value=>'"'+String(value||'
 function downloadClassTemplate(){downloadAccountCSV([['班级','姓名','学号'],['三年级1班','张三','001'],['三年级1班','李四','002'],['三年级2班','王五','001']],'班级名单导入模板.csv');}
 function exportIssuedCredentials(){if(issuedCredentials.length)downloadAccountCSV([['班级','姓名','学号','初始密码','备用账号'],...issuedCredentials.map(row=>[row.className||'未分班账号',row.name,row.studentNo||row.username,row.password,row.username])],'班级账号密码-'+new Date().toISOString().slice(0,10)+'.csv');}
 $('student-account-body').addEventListener('click',event=>{
-  const action=event.target.closest('[data-rename-user],[data-reset-user],[data-points-user]')?.dataset;
+  const action=event.target.closest('[data-rename-user],[data-reset-user],[data-points-user],[data-delete-user]')?.dataset;
   if(!action)return;
   if(action.pointsUser){
     $('points-adjust-user').value=action.pointsUser;$('points-adjust-amount').value='';
     $('points-adjust-status').textContent='';$('points-adjust-reason').value='';
     $('points-adjust-panel').scrollIntoView({block:'center'});$('points-adjust-amount').focus();return;
   }
-  const userId=action.renameUser||action.resetUser,a=teacherAccounts.find(row=>row.id===userId);
+  const userId=action.renameUser||action.resetUser||action.deleteUser,a=teacherAccounts.find(row=>row.id===userId);
   if(!a)return;
   const label=[a.className||'未分班账号',a.studentNo||a.username,a.name].join(' / ');
   const status=$('account-status');
@@ -95,16 +109,18 @@ $('student-account-body').addEventListener('click',event=>{
     if(name===undefined||name===a.name)return;
     if(!name||name.length>30||/[\x00-\x1f]/.test(name)){status.textContent='请输入 1–30 字的有效姓名。';return;}
     if(!window.confirm('确认将「'+label+'」的姓名改为「'+name+'」？'))return;
-  }else if(!window.confirm('确认重置「'+label+'」的密码？旧密码将失效，学生需重新登录。清单将只保留本次新密码，请先保存原清单。'))return;
+  }else if(action.resetUser){if(!window.confirm('确认重置「'+label+'」的密码？旧密码将失效，学生需重新登录。清单将只保留本次新密码，请先保存原清单。'))return;}
+  else if(!window.confirm('永久删除「'+label+'」的学生账号？该学生的积分、成绩、兑换记录、农场和个人存档都会删除，无法恢复。若账号绑定了网吧作品作者身份，需先转移作者绑定。'))return;
   if(ws?.readyState!==1){status.textContent='教师机正在重连，请稍后重试';return;}
   if(action.renameUser){
     status.textContent='正在修改姓名…';
     send({type:'admin_account_rename',userId,name});
-  }else{
+  }else if(action.resetUser){
     pendingResetId=userId;
     status.textContent='正在重置密码…';
     send({type:'admin_account_reset',userId});
+  }else{
+    deletePending.add(userId);renderStudentAccounts();status.textContent='正在永久删除学生账号…';
+    if(!send({type:'admin_account_delete',userId})){deletePending.delete(userId);renderStudentAccounts();status.textContent='教师机正在重连，请稍后重试';}
   }
 });
-
-

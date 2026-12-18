@@ -31,3 +31,10 @@ classroom-data.json
 
 # Student submissions and author identities: not for automatic publication
 /arcade-library/
+
+# Promotional video production files are kept in the local workspace, not the
+# classroom application source release.
+/宣传视频/
+/effects/
+/remotion/
+/tsconfig.remotion.json
