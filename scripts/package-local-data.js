@@ -29,7 +29,11 @@ if (!fs.existsSync(sourceDatabase)) {
 const suffix = Date.now();
 const stage = path.join(output, 'TypeHero打字英雄-v' + version + '-PC-本地数据版-' + suffix);
 const data = path.join(stage, '用户数据');
-fs.cpSync(base.stage, stage, { recursive: true });
+fs.cpSync(base.stage, stage, { recursive: true, filter(file) {
+  const relative = path.relative(base.stage, file);
+  return relative !== 'logs' && relative !== '用户数据' &&
+    relative !== '教师端.url' && relative !== '学生端.url';
+} });
 fs.mkdirSync(data, { recursive: true });
 
 // SQLite's online snapshot includes committed WAL pages without copying a

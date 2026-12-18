@@ -11,6 +11,9 @@ const env={...process.env,PORT:'3431',TEACHER_PORT:'14331',DATA_DIR:data};
 const pause = ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function run(){
   assert(fs.statSync(archive).size>1000000); assert(fs.existsSync(runtime));
+  assert(fs.existsSync(path.join(stage,'lib/classroom-network.cjs')));
+  assert(!fs.existsSync(path.join(stage,'start-teacher-lan.bat')));
+  assert(!fs.existsSync(path.join(stage,'scripts/start-teacher-lan.ps1')));
   assert(fs.existsSync(path.join(stage,'lib/accounts.cjs')));assert(fs.existsSync(path.join(stage,'lib/siege.cjs')));
   assert(fs.existsSync(path.join(stage,'lib/classroom.cjs')));
   assert.equal(require(path.join(stage,'package.json')).version,require('../package.json').version);
@@ -29,6 +32,11 @@ async function run(){
   }
   const first=spawnSync(runtime,['scripts/launch.js','--no-open'],{cwd:stage,env,encoding:'utf8',windowsHide:true});
   assert.equal(first.status,0,first.stderr); const pid=fs.readFileSync(path.join(stage,'logs/server.pid'),'utf8');
+  const address=require('../lib/classroom-network.cjs').lanIP();
+  for(const [name,port] of [['学生端',3431],['教师端',14331]]){
+    assert.equal(fs.readFileSync(path.join(stage,name+'.url'),'utf8'),'[InternetShortcut]\r\nURL=http://'+address+':'+port+'/\r\n');
+    assert.equal((await fetch('http://'+address+':'+port+'/')).status,200);
+  }
   for(const resource of ['/','/panda.css','/desktop.js','/assets/lobby/panda-hero.svg','/assets/lobby/panda-farm.svg','/assets/art/race-0.jpg','/assets/art/race-1.jpg','/assets/art/race-2.jpg','/assets/art/siege-live.jpg','/assets/art/pet-panda.png','/farm-pets.js','/farm-rules.js','/assets/art/pet-dragon.png','/farm-pets.css','/assets/daylight-arena.svg','/daylight.css','/battle-simulation.mjs','/battle-cards.js','/battle-grove.mjs','/battle-audio.mjs','/battle-effects.mjs','/assets/art/grove-1.jpg','/assets/art/grove-2.jpg','/assets/art/grove-3.jpg','/assets/art/march.png','/assets/art/skill-q.png','/race-engine.js','/race-lite.js','/race3d.js','/room-ui.js','/tutorials.js','/farm-signs.js','/word-runner.js','/platform.js','/typing.js','/vendor/three.module.js','/accounts.js','/arcade-net.js','/arcade-net.css','/arcade/cover/melon','/coin-exchange.js','/coin-exchange.css','/assets/audio/farm/water.wav','/assets/audio/farm/fertilize.wav','/assets/audio/farm/harvest.wav','/assets/audio/farm/plant.wav','/assets/audio/farm/coin.wav','/assets/audio/farm/shop.wav','/assets/audio/farm/success.wav','/assets/audio/farm/LICENSE-SOUNDS.txt','/assets/audio/farm/SOURCES.md','/account.css','/arcade.js','/arcade.css','/siege.js','/student-import.js','/sunlit.css','/farm-world.js','/farm-outline.js','/lobby-themes.js','/lobby-themes.css','/typography.css','/fonts/noto.css','/fonts/OFL.txt','/assets/lobby/ink-hero.jpg','/assets/lobby/note-farm.jpg','/assets/lobby/pixel-hero.png','/world-kit.js','/assets/race-meadow.svg','/assets/race-coast.svg','/assets/race-canyon.svg','/assets/farm-island.svg','/assets/kenney/building-small-a.glb','/assets/kenney/Textures/colormap.png','/vendor/addons/loaders/GLTFLoader.js','/vendor/addons/utils/SkeletonUtils.js','/vendor/addons/utils/BufferGeometryUtils.js']){
     assert.equal((await fetch('http://127.0.0.1:3431'+resource)).status,200,resource);
   }

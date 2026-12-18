@@ -17,8 +17,7 @@ const {ArcadeLibrary}=require('./lib/arcade.cjs');
 
 const PORT = Number(process.env.PORT || 3210);
 const TEACHER_PORT=require('./lib/teacher-port.cjs').teacherPort(PORT);
-const TEACHER_HOST=process.env.TEACHER_HOST||'127.0.0.1';
-if(!['127.0.0.1','0.0.0.0'].includes(TEACHER_HOST))throw new Error('TEACHER_HOST must be 127.0.0.1 or 0.0.0.0');
+const TEACHER_HOST=require('./lib/classroom-network.cjs').teacherHost();
 const TEACHER_DIR=path.join(__dirname,'teacher');
 const DATA_DIR = require('./lib/user-data.cjs').resolveDataDir(__dirname);
 console.log('[课堂数据]',DATA_DIR);

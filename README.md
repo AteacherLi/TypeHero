@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.1.0）</strong></a>
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.1.1）</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
@@ -19,7 +19,7 @@
 2. 在电脑上右键压缩包，选择「全部解压」。
 3. 打开解压后的文件夹，双击 **`start-game.bat`**。学生主页会自动在浏览器中打开。
 
-教师打开 **`start-teacher.bat`** 进入工作台。需要让同一教室的电脑连接时，双击 **`start-teacher-lan.bat`**。
+教师打开 **`start-teacher.bat`** 进入工作台。两种启动方式都会在程序文件夹生成 **「学生端」和「教师端」快捷方式**，地址自动填写本机局域网 IP 和端口，将「学生端」快捷方式发给同一局域网的学生即可。
 
 ## 平台里有什么
 
@@ -62,6 +62,7 @@
 
 | 版本 | 更新内容 |
 | --- | --- |
+| **5.1.1** | 教师端默认支持局域网访问，启动自动生成教师端、学生端快捷方式。 |
 | **5.1.0** | 批量升年级、班级与学生账号管理、成绩查看和本地数据打包优化。 |
 | **5.0.1** | 优化中英文输入规则和练习完成反馈。 |
 | **5.0.0** | 增加年级班级管理、分年级奖品、作者积分分成和用户数据集中迁移。 |

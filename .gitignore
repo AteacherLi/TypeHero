@@ -6,6 +6,8 @@ dist/
 *.log
 *.pid
 logs/
+/学生端.url
+/教师端.url
 reports.json
 classroom-data.json
 *.sqlite
