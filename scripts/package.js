@@ -36,6 +36,6 @@ if(result.status!==0)throw new Error('Could not build archive');
 fs.renameSync(archive,archiveTarget);
 const checksum=crypto.createHash('sha256').update(fs.readFileSync(archiveTarget)).digest('hex');
 const updateInfo=path.join(output,'TypeHero-version.json');
-fs.writeFileSync(updateInfo,JSON.stringify({version,sha256:checksum,size:fs.statSync(archiveTarget).size,notes:'免费牧草种子、教师端自动版本更新与镜像设置、年级班级界面优化。'},null,2));
+fs.writeFileSync(updateInfo,JSON.stringify({version,sha256:checksum,size:fs.statSync(archiveTarget).size,notes:'教师端默认登录密码与 GitHub 启动说明同步更新，保留牧草和在线升级功能。'},null,2));
 fs.writeFileSync(path.join(output,'latest-package.json'),JSON.stringify({stage,archive:archiveTarget,sha256:checksum,updateInfo},null,2));
 console.log('Package: '+archiveTarget); console.log('Bytes: '+fs.statSync(archiveTarget).size);

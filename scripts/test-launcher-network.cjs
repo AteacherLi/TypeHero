@@ -93,9 +93,18 @@ async function main() {
       assert.match(fs.readFileSync(path.join(stage, name + '.url'), 'utf8'), new RegExp(`URL=http://${address.replace(/\./g, '\\.')}:${targetPort}/`));
     }
     assert.equal((await fetch(`http://${address}:${port}/admin.html`)).status, 404);
-    await auth(address, teacherPort, 'teacher123');
-    await auth(address, port, 'teacher123', false);
+    await auth(address, teacherPort, 'teacherli');
+    await auth(address, teacherPort, 'teacher123', false);
+    await auth(address, port, 'teacherli', false);
+    const teacherPage=await (await fetch(`http://${address}:${teacherPort}/`)).text();
+    assert(!teacherPage.includes('teacherli'));
+    assert(!teacherPage.includes('teacher123'));
+    assert.match(teacherPage, /id="pwd"[^>]*type="password"|type="password"[^>]*id="pwd"/);
+    for(const name of fs.readdirSync(path.join(stage,'teacher')).filter(name=>/\.(html|js|css)$/.test(name))) {
+      assert(!fs.readFileSync(path.join(stage,'teacher',name),'utf8').includes('teacherli'),'Password must not appear in browser assets '+name);
+    }
     console.log('PASS real server LAN HTTP/WebSocket, both launch modes, shared PID and teacher/student separation');
+    console.log('PASS teacherli default login, previous default rejected and password absent from teacher page/assets');
   } finally {
     if (!pid && fs.existsSync(path.join(stage, 'logs/server.pid'))) pid = Number(fs.readFileSync(path.join(stage, 'logs/server.pid'), 'utf8'));
     if (pid) {try {process.kill(pid);} catch {}}

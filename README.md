@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.0）</strong></a>
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.1）</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
@@ -20,6 +20,8 @@
 3. 打开解压后的文件夹，双击 **`start-game.bat`**。学生主页会自动在浏览器中打开。
 
 教师打开 **`start-teacher.bat`** 进入工作台。两种启动方式都会在程序文件夹生成 **「学生端」和「教师端」快捷方式**，地址自动填写本机局域网 IP 和端口，将「学生端」快捷方式发给同一局域网的学生即可。
+
+教师端默认密码为 **`teacherli`**。
 
 ## 平台里有什么
 
@@ -70,6 +72,7 @@
 
 | 版本 | 更新内容 |
 | --- | --- |
+| **5.2.1** | 教师端默认密码统一为 `teacherli`，完善启动说明与登录验证。 |
 | **5.2.0** | 农场新增免费牧草，教师端支持自动升级、手动升级及镜像站，优化年级与班级界面。 |
 | **5.1.1** | 教师端默认支持局域网访问，启动自动生成教师端、学生端快捷方式。 |
 | **5.1.0** | 批量升年级、班级与学生账号管理、成绩查看和本地数据打包优化。 |

@@ -20,7 +20,7 @@ async function freePort(){const s=net.createServer();await new Promise(r=>s.list
   browser=await chromium.launch({headless:true,...(process.env.TEST_BROWSER?{executablePath:process.env.TEST_BROWSER}:{}),args:['--enable-unsafe-swiftshader']});
   const p=await browser.newPage({viewport:{width:1366,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto('http://127.0.0.1:'+teacher);await p.fill('#pwd','update-ui-test');await p.press('#pwd','Enter');
-  await p.waitForFunction(()=>document.querySelector('#version-current').textContent.includes('v5.2.0'));
+  await p.waitForFunction(version=>document.querySelector('#version-current').textContent.includes('v'+version),require('../package.json').version);
   assert.equal(await p.locator('#version-auto').isChecked(),false);assert.equal(await p.locator('#version-install').isDisabled(),true);
   assert.equal(await p.locator('#version-panel').evaluate(el=>el.closest('.teacher-page').id),'page-overview');
   await p.check('#version-auto');await p.selectOption('#version-source','mirror');await p.fill('#version-mirror','https://mirror.example/');await p.click('#version-save');

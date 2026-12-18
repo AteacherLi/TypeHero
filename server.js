@@ -37,7 +37,7 @@ const ROOM_TICK = 200;       // 房间进度广播间隔 ms
 const Drive=require('./public/race-engine.js');
 const COUNTDOWN_MS = 3000;
 // 老师端：默认密码可用环境变量 ADMIN_PASSWORD 覆盖
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'teacher123';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'teacherli';
 const adminClients = new Set();
 let battleEnabled = true;      // 对战模式总开关（老师实时控制）
 const stats = { races: 0, finishes: 0 };

@@ -3,7 +3,7 @@ const count=Math.max(1,Math.min(1000,Number(process.argv[2])||1000));
 const ws=new WebSocket('ws://127.0.0.1:'+require('../lib/teacher-port.cjs').teacherPort(process.env.PORT||3210));
 const target=path.join(__dirname,'../学生账号-本次发号清单.csv');
 const timer=setTimeout(()=>{console.error('账号生成超时');ws.terminate();process.exitCode=1;},180000);
-ws.on('open',()=>ws.send(JSON.stringify({type:'admin_auth',password:process.env.ADMIN_PASSWORD||'teacher123'})));
+ws.on('open',()=>ws.send(JSON.stringify({type:'admin_auth',password:process.env.ADMIN_PASSWORD||'teacherli'})));
 ws.on('message',data=>{
   const message=JSON.parse(data);
   if(message.type==='admin_ok')ws.send(JSON.stringify({type:'admin_accounts_provision',fromRoster:false,count,prefix:'S'}));
