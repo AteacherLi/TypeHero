@@ -8,14 +8,14 @@
   const petName = type => FarmRules.pets[type]?.name || '宠物';
   let pendingSteal = null;
   const $$ = id => document.getElementById(id);
-  const SEEDS = [['carrot', '胡萝卜'], ['wheat', '小麦'], ['berry', '草莓']];
+  const SEEDS = [['pasture', '牧草'], ['carrot', '胡萝卜'], ['wheat', '小麦'], ['berry', '草莓']];
   const TITLES = { shop: '种子工具店', market: '收购站', bank: '农业银行', gate: '好友农场', house: '农舍' };
   function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function btn(label, fn, disabled, cls) { const b = h('button', 'btn small ' + (cls || ''), label); b.type = 'button'; b.disabled = !!disabled; b.onclick = fn; return b; }
   const SVG_NS = 'http://www.w3.org/2000/svg';
   function icon(name) {
     const image = h('img', 'farm-icon'); image.alt=''; image.draggable=false;
-    image.src = `assets/art/${name}.png`;
+    image.src = `assets/art/${name}.${name==='pasture'?'svg':'png'}`;
     return image;
   }
   window.FarmIcons = { create: icon };
@@ -103,7 +103,7 @@
 
   function renderHud(farm, view) {
     const mode = window.farmInputMode?.() || window.LearningContent?.mode?.() || 'zh';
-    const stamp = JSON.stringify([farm.inventory?.carrot,farm.inventory?.wheat,farm.inventory?.berry,farm.fertilizer,farm.pet, view?.owner?.id, view?.owner?.name, isGuest(), typeof studentAccount !== 'undefined' && studentAccount?.name, farm.coins, farm.harvests, seedPick, farm.wateringCans, farm.wateringCanTier, farm.unlockedPlots, farmWateringMode, mode]);
+    const stamp = JSON.stringify([farm.inventory?.pasture,farm.inventory?.carrot,farm.inventory?.wheat,farm.inventory?.berry,farm.fertilizer,farm.pet, view?.owner?.id, view?.owner?.name, isGuest(), typeof studentAccount !== 'undefined' && studentAccount?.name, farm.coins, farm.harvests, seedPick, farm.wateringCans, farm.wateringCanTier, farm.unlockedPlots, farmWateringMode, mode]);
     if (hud.dataset.stamp === stamp) return; hud.dataset.stamp = stamp;
     hud.replaceChildren();
     const owner = view ? (view.owner?.name || '同学') + ' 的农场' : (isGuest() ? '游客' : (typeof studentAccount !== 'undefined' && studentAccount?.name) || '同学') + ' 的农场';
@@ -161,7 +161,7 @@
     for (const [id, name] of SEEDS) {
       const pack = h('article', 'fm-seed-pack' + (seedPick === id ? ' selected' : '')); pack.dataset.crop = id;
       const art = h('div', 'fm-pack-art'); art.append(icon(id));
-      pack.append(art, h('b', '', name), h('small', '', (c.cropPrices?.[id] ?? 0) + ' 金币 / 包'), h('small', '', '收成 ' + (c.cropYields?.[id] ?? 1) + ' 株'));
+      pack.append(art, h('b', '', name), h('small', '', id==='pasture'?'免费种子':(c.cropPrices?.[id] ?? 0) + ' 金币 / 包'), h('small', '', id==='pasture'?'收获后每份卖 2 金币':'收成 ' + (c.cropYields?.[id] ?? 1) + ' 株'));
       pack.append(btn(seedPick === id ? '已选用' : '选种', () => { seedPick = id; window.selectCrop?.(id); lastStamp = ''; window.renderFarm?.(); }, !!viewedFarm || seedPick === id)); shelf.append(pack);
     }
     body.append(shelf);

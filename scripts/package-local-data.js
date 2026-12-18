@@ -53,7 +53,7 @@ const copyIfPresent = (name, to) => {
   const from = path.join(activeData, name);
   if (fs.existsSync(from)) fs.cpSync(from, to, { recursive: true });
 };
-for (const name of ['classroom-settings.json', 'content.json', 'reports.json']) {
+for (const name of ['classroom-settings.json', 'content.json', 'reports.json', 'version-update.json']) {
   copyIfPresent(name, path.join(data, name));
 }
 copyIfPresent('panda-cafe', path.join(data, 'panda-cafe'));

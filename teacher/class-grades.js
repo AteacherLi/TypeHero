@@ -85,42 +85,67 @@
   }
   for(const g of years)select.append(new Option(title(g),g));
   select.onchange=filter;
+  function updateSelection(){
+    const count=[...selectedClasses].filter(name=>draft.has(name)).length;
+    by('year-selected-count').textContent='已选 '+count+' 个班';
+    by('bulk-promote-classes').disabled=!count;
+    by('clear-selected-classes').disabled=!count;
+    for(const section of groups.children){
+      const boxes=[...section.querySelectorAll('.year-class-select input')];
+      const all=section.querySelector('.year-select-all input');
+      if(!all)continue;
+      const checked=boxes.filter(box=>box.checked).length;
+      all.checked=checked===boxes.length;
+      all.indeterminate=checked>0&&checked<boxes.length;
+    }
+  }
   function draw(){
     groups.replaceChildren();
-    if(!draft.size){groups.textContent='还没有班级，请先在下方导入名单。';return;}
+    if(!draft.size){groups.textContent='还没有班级，请先在下方导入名单。';updateSelection();return;}
     for(const g of years){
       const names=[...draft.keys()].filter(name=>draft.get(name)===g);
       if(!names.length)continue;
-      const section=document.createElement('div'),heading=document.createElement('strong');
-      heading.textContent=title(g)+' · '+names.length+' 班';section.append(heading);
+      const section=document.createElement('section'),header=document.createElement('div'),heading=document.createElement('h4'),summary=document.createElement('span'),list=document.createElement('div');
+      section.className='year-group';header.className='year-group-header';summary.className='year-group-count';list.className='year-class-list';
+      heading.id='year-group-title-'+g;heading.textContent=title(g);section.setAttribute('aria-labelledby',heading.id);
+      summary.textContent='共 '+names.length+' 个班 · '+names.reduce((sum,name)=>sum+(counts.get(name)||0),0)+' 名学生';
+      const allLabel=document.createElement('label'),all=document.createElement('input');
+      allLabel.className='year-select-all';all.type='checkbox';all.setAttribute('aria-label','全选'+title(g)+'的班级');
+      all.onchange=()=>{for(const name of names){if(all.checked)selectedClasses.add(name);else selectedClasses.delete(name);}draw();};
+      allLabel.append(all,document.createTextNode('全选本组'));
+      header.append(heading,summary,allLabel);section.append(header,list);
       for(const name of names){
         const row=document.createElement('div'),label=document.createElement('label'),picker=document.createElement('select');
         row.className='year-class-row';label.className='year-class-picker';
         const selectLabel=document.createElement('label'),checkbox=document.createElement('input');
         selectLabel.className='year-class-select';checkbox.type='checkbox';checkbox.checked=selectedClasses.has(name);checkbox.setAttribute('aria-label','选择班级 '+name+' 批量升年级');
-        checkbox.onchange=()=>{if(checkbox.checked)selectedClasses.add(name);else selectedClasses.delete(name);};
-        selectLabel.append(checkbox,document.createTextNode('升班'));
+        checkbox.onchange=()=>{if(checkbox.checked)selectedClasses.add(name);else selectedClasses.delete(name);updateSelection();};
+        selectLabel.append(checkbox,document.createTextNode('选择'));
         picker.setAttribute('aria-label',name+'所属年级');
         for(const n of years)picker.append(new Option(title(n),n));
         picker.value=g;
         picker.onchange=()=>{draft.set(name,Number(picker.value));window.desk.mark('years');draw();};
-        label.append(name+'（'+(counts.get(name)||0)+'人）',picker);
+        const info=document.createElement('div'),className=document.createElement('strong'),size=document.createElement('span');
+        info.className='year-class-info';size.className='year-class-count';className.textContent=name;size.textContent=(counts.get(name)||0)+' 名学生';info.append(className,size);
+        label.append(document.createTextNode('所属年级'),picker);
         const remove=document.createElement('button');remove.type='button';remove.className='btn ghost small year-delete-class';remove.textContent=pendingClassDeletes.has(name)?'正在删除…':'删除班级';remove.disabled=pendingClassDeletes.has(name);remove.setAttribute('aria-label','删除班级 '+name);remove.onclick=()=>deleteClass(name);
-        row.append(selectLabel,label,remove);section.append(row);
+        row.append(selectLabel,info,label,remove);list.append(row);
       }
       groups.append(section);
     }
+    updateSelection();
   }
   function render(snapshot){
     if(snapshot.dataDirectory)by('data-path').textContent=snapshot.dataDirectory;
     if(!snapshot.classYears)return;
     const roster=snapshot.accounts||window.classroomAdminAccounts||[];
     const active=new Set(roster.map(a=>a.className).filter(Boolean));
-    const next=JSON.stringify([snapshot.classYears,[...active].sort()]);
+    const nextCounts=new Map();
+    for(const a of roster)nextCounts.set(a.className,(nextCounts.get(a.className)||0)+1);
+    const next=JSON.stringify([snapshot.classYears,[...nextCounts].sort(([a],[b])=>a.localeCompare(b))]);
     if(signature===next)return;
     signature=next;
-    counts=new Map();
-    for(const a of roster)counts.set(a.className,(counts.get(a.className)||0)+1);
+    counts=nextCounts;
     saved=new Map(Object.entries(snapshot.classYears).filter(([name])=>active.has(name)));
     if(!window.desk.dirty('years'))draft=new Map(saved);
     else{

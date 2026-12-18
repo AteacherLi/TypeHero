@@ -22,6 +22,7 @@ function connect() {
   ws.onclose = () => { window.arcadeDeskOffline?.();window.desk?.disconnected();$('dashboard').classList.add('hidden');$('login-view').classList.remove('hidden'); $('conn').textContent = '连接断开，正在重连…'; reconnectTimer=setTimeout(connect, 1500); };
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
+    if(window.versionDesk?.receive(m))return;
     window.CupDesk?.receive(m);
     window.desk?.receive(m);
     window.teacherSettings?.receive?.(m);

@@ -140,14 +140,28 @@
     <button class="btn primary" onclick="makeShortcut()">生成桌面快捷方式</button>
   </div>
 </details>
+  <section class="panel" id="version-panel" aria-labelledby="version-heading">
+    <div class="version-head"><h3 id="version-heading">版本更新</h3><span class="version-number" id="version-current">读取版本中…</span></div>
+    <p class="hint">从 GitHub 或镜像站获取新版，升级后自动重启，保留课堂数据。</p>
+    <div class="version-settings">
+      <label class="version-auto"><input type="checkbox" id="version-auto"> 自动升级<span>每 6 小时检查，学生离线后安装</span></label>
+      <label>更新来源<select id="version-source"><option value="github">GitHub 优先</option><option value="mirror">镜像站优先</option></select></label>
+      <label class="version-mirror">镜像站地址<input id="version-mirror" type="url" placeholder="https://你的镜像站/" autocomplete="off"><small>填写可代理 GitHub 链接的 HTTPS 前缀，可留空。</small></label>
+    </div>
+    <div class="version-actions"><button type="button" class="btn ghost" id="version-save">保存更新设置</button><button type="button" class="btn ghost" id="version-check">检查更新</button><button type="button" class="btn primary" id="version-install" disabled>升级到最新版</button><a class="btn ghost" href="https://github.com/AteacherLi/TypeHero/releases/latest" target="_blank" rel="noopener">查看发布页</a></div>
+    <progress id="version-progress" max="100" value="0" hidden aria-label="更新下载进度"></progress>
+    <p id="version-status" role="status" aria-live="polite">等待连接…</p>
+    <pre id="version-notes" hidden></pre>
+  </section>
 </section>
 <section class="teacher-page" id="page-students" aria-labelledby="tab-students" hidden>
   <section class="panel" id="year-panel">
     <h3>年级与班级</h3>
-    <p class="hint">导入名单后，在班级右侧选择所属年级。可按年级批量升班；删除班级会永久删除该班全部学生账号及其存档。</p>
-    <div class="admin-account-tools year-bulk-tools"><b>批量升年级</b><button type="button" id="bulk-promote-classes" class="btn ghost">所选班级升一级</button><button type="button" id="clear-selected-classes" class="btn ghost small">清除选择</button><small class="hint">勾选下方要升班的班级后操作；六年级升班会转为“待分配”。升班后请保存班级分配。</small></div>
+    <p class="hint">班级按年级分组显示，可在每个班级右侧调整所属年级。</p>
+    <div class="admin-account-tools year-bulk-tools"><div class="year-bulk-heading"><b>批量升年级</b><span id="year-selected-count" role="status">已选 0 个班</span></div><div class="year-bulk-actions"><button type="button" id="bulk-promote-classes" class="btn ghost" disabled>所选班级升一个年级</button><button type="button" id="clear-selected-classes" class="btn ghost small" disabled>清除选择</button></div><small class="hint">勾选班级 → 升一个年级 → 保存班级分配。六年级升年级后归入“待分配”。</small></div>
     <div id="year-groups"></div>
     <div class="save-line"><button type="button" id="save-years" class="btn primary">保存班级分配</button><span role="status" id="year-status"></span></div>
+    <p class="hint year-delete-note">删除班级会同时永久删除该班全部学生账号及存档。</p>
   </section>
   <section id="students-panel" class="panel account-import-panel" style="margin-bottom:22px"><div class="panel-head"><div><span class="eyebrow hidden"></span><h3>班级账号与个人存档 <span class="badge" id="account-count">0</span></h3><p class="hint">导入班级、姓名、学号，核对预览后生成密码。学生用班级、学号和密码登录。</p></div><button class="btn ghost small" onclick="loadStudentAccounts()">刷新账号</button></div>
   <div class="account-import-steps"><b>01 导入名单</b><span>→</span><b>02 核对预览</b><span>→</span><b>03 生成并导出密码</b></div>
@@ -159,7 +173,7 @@
   <div class="admin-account-tools"><select id="account-year-filter" aria-label="筛选年级"><option value="">所有年级</option></select><select id="account-class-filter" aria-label="筛选班级" onchange="renderStudentAccounts()"><option value="">所有班级</option></select><input id="account-search" style="max-width:260px" placeholder="搜索姓名或学号" oninput="renderStudentAccounts()"><span id="account-list-note" class="hint"></span></div>
   <div class="account-table-wrap"><table class="room-table"><thead><tr><th>班级</th><th>姓名</th><th>学号</th><th>密码状态</th><th>操作</th></tr></thead><tbody id="student-account-body"></tbody></table></div></section>
   <details class="panel pc-fold" id="data-location"><summary>用户数据与迁移</summary><p>当前数据目录：<strong id="data-path"></strong></p><p>先停止服务，再把整个目录复制到新电脑的软件目录，命名为「用户数据」。请勿覆盖已有数据。</p></details>
-  <details class="panel pc-fold" id="teacher-lan-access"><summary>在其他电脑打开教师工作台</summary><p>默认教师端只允许这台电脑访问。如需从同一可信局域网内的另一台教师电脑管理，请先在主机双击 <b>stop-game.bat</b>，再双击 <b>start-teacher-lan.bat</b> 并设置至少 10 位专用密码；启动窗口会显示“教师工作台局域网”地址（默认端口 13210）。其他电脑浏览器打开该地址并输入专用密码即可。学生端地址使用窗口显示的 3210 端口地址。</p><p class="hint">只在可信的学校专用网络使用；如 Windows 防火墙询问，仅允许专用网络。不要将教师端端口转发到公网。需要详细步骤可查看项目目录 docs/teacher-lan-access.md。</p></details>
+  <details class="panel pc-fold" id="teacher-lan-access"><summary>在其他电脑打开教师工作台</summary><p>主机双击 <b>start-teacher.bat</b> 或 <b>start-game.bat</b> 后，会在软件文件夹生成「教师端」和「学生端」快捷方式。把对应快捷方式发到同一局域网内的电脑，双击即可访问。教师端需要输入管理密码。</p><p class="hint">快捷方式使用主机当前 IP 地址和实际端口。主机 IP 变化后，重新启动软件即可重新生成。</p></details>
   <div id="grades-panel" class="panel" style="margin-bottom:18px">
     <div class="panel-head"><div><h3>课堂练习成绩</h3><p class="hint">显示最近 100 条成绩，包含练习、单人挑战和联机比赛。重启后仍保留。</p></div><button class="btn ghost small" onclick="exportClassReports()">导出成绩 CSV</button></div>
     <table class="room-table"><thead><tr><th>班级</th><th>学生</th><th>学号</th><th>练习项目</th><th>字/分</th><th>正确率</th><th>时间</th></tr></thead><tbody id="report-body"></tbody></table>
@@ -179,7 +193,7 @@
     <div class="config-grid"><label>新手首课积分<input id="reward-tutorial" type="number" min="0"></label><label>每课首次完成<input id="reward-lesson" type="number" min="0"></label><label>首次收获<input id="reward-harvest" type="number" min="0"></label><label>首次获胜<input id="reward-win" type="number" min="0"></label><label>比赛参与<input id="reward-participation" type="number" min="0"></label><label>各游戏每日首个达标记录<input id="reward-game-completion" type="number" min="0"></label><label>前三名（1,2,3）<input id="reward-podium"></label></div>
 </details>
 <details id="farm-rules" class="pc-fold"><summary>农场规则</summary><p class="hint">最多开垦 100 块地。从第 7 块起，每 5 块加价 40 金币。宠物按稀有度定价，守护概率为 10%–100%。</p>
-    <div class="config-grid"><label>成长一天（小时）<input id="farm-day-hours" type="number" min="1"></label><label>前六块地价格（逗号分隔）<input id="farm-land-prices"></label><label>土地湿润时长 / 浇水间隔（分钟）<input id="farm-water-minutes" type="number" min="1" max="1440"></label><label>浇水促进生长（%）<input id="farm-water-growth" type="number" min="0" max="100"></label><label>浇水壶价格（10 次）<input id="farm-can-price" type="number"></label><label>水壶首次升级价格（4 格）<input id="farm-can-upgrade-price" type="number"></label><label>肥料价格<input id="farm-fertilizer-price" type="number"></label><label>肥料缩短成长比例（%）<input id="farm-fertilizer-boost" type="number" min="0" max="50"></label><label>市场波动上限（%）<input id="farm-market-volatility" type="number" min="0" max="40"></label><label>储蓄每日利率（基点）<input id="farm-bank-rate" type="number" min="0" max="100"></label><label>皮肤价格<input id="farm-skin-price" type="number"></label><label>兑换积分金币花费<input id="farm-exchange-cost" type="number"></label><label>兑换获得积分<input id="farm-exchange-points" type="number"></label><label>跑酷金币兑换花费<input id="runner-exchange-cost" type="number" min="0"></label><label>跑酷金币兑换积分<input id="runner-exchange-points" type="number" min="0"></label><label>偷取比例（0–100）<input id="farm-steal-percent" type="number"></label><label>偷菜冷却（小时）<input id="farm-steal-hours" type="number"></label><label>胡萝卜种植金币<input id="crop-carrot-price" type="number"></label><label>小麦种植金币<input id="crop-wheat-price" type="number"></label><label>草莓种植金币<input id="crop-berry-price" type="number"></label><label>胡萝卜收获金币<input id="crop-carrot-reward" type="number"></label><label>小麦收获金币<input id="crop-wheat-reward" type="number"></label><label>草莓收获金币<input id="crop-berry-reward" type="number"></label><label>胡萝卜每块收获数<input id="crop-carrot-yield" type="number" min="1" max="100"></label><label>小麦每块收获数<input id="crop-wheat-yield" type="number" min="1" max="100"></label><label>草莓每块收获数<input id="crop-berry-yield" type="number" min="1" max="100"></label></div>
+    <p class="hint">牧草种子免费，每块收获 1 份，每份固定卖 2 金币。</p><div class="config-grid"><label>成长一天（小时）<input id="farm-day-hours" type="number" min="1"></label><label>前六块地价格（逗号分隔）<input id="farm-land-prices"></label><label>土地湿润时长 / 浇水间隔（分钟）<input id="farm-water-minutes" type="number" min="1" max="1440"></label><label>浇水促进生长（%）<input id="farm-water-growth" type="number" min="0" max="100"></label><label>浇水壶价格（10 次）<input id="farm-can-price" type="number"></label><label>水壶首次升级价格（4 格）<input id="farm-can-upgrade-price" type="number"></label><label>肥料价格<input id="farm-fertilizer-price" type="number"></label><label>肥料缩短成长比例（%）<input id="farm-fertilizer-boost" type="number" min="0" max="50"></label><label>市场波动上限（%）<input id="farm-market-volatility" type="number" min="0" max="40"></label><label>储蓄每日利率（基点）<input id="farm-bank-rate" type="number" min="0" max="100"></label><label>皮肤价格<input id="farm-skin-price" type="number"></label><label>兑换积分金币花费<input id="farm-exchange-cost" type="number"></label><label>兑换获得积分<input id="farm-exchange-points" type="number"></label><label>跑酷金币兑换花费<input id="runner-exchange-cost" type="number" min="0"></label><label>跑酷金币兑换积分<input id="runner-exchange-points" type="number" min="0"></label><label>偷取比例（0–100）<input id="farm-steal-percent" type="number"></label><label>偷菜冷却（小时）<input id="farm-steal-hours" type="number"></label><label>胡萝卜种植金币<input id="crop-carrot-price" type="number"></label><label>小麦种植金币<input id="crop-wheat-price" type="number"></label><label>草莓种植金币<input id="crop-berry-price" type="number"></label><label>胡萝卜收获金币<input id="crop-carrot-reward" type="number"></label><label>小麦收获金币<input id="crop-wheat-reward" type="number"></label><label>草莓收获金币<input id="crop-berry-reward" type="number"></label><label>胡萝卜每块收获数<input id="crop-carrot-yield" type="number" min="1" max="100"></label><label>小麦每块收获数<input id="crop-wheat-yield" type="number" min="1" max="100"></label><label>草莓每块收获数<input id="crop-berry-yield" type="number" min="1" max="100"></label></div>
 </details>
 <div class="save-line"><button class="btn primary" onclick="saveClassroomConfig()">保存游戏设置</button><span id="classroom-config-status" role="status"></span></div></section>
     <details class="pc-fold" id="lesson-editor"><summary>推塔对战 · 编辑关卡与教学词句</summary>
@@ -218,7 +232,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
 </svg>
-<script src="student-import.js"></script><script src="classroom-admin.js"></script><script src="teacher-settings.js"></script><script src="desk-admin.js"></script><script src="cups.js"></script><script src="class-grades.js"></script><script src="admin.js"></script><script src="admin-accounts.js"></script><script src="teacher-shop.js"></script><script src="arcade-admin.js"></script>
+<script src="student-import.js"></script><script src="classroom-admin.js"></script><script src="teacher-settings.js"></script><script src="desk-admin.js"></script><script src="cups.js"></script><script src="class-grades.js"></script><script src="version-admin.js"></script><script src="admin.js"></script><script src="admin-accounts.js"></script><script src="teacher-shop.js"></script><script src="arcade-admin.js"></script>
 </body>
 </html>
 

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="soil" x2="0" y2="1"><stop stop-color="#bb8958"/><stop offset="1" stop-color="#75513c"/></linearGradient>
+    <linearGradient id="leaf" x2=".5" y2="1"><stop stop-color="#bddb66"/><stop offset="1" stop-color="#398649"/></linearGradient>
+  </defs>
+  <ellipse cx="80" cy="137" rx="54" ry="12" fill="#243c34" opacity=".18"/>
+  <path d="m27 113 52-25 54 26v14l-52 24-54-26z" fill="url(#soil)" stroke="#645039" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m27 113 52-25 54 26-52 25z" fill="#d5ad73"/>
+  <path d="M79 128Q33 105 31 69q33 13 48 59" fill="#438952"/>
+  <path d="M82 126Q55 75 59 34q28 34 23 92" fill="url(#leaf)"/>
+  <path d="M83 127Q74 52 95 15q12 48-12 112" fill="#87bd51"/>
+  <path d="M84 127q9-65 43-83-4 53-43 83" fill="#459c55"/>
+  <path d="M84 129q23-37 57-43-19 34-57 43" fill="#a0c756"/>
+  <path d="M80 126Q65 91 65 57M84 124q8-54 14-78" fill="none" stroke="#d5e9a1" stroke-width="3" stroke-linecap="round"/>
+  <path d="m43 126 16 8m46-5 12-6" stroke="#efd6a4" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.1.1）</strong></a>
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.0）</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
@@ -58,10 +58,19 @@
 2. 选择课程词库，设置积分奖励和可玩的游戏。
 3. 启动学生端，把页面地址发给学生即可开始。
 
+## 教师端在线升级
+
+在教师工作台首页打开「版本更新」，点击「检查更新」和「升级到最新版」即可完成升级。
+
+开启「自动升级」后，每 6 小时检查一次，下载完成会等学生离线再安装。默认使用 GitHub，也可以填写 GitHub 镜像站的 HTTPS 代理前缀，切换到「镜像站优先」。课堂账号、进度和设置会保留，更新包校验通过后才安装，启动失败会恢复原版本。
+
+从 5.2.0 开始提供在线升级。旧版先下载上方免安装包更新一次，即可使用此功能。
+
 ## 版本更新
 
 | 版本 | 更新内容 |
 | --- | --- |
+| **5.2.0** | 农场新增免费牧草，教师端支持自动升级、手动升级及镜像站，优化年级与班级界面。 |
 | **5.1.1** | 教师端默认支持局域网访问，启动自动生成教师端、学生端快捷方式。 |
 | **5.1.0** | 批量升年级、班级与学生账号管理、成绩查看和本地数据打包优化。 |
 | **5.0.1** | 优化中英文输入规则和练习完成反馈。 |

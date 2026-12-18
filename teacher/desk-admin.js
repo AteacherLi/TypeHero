@@ -8,6 +8,7 @@
     ['overview','课堂通知','broadcast-panel','公告 广播 消息'],
     ['overview','学校、作者和校徽','branding','署名 首页 学校名称 logo'],
     ['overview','学生快捷方式','shortcut-panel','桌面 链接'],
+    ['overview','版本更新','version-panel','自动更新 升级 GitHub 镜像 版本管理'],
     ['overview','联机对战开关','battle-state','开放 关闭 禁止'],
     ['students','班级账号与个人存档','students-panel','学生 发号 名单 导入 密码 账号重置 学号'],
     ['students','年级与班级','year-panel','分配 年级 分班 升级 批量升年级 删除班级'],

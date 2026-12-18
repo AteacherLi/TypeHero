@@ -61,7 +61,8 @@
     if(!Number.isInteger(tier)||tier<0||tier>=3)return null;
     return (cfg?.wateringCanUpgradePrice??360)*(tier+1);
   }
-  const rules=Object.freeze({pets:Object.freeze(pets),landPrice,maxLand,positions:Object.freeze(positions),waterArea,upgradeCost});
+  const cropIds=Object.freeze(['pasture','carrot','wheat','berry']);
+  const rules=Object.freeze({cropIds,pets:Object.freeze(pets),landPrice,maxLand,positions:Object.freeze(positions),waterArea,upgradeCost});
   if(typeof module==='object' && module.exports) module.exports=rules;
   else root.FarmRules=rules;
 })(globalThis);

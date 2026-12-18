@@ -26,6 +26,9 @@ const classroom=new ClassroomStore(DATA_DIR);
 const accounts=new AccountStore(DATA_DIR,{config:()=>classroom.config});
 const guestAccounts=new AccountStore(DATA_DIR,{memory:true,config:()=>classroom.config});
 const arcade=new ArcadeLibrary(path.join(DATA_DIR,'panda-cafe'),process.env.TYPEHERO_ARCADE_BUNDLE_DIR||path.join(__dirname,'arcade-library'));
+const versionManager=new (require('./lib/app-update.cjs').UpdateManager)({root:__dirname,dataDir:DATA_DIR,currentVersion:require('./package.json').version,
+  onChange:state=>{for(const c of adminClients)if(c.ws.readyState===1)c.ws.send(JSON.stringify({type:'admin_version_state',state}));},
+  idle:()=>[...clients].every(c=>c.admin)&&[...rooms.values()].every(r=>r.status!=='racing'&&r.status!=='countdown'),shutdown:signal=>shutdown(signal)});
 const studentImport=require('./public/student-import.js');
 let provisioningAccounts=false;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -325,7 +328,7 @@ function broadcastSettings(config=classroom.publicConfig()){
 }
 function adminSnapshot() {
   return {
-    cups:[...[...rooms.values()].filter(r=>r.cup).map(cupView),...cupHistory],type:'admin_data', online: playerCount(), battleEnabled, stats: { ...stats },
+    cups:[...[...rooms.values()].filter(r=>r.cup).map(cupView),...cupHistory],type:'admin_data', online: playerCount(), battleEnabled, stats: { ...stats },versionUpdate:versionManager.snapshot(),
     content: contentSummary(), contentList: contentLib,
     dataDirectory:DATA_DIR,...classDirectory(),reports:reports.slice(0,100), accounts:accounts.list(), accountCount:accounts.count,gameConfig,classroomConfig:classroom.publicConfig(),orders:accounts.orders(null,{status:'pending'}),
     rooms: [...rooms.values()].map(r => ({
@@ -1030,6 +1033,15 @@ wss.on('connection', (ws, req) => {
         ws.send(JSON.stringify({ type:'lobby_state', online:playerCount(), rooms:[...rooms.values()].map(roomSummary).slice(0,50) }));
         break;
       /* ---- 老师端 ---- */
+      case 'admin_version_settings':
+        if(!client.admin)break;
+        versionManager.configure(msg.settings);break;
+      case 'admin_version_check':
+        if(!client.admin)break;
+        await versionManager.check();break;
+      case 'admin_version_install':
+        if(!client.admin)break;
+        await versionManager.apply();break;
       case 'admin_auth': {
         if (teacherChannel && String(msg.password || '') === ADMIN_PASSWORD) {
           client.admin = true; adminClients.add(client); lobbyDirty = true;
@@ -1257,7 +1269,7 @@ a{background:#2457d6;color:#fff;text-decoration:none;padding:14px 30px;border-ra
         Drive.input(p,now,room.laps,msg.pos,errors);
         break;
       }
-    }} catch(error) { if(msg.type==='admin_arcade_upload_finish'||msg.type==='admin_arcade_upload_chunk')client.arcadeUploads.delete(String(msg.uploadId||''));ws.send(JSON.stringify({type:client.admin?'admin_account_error':msg.type.startsWith('arcade_')?'account_error':'toast',section:msg.type==='admin_classroom_update'?msg.section:msg.type.startsWith('admin_arcade_')||msg.type.startsWith('arcade_')?'arcade':msg.type==='admin_points_adjust'?'points':undefined,msg:error.message||'操作未完成，请稍后重试'})); }
+    }} catch(error) { if(msg.type==='admin_arcade_upload_finish'||msg.type==='admin_arcade_upload_chunk')client.arcadeUploads.delete(String(msg.uploadId||''));ws.send(JSON.stringify({type:client.admin?'admin_account_error':msg.type.startsWith('arcade_')?'account_error':'toast',section:msg.type.startsWith('admin_version_')?'version':msg.type==='admin_classroom_update'?msg.section:msg.type.startsWith('admin_arcade_')||msg.type.startsWith('arcade_')?'arcade':msg.type==='admin_points_adjust'?'points':undefined,msg:error.message||'操作未完成，请稍后重试'})); }
   });
 
   ws.on('close', () => { leaveRoom(client);client.arcadeStartId=null; if(client.arcadeSession)arcade.end(client.arcadeSession.id); arcade.endClient(client.id); guestAccounts.deleteGuest(client.guestId); clients.delete(client); adminClients.delete(client); lobbyDirty = true; });
@@ -1268,7 +1280,7 @@ a{background:#2457d6;color:#fff;text-decoration:none;padding:14px 30px;border-ra
 const MIME = { '.htm':'text/html; charset=utf-8','.wasm':'application/wasm','.ogg':'audio/ogg','.mp4':'video/mp4','.woff':'font/woff','.ttf':'font/ttf','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.webm':'video/webm', '.woff2':'font/woff2', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp':'image/webp', '.gif':'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.wav':'audio/wav', '.mp3':'audio/mpeg' };
 const server=http.createServer((req,res)=>serve(req,res,false));
 const teacherServer=http.createServer((req,res)=>serve(req,res,true));
-const teacherFiles=new Set(['admin.html','cups.js','class-grades.js','admin.js','admin-accounts.js','teacher-shop.js','teacher-settings.js','classroom-admin.js','desk-admin.js','desk-admin.css','arcade-admin.js','admin.css','contact.jpg','wechat.png']);
+const teacherFiles=new Set(['admin.html','version-admin.js','cups.js','class-grades.js','admin.js','admin-accounts.js','teacher-shop.js','teacher-settings.js','classroom-admin.js','desk-admin.js','desk-admin.css','arcade-admin.js','admin.css','contact.jpg','wechat.png']);
 function serve(req,res,teacher){
   res.setHeader('X-Typing-Arena-Version',require('./package.json').version);
   res.setHeader('X-Typing-Arena-Instance',require('node:crypto').createHash('sha256').update(__dirname.toLowerCase()).digest('hex').slice(0,16));
@@ -1333,6 +1345,7 @@ for(const listener of [server,teacherServer]){
 let shuttingDown=false;
 function shutdown(signal){
   if(shuttingDown)return;shuttingDown=true;console.log('[TypeHero 打字英雄] 正在安全关闭 ('+signal+')');
+  versionManager.stop();
   for(const client of clients)if(client.ws?.readyState===1)client.ws.close(1001,'server shutdown');
   try{wss.close();}catch{}
   const force=setTimeout(()=>process.exit(1),2500);force.unref();
@@ -1340,6 +1353,7 @@ function shutdown(signal){
   server.close(()=>{try{accounts.close();}catch{}try{guestAccounts.close();}catch{}try{arcade.dispose();}catch{}clearTimeout(force);process.exit(0);});
 }
 process.once('SIGTERM',()=>shutdown('SIGTERM'));process.once('SIGINT',()=>shutdown('SIGINT'));
+versionManager.start();
 teacherServer.listen(TEACHER_PORT,TEACHER_HOST,()=>{
   console.log('[教师工作台] http://127.0.0.1:'+TEACHER_PORT+'/');
   if(TEACHER_HOST==='0.0.0.0')console.log('[教师工作台局域网] http://'+lanIP()+':'+TEACHER_PORT+'/');

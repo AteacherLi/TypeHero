@@ -7,7 +7,7 @@ import {createFarmOutline} from './farm-outline.js';
 
 // Farm diorama: procedural materials, building hotspots, plot focus and zoom. Coins, growth and saves stay in the account layer.
 const FarmWorld=(()=>{
-  const NAMES={carrot:'胡萝卜',wheat:'小麦',berry:'草莓'};
+  const NAMES={pasture:'牧草',carrot:'胡萝卜',wheat:'小麦',berry:'草莓'};
   const G=.72,OFFSET=new THREE.Vector3(28,32,35),PAN_R=new THREE.Vector3(35,0,-28).normalize(),PAN_G=new THREE.Vector3(-28,0,-35).normalize();
   const {maxLand:MAX_PLOTS,positions,waterArea}=window.FarmRules;
   let plotCount=0,unlocked=0,watering=false,mapChanged=true,homeScale=1;
@@ -138,11 +138,17 @@ const FarmWorld=(()=>{
   function cropCarrot(L,g,r){put(L,sph(.12,10,6),0x6b4a33,0,.02,0,0,0,0,1,.3,1);const n=5+Math.round(g*6),h=.16+g*.36;for(let i=0;i<n;i++){const a=i*2.4+r()*.4,tilt=.25+r()*.45,col=lerpColor(0x66ad48,0x3f8a3a,r()).getHex(),sa=Math.sin(a),ca=Math.cos(a);put(L,leafG(h,.045,.9),col,sa*.02,.05,ca*.02,tilt,a,0,1,1,1);for(let k=1;k<=2;k++){const f=.25+k*.22;put(L,leafG(h*.42,.032,.7),col,sa*(.02+Math.sin(tilt)*h*f*.8),.05+Math.cos(tilt)*h*f*.9,ca*(.02+Math.sin(tilt)*h*f*.8),tilt+.5,a+(k%2?.8:-.8),0,1,1,1);}}if(g>.3){const rr=.045+g*.045,col=lerpColor(0xe9a14a,0xe0731f,g).getHex();put(L,sph(rr,10,7),col,0,.04,0,0,0,0,.8,.7,.8,true);put(L,sph(rr*.5,8,5),0x5f9f3f,0,.075,0,0,0,0,1,.4,1);}}
   function cropWheat(L,g,r){put(L,sph(.12,10,6),0x6b4a33,0,.02,0,0,0,0,1,.3,1);const gold=Math.max(0,Math.min(1,(g-.55)/.4));for(let i=0;i<5;i++){const a=i*1.26+r(),d=.03+r()*.07,x=Math.sin(a)*d,z=Math.cos(a)*d,h=(.2+g*.78)*(.88+r()*.24),sway=(r()-.5)*.16,col=lerpColor(0x7fae48,0xd6b455,gold).getHex(),lc=lerpColor(0x6fa743,0xb5ab50,gold).getHex(),tx=x-Math.sin(sway)*h,ty=Math.cos(sway)*h;put(L,cy(.007,.013,h,5),col,x-Math.sin(sway)*h/2,Math.cos(sway)*h/2,z,0,0,sway,1,1,1);for(let k=0;k<3;k++){const ya=a*2+k*2.1;put(L,leafG(.14+g*.3,.026,1.1),lc,x-Math.sin(sway)*h*(.12+k*.14),h*(.12+k*.14),z,.5+k*.12,ya,0,1,1,1);}if(g>.45){const el=.07+g*.13,m=Math.round(3+g*2),gc=lerpColor(0x9cb64f,0xe2b94c,gold).getHex();for(let p=0;p<m;p++){const y=ty-el+p*el/m;for(const sd of [-1,1])put(L,sph(.016,4,3),gc,tx+sd*.013,y,z+(p%2?.006:-.006),0,0,sd*.25,.9,1.85,.9);}put(L,sph(.016,4,3),gc,tx,ty+.01,z,0,0,0,.8,1.7,.8);if(g>.7)for(let q=0;q<5;q+=2)put(L,co(.003,.13,4),lerpColor(0xc4b55a,0xe8c968,gold).getHex(),tx+(q-2)*.006,ty+.07,z,0,0,(q-2)*.08,1,1,1);}}}
   function cropBerry(L,g,r){put(L,sph(.12,10,6),0x6b4a33,0,.02,0,0,0,0,1,.3,1);put(L,sph(.04,8,6),0x5a8f3f,0,.05,0,0,0,0,1,.7,1);const nL=3+Math.round(g*5);for(let i=0;i<nL;i++){const a=i*2.4+r()*.3,d=.06+g*.12,h=.08+g*.1,sa=Math.sin(a),ca=Math.cos(a),tx=sa*d,tz=ca*d,ty=.05+h;put(L,cy(.004,.006,Math.hypot(d,h),5),0x6b9b4a,tx/2,.05+h/2,tz/2,Math.atan2(d,h),a,0,1,1,1);for(let k=0;k<3;k++)put(L,leafG(.1+g*.06,.06,.5),(i+k)%2?0x4f8f45:0x62a050,tx,ty,tz,1.05,a+(k-1)*.85,0,1,1,1);}if(g>.3&&g<.8)for(let i=0;i<3;i++){const a=i*2.1+1,fx=Math.sin(a)*.12,fz=Math.cos(a)*.12,fy=.12+g*.08;for(let p=0;p<5;p++){const pa=p*1.257;put(L,sph(.018,6,4),0xffffff,fx+Math.sin(pa)*.022,fy,fz+Math.cos(pa)*.022,0,0,0,1,.4,1);}put(L,sph(.012,6,4),0xf3c53a,fx,fy+.005,fz,0,0,0,1,1,1);}if(g>.55){const nb=2+Math.round(g*3),col=g>.92?0xd42c3c:g>.78?0xe5663f:0xc9d47a;for(let i=0;i<nb;i++){const a=i*1.3+.8+r()*.2,d=.13+r()*.06,bx=Math.sin(a)*d,bz=Math.cos(a)*d,by=.06+r()*.03;put(L,sph(.04,10,8),col,bx,by,bz,0,0,0,1,1.25,1,true);for(let k=0;k<4;k++)put(L,leafG(.04,.03,.3),0x3f7f35,bx,by+.045,bz,1.3,k*1.57+i,0,1,1,1);for(let s=0;s<7;s++){const sa=s*.9+i,sy=-.025+(s%3)*.022,rad=Math.sqrt(Math.max(0,.0016-.64*sy*sy))+.002;put(L,sph(.006,3,2),0xf1d16a,bx+Math.sin(sa)*rad,by+sy,bz+Math.cos(sa)*rad,0,0,0,1,1,1);}}}}
+  function cropPasture(L,g,r){
+    for(let i=0;i<9;i++){
+      const a=i*2.4,d=r()*.09,h=.12+g*(.18+r()*.2);
+      put(L,leafG(h,.035+g*.025,.65),i%3===0?0x8fbc47:i%2?0x4f963e:0x69ad48,Math.sin(a)*d,.02,Math.cos(a)*d,.12+g*.35,a,0,1,1,1);
+    }
+  }
   function buildCrops(grp,seed,g){
     const key=grp.userData.stage;
     let template=cropTemplates.get(key);
     if(!template){
-      const L=Lst(),grow=seed==='wheat'?cropWheat:seed==='berry'?cropBerry:cropCarrot;
+      const L=Lst(),grow=seed==='pasture'?cropPasture:seed==='wheat'?cropWheat:seed==='berry'?cropBerry:cropCarrot;
       grow(L,g,rng(seed.length*97));
       const layers=[[mergeParts(L.m,{colors:true}),CROPM]];
       if(L.s.length)layers.push([mergeParts(L.s,{colors:true}),CROPG]);
@@ -166,7 +172,7 @@ const FarmWorld=(()=>{
     const key=seed+band;
     if(distantCrops.has(key))return distantCrops.get(key);
     const L=Lst(),gold=band>=2,leaf=band?0x53983c:0x92cc58;
-    if(seed==='wheat'){
+    if(seed==='pasture'){cropPasture(L,.2+band*.35,rng(317));}else if(seed==='wheat'){
       for(let j=-1;j<=1;j++){
         put(L,cy(.036,.052,.82,4),gold?0xcd9a36:leaf,j*.12,.41,0,0,0,-j*.16);
         put(L,co(.1,.35,5),gold?0xffda69:0xb8d769,j*.2,.92,0,0,0,-j*.16);

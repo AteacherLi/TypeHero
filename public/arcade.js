@@ -1,7 +1,7 @@
 'use strict';
 let farmMarketRefreshAt=0,farmSeed='carrot',farmTyping=null,farmTask=null,farmTimer=0,farmWateringMode=false,farmSelectedPlot=0,farmSubmitting=null,defenseSession=null,defenseTyping=null;
-const CROP_INFO={carrot:{name:'胡萝卜',cost:4,reward:12},wheat:{name:'小麦',cost:6,reward:20},berry:{name:'草莓',cost:9,reward:32}};
-const FARM_DEFAULT_CONFIG={dayMs:86400000,stageCount:3,waterDurationMs:300000,waterGrowthPercent:25,landPrices:[0,40,80,140,220,320],wateringCanPrice:180,wateringCanUpgradePrice:360,fertilizerPrice:18,fertilizerBoostPercent:20,marketVolatility:20,bankDailyRateBp:10,skinPrice:100,coinExchangeCost:50,coinExchangePoints:5,stealPercent:10,stealCooldownMs:86400000,cropPrices:{carrot:4,wheat:6,berry:9},cropRewards:{carrot:12,wheat:20,berry:32},cropYields:{carrot:3,wheat:4,berry:4}};
+const CROP_INFO={pasture:{name:'牧草',cost:0,reward:2},carrot:{name:'胡萝卜',cost:4,reward:12},wheat:{name:'小麦',cost:6,reward:20},berry:{name:'草莓',cost:9,reward:32}};
+const FARM_DEFAULT_CONFIG={dayMs:86400000,stageCount:3,waterDurationMs:300000,waterGrowthPercent:25,landPrices:[0,40,80,140,220,320],wateringCanPrice:180,wateringCanUpgradePrice:360,fertilizerPrice:18,fertilizerBoostPercent:20,marketVolatility:20,bankDailyRateBp:10,skinPrice:100,coinExchangeCost:50,coinExchangePoints:5,stealPercent:10,stealCooldownMs:86400000,cropPrices:{pasture:0,carrot:4,wheat:6,berry:9},cropRewards:{pasture:2,carrot:12,wheat:20,berry:32},cropYields:{pasture:1,carrot:3,wheat:4,berry:4}};
 function farmConfig(){const configured=window.classroomConfig?.farm||{};return {...FARM_DEFAULT_CONFIG,...configured,cropPrices:{...FARM_DEFAULT_CONFIG.cropPrices,...(configured.cropPrices||{})},cropRewards:{...FARM_DEFAULT_CONFIG.cropRewards,...(configured.cropRewards||{})},cropYields:{...FARM_DEFAULT_CONFIG.cropYields,...(configured.cropYields||{})}};}
 function normalizeFarm(farm,view=null){
   if(!farm)return null;

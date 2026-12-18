@@ -88,13 +88,41 @@
 #classroom-control-panel .class-grades input { width: 16px; height: 16px; margin: 0; }
 
 #year-panel,#data-location{margin-bottom:20px}
-#year-groups{display:grid;gap:8px;max-height:340px;overflow:auto;margin:14px 0}
-#year-groups>div,#shop-years{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-#year-groups>div{padding:10px 14px;background:#f5f8ee;border-radius:12px}
-#year-groups strong{min-width:116px;color:#365846}
-#year-groups label{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600}
-#year-groups select{width:auto;padding:5px 7px;font:inherit}
+#year-groups{display:grid;gap:16px;max-height:560px;overflow:auto;scrollbar-gutter:stable;margin:16px 0}
+#year-groups .year-group{min-width:0;border:1px solid #ccd7c6;border-radius:12px;background:#fffef9}
+.year-group-header{display:flex;align-items:center;gap:16px;padding:16px;background:#edf3e5;border-bottom:1px solid #d4dfcc;border-radius:11px 11px 0 0}
+#dashboard .year-group-header h4{margin:0;font-size:18px;color:#365846;white-space:nowrap}
+.year-group-count{font-size:15px;font-weight:600;color:#4a604e;font-variant-numeric:tabular-nums}
+#year-groups label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+#year-groups .year-select-all{margin-left:auto;cursor:pointer;color:#365846}
+.year-class-row+.year-class-row{border-top:1px solid #e9e9de}
+.year-class-row:has(.year-class-select input:checked){background:#fff4cc}
+.year-class-select{cursor:pointer}
+.year-class-info{display:flex;align-items:baseline;gap:12px;min-width:0;flex-wrap:wrap}
+.year-class-info strong{font-size:16px;overflow-wrap:anywhere;color:var(--pen)}
+.year-class-count{font-size:14px;color:#5a6172;white-space:nowrap;font-variant-numeric:tabular-nums}
+#year-groups .year-class-picker select{width:140px;min-width:0;padding:7px 10px;font:inherit}
+.year-bulk-heading,.year-bulk-actions{display:flex;align-items:center;gap:16px}
+.year-bulk-heading{flex-basis:100%;font-size:16px}
+#year-selected-count{font-size:14px;color:#50546a;font-variant-numeric:tabular-nums}
+#dashboard .year-bulk-tools button:disabled{opacity:.5;cursor:default}
+.year-delete-note{margin:12px 0 0}
+#shop-years{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 #shop-years{margin:16px 0}
 #shop-years button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:#375845;border:1px solid #abc9b1;background:#fffef6;padding:8px 14px;border-radius:12px;box-shadow:0 2px #cddfcf}
 #shop-years button[aria-pressed=true]{color:#fff;background:#266952;border-color:#266952;box-shadow:0 2px #154435}
 #data-path{user-select:all;overflow-wrap:anywhere}
+.version-head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+#dashboard .version-head h3{margin-bottom:0}
+.version-number{padding:4px 12px;border-radius:8px;color:#315940;background:#eaf2df;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.version-settings{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;margin:20px 0}
+.version-settings>label{display:grid;align-content:start;gap:8px;font-size:15px;font-weight:600}
+.version-settings .version-auto{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:14px 16px;background:#f5f5e9;border-radius:10px}
+.version-auto span{font-size:14px;font-weight:400;color:#50546a;margin-left:12px}
+.version-settings input[type=url],.version-settings select{width:100%;min-width:0}
+.version-settings small{font-weight:400}
+.version-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.version-actions a{text-decoration:none;display:inline-flex;align-items:center}
+#version-progress{display:block;width:100%;height:12px;margin:18px 0;accent-color:#3b7855}
+#version-status{font-size:15px;line-height:1.7;color:#345b45;margin:16px 0 0}
+#version-notes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;font-family:inherit;font-size:14px;line-height:1.7;color:#50546a;padding:14px 16px;background:#f5f5ef;border-radius:10px}

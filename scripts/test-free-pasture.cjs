@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {AccountStore}=require('../lib/accounts.cjs');
+const {ClassroomStore}=require('../lib/classroom.cjs');
+const {farmMarket}=require('../lib/farm-market.cjs');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'typehero-pasture-'));
+let store,now=Date.now();
+(async()=>{
+  const classroom=new ClassroomStore(dir);
+  store=new AccountStore(dir,{config:()=>classroom.config,now:()=>now});
+  const {id}=await store.create('pasture-test','牧草测试','chunlei');
+  store.mutate(id,data=>{data.farm.coins=0;delete data.farm.inventory.pasture;});
+  assert.equal(store.load(id).farm.inventory.pasture,0);
+  const task=store.farmTask(id,0,'pasture');
+  store.completeFarm(id,task.task.token,task.task.text);
+  assert.equal(store.load(id).farm.coins,0);
+  assert.equal(store.load(id).farm.plots[0].seed,'pasture');
+  const water=store.farmTask(id,0,'pasture');
+  const before=store.load(id).farm.plots[0].readyAt;
+  store.completeFarm(id,water.task.token,water.task.text);
+  assert(store.load(id).farm.plots[0].readyAt<before,'Free typing watering remains available with no coins');
+  now=store.load(id).farm.plots[0].readyAt+1;
+  store.harvest(id,0);
+  assert.equal(store.load(id).farm.inventory.pasture,1);
+  store.farmSell(id,'pasture',1);
+  assert.equal(store.load(id).farm.coins,2);
+  assert.equal(store.load(id).farm.inventory.pasture,0);
+  assert.throws(()=>store.farmSell(id,'pasture',1),/库存不足/);
+  store.farmBuy(id,'pasture',0);
+  assert.equal(store.load(id).farm.coins,2);
+  assert.throws(()=>store.farmBuy(id,'carrot',0),/已有作物/);
+  for(let day=0;day<180;day++){
+    const quote=farmMarket(now+day*86400000,{...classroom.config.farm,marketVolatility:40}).crops.pasture;
+    assert.equal(quote.price,2);assert.equal(quote.change,0);assert(quote.history.every(p=>p.price===2));
+  }
+  assert.throws(()=>classroom.update({farm:{cropPrices:{pasture:1}}}),/牧草固定免费/);
+  store.close();store=null;
+  const reloaded=new ClassroomStore(dir);
+  assert.equal(reloaded.config.farm.cropPrices.pasture,0);
+  assert.equal(reloaded.config.farm.cropRewards.pasture,2);
+  store=new AccountStore(dir,{config:()=>reloaded.config});
+  assert.equal(store.load(id).farm.plots[0].seed,'pasture');
+  console.log('PASS zero-coin planting, free typing watering, harvest and fixed 2-coin sale, old inventory migration, immutable price and restart');
+})().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{store?.close();fs.rmSync(dir,{recursive:true,force:true});});
