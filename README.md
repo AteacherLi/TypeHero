@@ -13,7 +13,6 @@
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
 
-
 ## 三步启动
 
 1. 点击上方下载链接，保存 Windows 压缩包。
@@ -81,24 +80,4 @@ AI+教育资源分享、作品指导、课题申报、学校合作与教育交�
 
 **作者：四川省科学城春蕾学校 信息科技李老师** · 项目代码采用 [Zlib 许可证](LICENSE)。
 
-<details>
-  <summary>开发者与源码运行</summary>
-
-需要 Node.js 22 或更新版本。在项目目录运行：
-
-```bash
-npm ci
-npm start
-```
-
-生成不含课堂账号和学生数据的 PC 免安装包：
-
-```powershell
-npm run pack
-```
-
-
-</details>
-
 第三方库、字体、音效和美术素材的来源与授权说明见 [OPEN_SOURCE.md](OPEN_SOURCE.md)。问题反馈请使用 [GitHub Issues](https://github.com/AteacherLi/TypeHero/issues)。
-
