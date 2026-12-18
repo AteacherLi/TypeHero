@@ -1,139 +1,108 @@
-# TypeHero 打字英雄｜课堂打字游戏平台
+# TypeHero 打字英雄
 
-面向中小学信息科技课堂的 PC 打字游戏平台。把键盘练习、游戏挑战、班级管理和学生作品放进同一个课堂平台，让学生边玩边练，让教师集中管理账号、课程和积分。
+<p align="center"><strong>面向中小学信息科技课堂的打字游戏平台</strong></p>
+<p align="center">练打字、玩游戏、管班级，一个 Windows PC 平台就能开始。</p>
 
-**作者：科学城春蕾学校 · 信息科技李老师** · **许可证：Zlib**
+<p align="center">
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><img src="docs/screenshots/readme-cover.jpg" alt="点击下载 TypeHero Windows 免安装包" width="100%"></a>
+</p>
 
-[GitHub 源码](https://github.com/AteacherLi/TypeHero) · [问题反馈](https://github.com/AteacherLi/TypeHero/issues)
+<p align="center">
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.1.0）</strong></a>
+  &nbsp; · &nbsp;
+  <a href="#三步启动">先看启动方法</a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>\r\n  &nbsp; · &nbsp;\r\n  <a href="https://github.com/AteacherLi/TypeHero/issues">问题反馈</a>
+</p>
 
-## 功能一览
+<p align="center">约 55 MB · 无需安装 Node.js · 不包含课堂账号和学生数据</p>
 
-- **词语训练**：按年级使用小学语文词句和英语词汇，记录练习进度与成绩。
-- **打字赛车**：通过连续输入提升车速，完成赛道并查看圈数和名次。
-- **推塔对战**：选择地图和玩法，与电脑角色或同学对战，打字用于施放技能。
-- **词语跑酷**：在跑道上输入词句，躲避障碍、收集金币并挑战更远距离。
-- **打字农场**：种植和收获作物，升级浇水工具，扩建农地并照料宠物。
-- **熊猫网吧**：展示教师导入的 HTML 游戏，按课堂规则兑换游玩时长。
-- **学生成长**：查看积分、课程进度、奖品兑换和个人游戏记录。
-- **教师工作台**：导入与管理班级账号，编辑课程与游戏设置，分配年级奖品，管理作品、比赛和课堂广播。
-- **课堂联机**：创建房间、选择阵营、邀请同学加入，一起完成比赛。
+## 三步启动
 
-## 实机截图
+1. 点击上方下载链接，保存 Windows 压缩包。
+2. 在电脑上右键压缩包，选择「全部解压」。
+3. 打开解压后的文件夹，双击 **`start-game.bat`**。学生主页会自动在浏览器中打开。
 
-截图来自 PC 端实际运行页面。网吧截图使用临时课堂示例数据，实际使用时由教师上传游戏。
+教师打开 **`start-teacher.bat`** 进入工作台。需要让同一教室的电脑连接时，双击 **`start-teacher-lan.bat`**。
 
-### 学生主页
+## 平台里有什么
 
-![TypeHero 学生主页](docs/screenshots/home.jpg)
+| 学生可以玩 | 教师可以管理 |
+| --- | --- |
+| 语文词语与英语单词练习，进度自动记录 | 班级、学生账号、年级与课程词库 |
+| 打字赛车、词语跑酷、农场经营和推塔对战 | 课堂游戏开放状态、比赛、奖品与积分 |
+| 单人挑战和同学联机，游戏里收集金币 | 熊猫网吧游戏库与兑换时长 |
+| 学生主页查看课程、积分和个人成长 | 分别启动教师工作台和学生端 |
 
-学习入口、游戏大厅和个人成长信息集中在一个页面。
+## 实机画面
 
-### 课程与词语练习
+<p align="center"><strong>从学生主页进入课程和游戏</strong></p>
 
-![小学词语练习](docs/screenshots/practice.jpg)
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.jpg" alt="TypeHero 学生主页" width="100%"><p><strong>学生主页</strong><br>课程、游戏和成长进度集中展示。</p></td>
+    <td width="50%"><img src="docs/screenshots/practice.jpg" alt="小学语文词语练习" width="100%"><p><strong>语文与英语练习</strong><br>按年级使用词库，边练边记录进度。</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/race.jpg" alt="打字赛车" width="100%"><p><strong>打字赛车</strong><br>正确输入让赛车加速，完成赛道挑战。</p></td>
+    <td width="50%"><img src="docs/screenshots/tower.jpg" alt="推塔对战地图选择" width="100%"><p><strong>推塔对战</strong><br>选择地图和模式，单人或联机挑战。</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/farm.jpg" alt="打字农场" width="100%"><p><strong>打字农场</strong><br>种植、收获、扩建土地并照料宠物。</p></td>
+    <td width="50%"><img src="docs/screenshots/arcade.jpg" alt="熊猫网吧游戏列表" width="100%"><p><strong>熊猫网吧</strong><br>教师导入 HTML 游戏，学生使用兑换时长游玩。</p></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/teacher.jpg" alt="教师工作台" width="100%"><p><strong>教师工作台</strong><br>管理班级与账号，安排课程、课堂活动和奖品。</p></td>
+  </tr>
+</table>
 
-按年级选择课程，练习小学语文课文词句和英语单词。
+## 教师快速开始
 
-### 打字农场
+1. 在教师工作台导入班级名单，并为班级设置年级。
+2. 选择课程词库，设置积分奖励和可玩的游戏。
+3. 启动学生端，把页面地址发给学生即可开始。
 
-![打字农场](docs/screenshots/farm.jpg)
+## 版本更新
 
-在等距农场中播种、浇水、收获、扩建土地，并照料宠物。
+| 版本 | 更新内容 |
+| --- | --- |
+| **5.1.0** | 批量升年级、班级与学生账号管理、成绩查看和本地数据打包优化。 |
+| **5.0.1** | 优化中英文输入规则和练习完成反馈。 |
+| **5.0.0** | 增加年级班级管理、分年级奖品、作者积分分成和用户数据集中迁移。 |
+| **4.9.1** | 增加熊猫网吧、教师游戏上传管理和学生游玩时长兑换。 |
 
-### 赛车
+## 联系交流
 
-![打字赛车](docs/screenshots/race.jpg)
+AI+教育资源分享、作品指导、课题申报、学校合作与教育交流，欢迎在评论区交流，也欢迎通过以下方式联系。
 
-通过正确输入加速，在赛道中查看当前圈数与进度。
+<table>
+  <tr>
+    <td align="center"><a href="teacher/contact.jpg"><img src="teacher/contact.jpg" alt="小红书联系卡片，点击查看大图" width="132"></a><br><strong>小红书</strong></td>
+    <td align="center"><a href="teacher/wechat.png"><img src="teacher/wechat.png" alt="微信联系二维码，点击查看大图" width="132"></a><br><strong>微信</strong></td>
+  </tr>
+</table>
 
-### 推塔对战
+**作者：四川省科学城春蕾学校 信息科技李老师** · 项目代码采用 [Zlib 许可证](LICENSE)。
 
-![推塔对战](docs/screenshots/tower.jpg)
+<details>
+  <summary>开发者与源码运行</summary>
 
-进入对战前选择地图、模式和队伍，开始一场打字技能对战。
+需要 Node.js 22 或更新版本。在项目目录运行：
 
-### 熊猫网吧
-
-![熊猫网吧](docs/screenshots/arcade.jpg)
-
-教师可导入单个 HTML 或完整游戏文件夹，填写简介、作者、封面和兑换规则。
-
-### 教师工作台
-
-![教师工作台](docs/screenshots/teacher.jpg)
-
-集中维护学生账号、年级班级、课程词库、游戏开放状态和积分奖品。
-
-## 运行方式
-
-### Windows 免安装版
-
-下载项目发布页中的 PC 免安装包，解压后双击 start-game.bat。教师端可双击 start-teacher.bat。程序会在本机分别打开学生端和教师工作台。
-
-### 从源码运行
-
-需要 Node.js 22 或更新版本。进入项目目录后执行：
-
-~~~
+```bash
 npm ci
 npm start
-~~~
+```
 
-学生端默认使用端口 3210，教师工作台默认使用端口 13210。首次进入教师端的默认密码为 teacher123，建议启动前设置自己的教师密码。
-
-Windows PowerShell 示例：
-
-~~~
-$env:ADMIN_PASSWORD = "请设置自己的密码"
-npm start
-~~~
-
-本地数据集中保存在「用户数据」目录。运行前请先备份已有课堂数据。项目仓库不包含课堂数据库或学生名单。
-
-### 生成安装包
+生成不含课堂账号和学生数据的 PC 免安装包：
 
 ```powershell
 npm run pack
 ```
 
-生成不含本地课堂记录的 PC 免安装包。若要为本机打包当前账号、进度和课程数据，运行：
+课堂数据库保存在本机「用户数据」目录。带数据包包含账号与学生进度，仅用于本机备份，请勿公开分享。
 
-```powershell
-npm run pack:local
-```
+</details>
 
-带数据包保存在本机 `dist` 目录，包含课堂账号与存档，请勿上传或公开分享。
-
-## 教师快速开始
-
-1. 打开教师工作台，导入班级、姓名和学号。
-2. 为班级分配年级，并设置课程词库与积分奖励。
-3. 在熊猫网吧导入获得授权的 HTML 游戏文件，设置展示信息和兑换时长。
-4. 将学生端地址发给学生，学生登录后即可进入课程和游戏。
-
-## 近期更新
-
-| 版本 | 内容 |
-| --- | --- |
-| **5.1.0** | 增加批量升年级、删除班级与学生账号；改进年级分组、成绩查看和本地数据打包。 |
-| **5.0.1** | 优化中英文输入规则，完善练习完成反馈，并改进课堂管理与项目说明。 |
-| **5.0.0** | 增加年级与班级分配、分年级奖品、游戏作者积分分成和用户数据集中迁移。 |
-| **4.9.1** | 增加熊猫网吧、教师游戏上传管理和学生游戏时长兑换。 |
-
-更多历史功能按实际版本演进，欢迎通过 Issues 反馈问题与建议。
-
-## 联系交流
-
-AI+教育资源分享、作品指导、课题申报、学校合作与教育交流，欢迎通过以下方式联系。
-
-<table>
-  <tr>
-    <td align="center"><a href="teacher/contact.jpg"><img src="teacher/contact.jpg" alt="小红书联系卡片，点击查看原图" width="150"></a><br><b>小红书</b></td>
-    <td align="center"><a href="teacher/wechat.png"><img src="teacher/wechat.png" alt="微信联系二维码，点击查看原图" width="150"></a><br><b>微信</b></td>
-  </tr>
-</table>
-
-## 许可与第三方资源
-
-项目代码采用 [Zlib 许可证](LICENSE)。第三方库、字体、音效和美术素材的来源与授权说明见 [OPEN_SOURCE.md](OPEN_SOURCE.md) 及相应资源目录。
+第三方库、字体、音效和美术素材的来源与授权说明见 [OPEN_SOURCE.md](OPEN_SOURCE.md)。问题反馈请使用 [GitHub Issues](https://github.com/AteacherLi/TypeHero/issues)。
 
