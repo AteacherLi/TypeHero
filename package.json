@@ -1,6 +1,6 @@
 {
   "name": "typing-arena",
-  "version": "5.2.1",
+  "version": "5.2.2",
   "license": "Zlib",
   "repository": "github:AteacherLi/TypeHero",
   "description": "面向信息科技课堂的离线打字游戏平台",
@@ -38,3 +38,4 @@
   },
   "author": "科学城春蕾学校 信息科技李老师"
 }
+

@@ -45,7 +45,7 @@
   .teacher-shop-item { display:grid; grid-template-columns:minmax(120px,1.2fr) minmax(160px,2fr) 105px 105px 55px auto; gap:12px; align-items:end; padding:16px 0; border-bottom:1px solid var(--line); }
   .teacher-shop-item input:not([type=checkbox]) { width:100%; min-width:0; padding:9px; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); color:var(--ink); font:inherit; }
   .teacher-shop-item input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); }
-  
+
 </style><link rel="stylesheet" href="platform.css"><link rel="stylesheet" href="account.css"><link rel="stylesheet" href="sunlit.css">
 <link rel="stylesheet" href="fonts/noto.css">
 <link rel="stylesheet" href="typography.css">
@@ -180,7 +180,7 @@
     <div id="empty-reports" class="empty-tip">学生完成练习后，成绩会显示在这里。</div>
   </div>
 <section class="panel" id="competition-panel">    <h4 style="margin-top:25px">登记教师比赛名次并发放积分</h4><div class="competition-controls"><select id="competition-class" aria-label="比赛班级"></select><input id="competition-event" placeholder="比赛名称，如校园打字赛"><textarea id="competition-results" placeholder="每行：学号,名次&#10;001,1&#10;002,2"></textarea><button class="btn primary" onclick="submitCompetitionResults()">按名次发放积分</button><span id="competition-status" class="hint"></span></div>
-</section>  
+</section>
 <section class="panel" id="points-adjust-panel"><h4>教师积分调整</h4><p class="hint">可补分或扣分；扣到负数会记为学生欠分，后续获得积分会先抵债。</p><div class="admin-account-tools"><select id="points-adjust-user" aria-label="选择学生"></select><input id="points-adjust-amount" aria-label="积分变动" type="number" step="1" placeholder="例如 -10 或 20"><input id="points-adjust-reason" placeholder="原因，如课堂纪律扣分"><button type="button" id="points-apply" class="btn primary" onclick="adjustStudentPoints()">确认扣分 / 补分</button><span id="points-adjust-status" class="hint"></span></div></section>
 </section>
 <section class="teacher-page" id="page-games" aria-labelledby="tab-games" hidden>
@@ -205,7 +205,7 @@
     <div id="arcade-upload-folder" class="arcade-upload-grid"><label>游戏文件夹<input id="arcade-folder-input" type="file" webkitdirectory directory multiple></label><label>或选单个 HTML<input id="arcade-single" type="file" accept=".html,.htm"></label><label>启动文件<select id="arcade-entry"><option value="">请先选择游戏文件</option></select></label><label>游戏名称<input id="arcade-title" placeholder="例如 合成大西瓜"></label><label>作者姓名<input id="arcade-author" placeholder="学生姓名"></label><label>绑定作者学生账号<select id="arcade-author-user" aria-label="作者学生账号"><option value="">按姓名自动匹配账号</option></select></label><label>简介<input id="arcade-description" placeholder="一句话介绍游戏"></label><label>积分价格<input id="arcade-price" type="number" min="0" value="15"></label><label>上机时长（分钟）<input id="arcade-minutes" type="number" min="1" max="240" value="10"></label><label>封面<input id="arcade-cover-input" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
     <div class="save-line"><input type="hidden" id="arcade-edit-id"><button class="btn primary" id="arcade-save-button" onclick="uploadArcadeGame()">上传到网吧</button><button class="btn ghost hidden" id="arcade-cancel-edit" type="button" onclick="cancelArcadeEdit()">取消编辑</button><span id="arcade-upload-status" role="status"></span></div>
   </section>
-  <section class="panel"><h3>已配置游戏</h3><div class="account-table-wrap"><table class="room-table"><thead><tr><th>封面</th><th>游戏 / 作者</th><th>启动文件</th><th>价格 / 时长</th><th>状态</th><th>操作</th></tr></thead><tbody id="arcade-admin-body"></tbody></table></div></section>
+  <section class="panel"><h3>已配置游戏</h3><p class="hint">HTML 启动文件最多 100 MB，其他单个资源最多 15 MB，整款游戏最多 120 MB。公开内置作品显示为“春蕾学校学生作品”，作者绑定仅在本机教师端管理。</p><div class="account-table-wrap"><table class="room-table"><thead><tr><th>封面</th><th>游戏 / 作者</th><th>启动文件</th><th>价格 / 时长</th><th>状态</th><th>操作</th></tr></thead><tbody id="arcade-admin-body"></tbody></table></div></section>
 </section>
 <div class="modal hidden" id="teacher-arcade-modal"><div class="panel teacher-arcade-window"><div class="teacher-arcade-toolbar"><strong id="teacher-arcade-title">教师免费试玩</strong><span id="teacher-arcade-countdown"></span><button class="btn ghost small" onclick="window.stopTeacherArcade?.()">关闭试玩</button></div><iframe id="teacher-arcade-frame" title="教师网吧试玩" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer"></iframe></div></div>
 <section class="teacher-page" id="page-content" aria-labelledby="tab-content" hidden>

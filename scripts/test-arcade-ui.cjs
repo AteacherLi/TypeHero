@@ -11,7 +11,7 @@ let child,browser;
 const errors=[];
 async function run(){
  fs.mkdirSync(art,{recursive:true});
- const db=new AccountStore(dir),user=await db.create('cafetest',games[0].author);
+ const db=new AccountStore(dir),user=await db.create('cafetest','测试作者');
  await db.changePassword(user.id,'chunlei','qa-cafe-test');db.awardPoints(user.id,{amount:100});db.close();
  child=spawn(process.execPath,['server.js'],{cwd:root,env:{...process.env,DATA_DIR:dir,TYPEHERO_LOOPBACK:'1',PORT:String(port),TEACHER_PORT:String(port+10000),ADMIN_PASSWORD:'cafe-qa'},windowsHide:true,stdio:['ignore','pipe','pipe']});
  child.stderr.on('data',b=>console.error(String(b).slice(0,140)));
@@ -34,6 +34,10 @@ async function run(){
  const t=await visit(port+10000);
  await t.fill('#pwd','cafe-qa');await t.press('#pwd','Enter');await t.click('#tab-arcade');
  await t.waitForSelector('#arcade-admin-body tr');assert.equal(await t.locator('#arcade-admin-body tr').count(),8);
+ await t.locator('#arcade-admin-body tr').first().locator('[data-edit]').click();
+ await t.selectOption('#arcade-author-user',user.id);await t.click('#arcade-save-button');
+ await t.waitForFunction(()=>document.querySelector('#arcade-upload-status').textContent.includes('已保存'));
+ await t.click('#tab-arcade');await t.waitForSelector('#arcade-admin-body tr');
  await t.screenshot({path:path.join(art,'desk.png')});
  const a=await visit(port);
  await a.click('#student-account-button');await a.fill('#student-username','cafetest');await a.fill('#student-password','qa-cafe-test');await a.click('#student-login-submit');
@@ -41,6 +45,8 @@ async function run(){
  await a.waitForSelector('#arcade-catalog article');
  const cards=a.locator('#arcade-catalog article');
  assert.equal(await cards.count(),8);assert.match(await cards.first().innerText(),/作者免费/);
+ assert.match(await cards.first().innerText(),/春蕾学校学生作品/);
+ assert.doesNotMatch(await cards.first().innerText(),/作者：/);
  await a.screenshot({path:path.join(art,'catalog.png'),fullPage:true});
  for(const [page,selector] of [[a,'.pc-nav button'],[t,'.teachers-nav nav button']]){
    const ys=await page.locator(selector).evaluateAll(btns=>btns.map(b=>b.getBoundingClientRect().top));
@@ -68,13 +74,18 @@ async function run(){
  await a.click('#arcade-quit');assert.equal(await a.locator('#arcade-frame').count(),0);
  await cards.nth(1).locator('button').click();await a.waitForSelector('#arcade-frame');await a.click('#arcade-quit');
  assert.equal(await a.textContent('#arcade-point-balance'),'70');
+ const single=path.join(dir,'单页游戏.htm');fs.writeFileSync(single,'<!doctype html><meta charset="utf-8"><title>single htm</title><h1>单个 HTML 上传通过</h1>');
+ await t.setInputFiles('#arcade-single',single);assert.equal(await t.inputValue('#arcade-entry'),'单页游戏.htm');
+ await t.fill('#arcade-title','单页 HTML 游戏');await t.fill('#arcade-author',games[0].author);
+ await t.click('#arcade-save-button');await t.waitForFunction(()=>document.querySelectorAll('#arcade-admin-body tr').length===9);
+ await a.waitForFunction(()=>document.querySelector('#arcade-catalog').innerText.includes('单页 HTML 游戏'));
  const folder=path.join(dir,'folder');fs.mkdirSync(path.join(folder,'sub'),{recursive:true});
  fs.writeFileSync(path.join(folder,'sub','start.html'),'<body>作品页<script src="../sample.js"></script></body>');
  fs.writeFileSync(path.join(folder,'sample.js'),"document.title='loaded';"+' '.repeat(152000));
  await t.setInputFiles('#arcade-folder-input',folder);
- await t.fill('#arcade-title','测试作品');await t.fill('#arcade-author',games[0].author);
+ await t.fill('#arcade-title','测试作品');await t.fill('#arcade-author','测试作者');
  await t.setInputFiles('#arcade-cover-input',path.join(root,'arcade-library/covers/melon.png'));
- await t.fill('#arcade-minutes','1');await t.click('#arcade-save-button');await t.waitForFunction(()=>document.querySelectorAll('#arcade-admin-body tr').length===9);
+ await t.fill('#arcade-minutes','1');await t.click('#arcade-save-button');await t.waitForFunction(()=>document.querySelectorAll('#arcade-admin-body tr').length===10);
  const last=t.locator('#arcade-admin-body tr').last();
  await last.locator('[data-edit]').click();assert.equal(await t.inputValue('#arcade-entry'),'sub/start.html');
  await t.fill('#arcade-title','改名作品');await t.click('#arcade-save-button');
@@ -93,9 +104,10 @@ async function run(){
  await t.click('#tab-students');await t.selectOption('#points-adjust-user',user.id);
  await t.fill('#points-adjust-amount','-90');t.once('dialog',d=>d.accept());await t.click('#points-apply');
  await a.waitForFunction(()=>document.querySelector('#arcade-point-balance').textContent==='-20');
- assert.deepEqual(errors,[]);console.log('PASS author, paid time, renewal, restore, folder upload, edit, disable and debt');
+ assert.deepEqual(errors,[]);console.log('PASS author, paid time, renewal, restore, single .htm upload, folder upload, edit, disable and debt');
 }
 run().catch(e=>{console.error(String(e.stack).slice(0,800),errors.slice(0,6));process.exitCode=1}).finally(async()=>{
  await browser?.close();if(child?.exitCode===null){child.kill();await new Promise(r=>child.once('exit',r));}
  fs.rmSync(dir,{recursive:true,force:true,maxRetries:3});
 });
+

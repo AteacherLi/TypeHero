@@ -673,6 +673,7 @@ const wss = new WebSocketServer({ noServer: true, maxPayload: 8 * 1024 * 1024 })
 const clients = new Set();
 function arcadeAuthor(game){
   if(game.authorId)return accounts.db.prepare('SELECT id FROM students WHERE id=? AND disabled=0').get(game.authorId)?.id||null;
+  if(game.builtin&&game.author==='学生作品')return null;
   const matches=accounts.db.prepare('SELECT id FROM students WHERE name=? COLLATE NOCASE AND disabled=0 LIMIT 2').all(game.author.trim());
   return matches.length===1?matches[0].id:null;
 }
@@ -689,9 +690,9 @@ function settleCatalog(){
 function refreshAuthors(){settleCatalog();publishArcade();}
 settleCatalog();
 function arcadeQuote(game,client){
-  const {id,title,description,author,minutes,price,coverUrl}=game;
+  const {id,title,description,author,minutes,price,coverUrl,builtin}=game;
   const own=!!client.account&&client.account.id===arcadeAuthor(game);
-  return {id,title,description,author,minutes,price,coverUrl,own,free:!!client.admin||own||price===0};
+  return {id,title,description,author,minutes,price,coverUrl,builtin:!!builtin,own,free:!!client.admin||own||price===0};
 }
 function arcadeSendCatalog(client,rows=arcade.catalog().map(g=>({...g,coverUrl:'/arcade/cover/'+encodeURIComponent(g.id)}))){
   if(client.ws.readyState!==1)return;
@@ -1100,9 +1101,10 @@ wss.on('connection', (ws, req) => {
         if(!client.admin)break;
         const uploadId=String(msg.uploadId||'').slice(0,100);if(!uploadId)throw Error('上传任务无效');
         if(client.arcadeUploads.size>=2||client.arcadeUploads.has(uploadId))throw Error('上传任务过多或编号重复，请完成当前上传后再试');
-        const files=Array.isArray(msg.files)?msg.files:[];if(!files.length||files.length>2000)throw Error('游戏文件数量需为 1–2000 个');
+        const arcadeLimits=require('./lib/arcade.cjs');
+        const files=Array.isArray(msg.files)?msg.files:[];if(!files.length||files.length>arcadeLimits.MAX_FILES)throw Error('游戏文件数量需为 1–'+arcadeLimits.MAX_FILES+' 个');
         const declared=new Map();let total=0;
-        for(const item of files){const rel=require('./lib/arcade.cjs').safeRel(item.path),size=item.size;if(!Number.isSafeInteger(size)||size<0)throw Error('文件大小无效');if(declared.has(rel))throw Error('游戏文件名重复：'+rel);if(size>15*1024*1024)throw Error('单个游戏文件不能超过 15 MB');total+=size;if(total>120*1024*1024)throw Error('单个游戏不能超过 120 MB');declared.set(rel,{size,received:0,chunks:[]});}
+        for(const item of files){const rel=arcadeLimits.safeRel(item.path),size=item.size;if(!Number.isSafeInteger(size)||size<0)throw Error('文件大小无效');if(declared.has(rel))throw Error('游戏文件名重复：'+rel);const limit=/\.html?$/i.test(rel)?arcadeLimits.MAX_HTML_FILE_BYTES:arcadeLimits.MAX_FILE_BYTES;if(size>limit)throw Error(/\.html?$/i.test(rel)?'单个 HTML 文件不能超过 100 MB':'单个游戏资源文件不能超过 15 MB');total+=size;if(total>arcadeLimits.MAX_GAME_BYTES)throw Error('单个游戏不能超过 120 MB');declared.set(rel,{size,received:0,chunks:[]});}
         const meta={title:msg.title,author:msg.author,authorId:msg.authorId,description:msg.description,entry:msg.entry,price:msg.price,minutes:msg.minutes};
         if(meta.authorId){const author=accounts.db.prepare('SELECT id,name FROM students WHERE id=? AND disabled=0').get(String(meta.authorId));if(!author)throw Error('绑定的游戏作者账号不存在');meta.authorId=author.id;meta.author=author.name;}
         else{const matches=accounts.db.prepare('SELECT id,name FROM students WHERE name=? COLLATE NOCASE AND disabled=0 LIMIT 2').all(String(meta.author||'').trim());if(matches.length===1){meta.authorId=matches[0].id;meta.author=matches[0].name;}}
@@ -1363,3 +1365,4 @@ server.listen(PORT, process.env.TYPEHERO_LOOPBACK==='1'?'127.0.0.1':undefined, (
   console.log('[课堂连接] 学生与教师机处于同一局域网，使用以下地址：');
   for (const addresses of Object.values(os.networkInterfaces())) for (const entry of addresses || []) if (entry.family === 'IPv4' && !entry.internal) console.log('  http://' + entry.address + ':' + server.address().port);
 });
+

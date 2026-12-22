@@ -32,8 +32,10 @@
   function chosen(event){
     const input=event.target;
     (input===single?folder:single).value='';
-    const paths=[...input.files].map(f=>f.webkitRelativePath?.split('/').slice(1).join('/')||f.name)
-      .filter(name=>/\.html?$/i.test(name)).sort((a,b)=>a.length-b.length);
+      const paths=[...input.files].map(f=>{
+        const raw=f.webkitRelativePath||f.name;
+        return f.webkitRelativePath?raw.split('/').slice(1).join('/'):raw;
+      }).filter(name=>/\.html?$/i.test(name)).sort((a,b)=>a.length-b.length);
     entries(paths,paths.find(p=>/(^|\/)index\.html?$/i.test(p)));
     if(!$('arcade-title').value&&input.files[0])$('arcade-title').value=(input.files[0].webkitRelativePath?.split('/')[0]||input.files[0].name).replace(/\.html?$/i,'');
   }
@@ -73,7 +75,10 @@
     const input=single.files.length?single:folder,files=[...(input?.files||[])],entry=$('arcade-entry').value.trim();if(!files.length||!entry){status.textContent='请选择游戏文件夹并填写启动文件。';return;}
     if(files.length>2000){status.textContent='单个游戏文件数量不能超过 2000 个。';return;}
     const total=files.reduce((n,f)=>n+f.size,0);if(total>120*1024*1024){status.textContent='单个游戏不能超过 120 MB。';return;}
-    if(files.some(f=>f.size>15*1024*1024)){status.textContent='单个游戏文件不能超过 15 MB。';return;}
+    if(files.some(f=>f.size>(/\.html?$/i.test(f.name)?100:15)*1024*1024)){
+      const tooLarge=files.find(f=>f.size>(/\.html?$/i.test(f.name)?100:15)*1024*1024);
+      status.textContent=/\.html?$/i.test(tooLarge.name)?'单个 HTML 文件不能超过 100 MB。':'单个游戏资源文件不能超过 15 MB。';return;
+    }
     const coverFile=$('arcade-cover-input').files?.[0],uploadId=crypto.randomUUID();
     const rawPaths=files.map(f=>f.webkitRelativePath||f.name),top=rawPaths.length&&rawPaths.every(p=>p.includes('/'))?rawPaths[0].split('/')[0]+'/':'',strip=p=>top&&p.startsWith(top)?p.slice(top.length):p;
     const normalizedEntry=entry,metaFiles=files.map(f=>({path:strip(f.webkitRelativePath||f.name),size:f.size}));
@@ -145,3 +150,4 @@
   window.loadArcadeGames=load;window.uploadArcadeGame=upload;window.cancelArcadeEdit=clearEditor;window.stopTeacherArcade=stopTeacherGame;window.arcadeAdminReceive=receive;
 
 })();
+

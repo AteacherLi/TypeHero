@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.1）</strong></a>
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.2）</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
@@ -72,6 +72,7 @@
 
 | 版本 | 更新内容 |
 | --- | --- |
+| **5.2.2** | 单个 HTML 游戏支持 100 MB 上传；内置网吧作品统一隐藏学生姓名。 |
 | **5.2.1** | 教师端默认密码统一为 `teacherli`，完善启动说明与登录验证。 |
 | **5.2.0** | 农场新增免费牧草，教师端支持自动升级、手动升级及镜像站，优化年级与班级界面。 |
 | **5.1.1** | 教师端默认支持局域网访问，启动自动生成教师端、学生端快捷方式。 |
@@ -94,3 +95,4 @@ AI+教育资源分享、参赛指导、课题申报、学校合作与教育交�
 **作者：四川省科学城春蕾学校 信息科技李老师** · 项目代码采用 [Zlib 许可证](LICENSE)。
 
 第三方库、字体、音效和美术素材的来源与授权说明见 [OPEN_SOURCE.md](OPEN_SOURCE.md)。问题反馈请使用 [GitHub Issues](https://github.com/AteacherLi/TypeHero/issues)。
+

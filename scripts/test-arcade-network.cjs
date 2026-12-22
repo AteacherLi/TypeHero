@@ -13,7 +13,7 @@ async function run(){
  child=spawn(process.execPath,[path.join(__dirname,'../server.js')],{env:{...process.env,PORT:String(port),DATA_DIR:directory,ADMIN_PASSWORD:'arcade-admin',TYPEHERO_LOOPBACK:'1'},windowsHide:true,stdio:['ignore','pipe','pipe']});child.stderr.on('data',d=>stderr+=d);
  await until(async()=>{try{return(await fetch('http://127.0.0.1:'+port)).ok}catch{return false}},'server ready');
  const teacher=await connect(true),student=await connect(),other=await connect();
- teacher.send({type:'admin_auth',password:'arcade-admin'});await teacher.wait('admin_ok');teacher.send({type:'admin_arcade_catalog'});const builtins=await teacher.wait('admin_arcade_list');assert.equal(builtins.games.length,8);assert(builtins.games.every(g=>g.coverUrl));
+ teacher.send({type:'admin_auth',password:'arcade-admin'});await teacher.wait('admin_ok');teacher.send({type:'admin_arcade_catalog'});const builtins=await teacher.wait('admin_arcade_list');assert.equal(builtins.games.length,8);assert(builtins.games.every(g=>g.coverUrl));assert(builtins.games.every(g=>g.author==='学生作品'&&!g.entry.includes(g.author)),'Built-in metadata does not expose student names');
  student.send({type:'account_login',className:'网吧测试班',username:'001',password:'author-password'});await student.wait('account_ok',m=>!m.user.mustChange);
  other.send({type:'account_login',className:'网吧测试班',username:'002',password:'pupil-password'});await other.wait('account_ok',m=>!m.user.mustChange);
  const uploadId='test-arcade-upload',html=Buffer.from('<!doctype html><h1 id="ok">Arcade isolated</h1><script>window.parent.postMessage("escape","*")</script>');
@@ -63,14 +63,21 @@ async function run(){
  teacher.send({type:'admin_arcade_update',id:'melon',authorId:author.id});
  await student.wait('account_progress',m=>m.progress.royaltyPaid===4+Math.floor(spent/10)&&m.progress.royaltyTenths===spent%10);
  console.log('PASS pending royalties released on teacher binding');
+ const tooBig='html-limit-check',tooBigBytes=100*1024*1024+1;
+ teacher.send({type:'admin_arcade_upload_begin',uploadId:tooBig,title:'HTML 超限',author:'作者同学',description:'',entry:'index.html',price:0,minutes:5,files:[{path:'index.html',size:tooBigBytes}]});
+ await teacher.wait('admin_account_error',m=>m.section==='arcade'&&m.msg.includes('HTML')&&m.msg.includes('100 MB'));
+ const largeUpload='large-single-html',singlePath='单页 HTML 作品.htm',payload=Buffer.alloc(16*1024*1024,32);
+ payload.write('<!doctype html><meta charset="utf-8"><title>single html</title>',0,'utf8');
+ teacher.send({type:'admin_arcade_upload_begin',uploadId:largeUpload,title:'16 MB 单页 HTML',author:'作者同学',description:'带内嵌资源的单文件 HTML',entry:singlePath,price:1,minutes:1,files:[{path:singlePath,size:payload.length}]});
+ await teacher.wait('admin_arcade_upload_ready',m=>m.uploadId===largeUpload);
+ const chunkSize=48*1024;
+ for(let offset=0;offset<payload.length;offset+=chunkSize){const end=Math.min(payload.length,offset+chunkSize);teacher.send({type:'admin_arcade_upload_chunk',uploadId:largeUpload,path:singlePath,offset,data:payload.subarray(offset,end).toString('base64')});await teacher.wait('admin_arcade_upload_chunk_ok',m=>m.uploadId===largeUpload&&m.path===singlePath&&m.nextOffset===end);}
+ teacher.send({type:'admin_arcade_upload_finish',uploadId:largeUpload});
+ const largeCatalog=await teacher.wait('admin_arcade_list',m=>m.games.some(g=>g.title==='16 MB 单页 HTML'));const largeGame=largeCatalog.games.find(g=>g.title==='16 MB 单页 HTML');assert.equal(largeGame.entry,singlePath);
+ teacher.send({type:'arcade_start',gameId:largeGame.id});const largeSession=await teacher.wait('arcade_session_started',m=>m.game.id===largeGame.id);const loaded=await fetch('http://127.0.0.1:'+teacherPort+largeSession.session.start);assert.equal(loaded.status,200);assert.equal((await loaded.arrayBuffer()).byteLength,payload.length);teacher.send({type:'arcade_stop'});await teacher.wait('arcade_session_stopped');
+ console.log('PASS single non-ASCII .htm over 15 MB, chunked upload, launch and 100 MB HTML cap');
  console.log('PASS explicit binding survives duplicate names, unbound duplicates do not get free play');
  console.log('PASS built-in catalog, exact-author free play, teacher free preview, isolated time copy, server sandbox headers, paid start/renew, debt and balance enforcement');
 }
 run().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{for(const c of clients)c.ws.terminate();if(child)child.kill();setTimeout(()=>fs.rmSync(directory,{recursive:true,force:true}),300);});
-
-
-
-
-
-
 

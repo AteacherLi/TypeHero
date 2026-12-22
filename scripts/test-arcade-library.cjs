@@ -5,6 +5,8 @@ const {ArcadeLibrary,safeRel}=require('../lib/arcade.cjs');
 const {AccountStore}=require('../lib/accounts.cjs');
 const bundled=path.join(__dirname,'../arcade-library'),manifest=JSON.parse(fs.readFileSync(path.join(bundled,'catalog.json'),'utf8'));
 assert.equal(manifest.length,8,'all caller-provided games are bundled');
+assert(manifest.every(row=>row.author==='学生作品'),'Public bundled catalog uses privacy-safe creator labels');
+assert(manifest.every(row=>!row.entry.includes(row.author)),'Bundled HTML paths do not repeat public author labels');
 for(const row of manifest){assert(fs.existsSync(path.join(bundled,'games',row.id,row.entry)),row.id+' entry point');assert(fs.existsSync(path.join(bundled,'covers',row.id+'.png')),row.id+' cover');}
 async function run(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'typehero-arcade-unit-'));let library,accounts;
@@ -20,6 +22,8 @@ async function run(){
     assert.equal(imported.entry,'pages/index.html');assert.equal(library.entry(imported),'pages/index.html');
     assert.equal(fs.readFileSync(path.join(library.gameDir(imported),'assets/a.txt'),'utf8'),'asset-a');
     assert.throws(()=>safeRel('../outside.html'),/越界/);assert.throws(()=>safeRel('nested/../../outside'),/越界/);assert.throws(()=>safeRel('evil.exe'),/可执行/);assert.throws(()=>library.importGame({id:'non-html',title:'非网页',author:'作者',entry:'run.js',files:[{path:'run.js',data:Buffer.from('alert(1)')}]}),/必须是 HTML/);
+    const single=library.importGame({id:'large-single-html',title:'大型单页',author:'本机测试',entry:'单页游戏.htm',files:[{path:'单页游戏.htm',data:Buffer.alloc(16*1024*1024,32)}]});
+    assert.equal(library.entry(single),'单页游戏.htm');assert.equal(fs.statSync(path.join(library.gameDir(single),single.entry)).size,16*1024*1024);
     assert.throws(()=>library.importGame({id:'unsafe',title:'危险',author:'作者',entry:'index.html',files:[{path:'../outside',data:Buffer.from('x')}]}),/越界/);
     assert.throws(()=>library.importGame({id:'seed',title:'覆盖',author:'作者',entry:'index.html',files:[{path:'index.html',data:Buffer.from('x')}]}),/不能覆盖/);
     const session=await library.start(imported,{id:guest.id},false);
@@ -37,5 +41,4 @@ async function run(){
   }finally{accounts?.close();library?.dispose();fs.rmSync(dir,{recursive:true,force:true});}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
-
 

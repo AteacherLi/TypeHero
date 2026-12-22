@@ -26,6 +26,8 @@ async function run(){
   assert(!fs.readdirSync(stage).some(name=>name.startsWith('学生账号')&&name.endsWith('.csv')));
   const catalog=JSON.parse(fs.readFileSync(path.join(stage,'arcade-library','catalog.json'),'utf8'));
   assert.equal(catalog.length,8);
+  assert(catalog.every(game=>game.author==='学生作品'),'Public release hides built-in student names');
+  assert(catalog.every(game=>!game.entry.includes(game.author)),'Public release paths do not repeat creator labels');
   for(const g of catalog){
     assert(fs.existsSync(path.join(stage,'arcade-library','covers',g.id+'.png')));
     assert(fs.existsSync(path.join(stage,'arcade-library','games',g.id,g.entry)));
