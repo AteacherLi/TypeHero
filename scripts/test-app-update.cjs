@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),net=require('node:net');
 const {spawn}=require('node:child_process');
-const {UpdateManager,newer,mirrorBase,managedFile,validateManifest,atomicJSON,extractArchive,REPO,ASSET}=require('../lib/app-update.cjs');
+const {UpdateManager,newer,mirrorBase,managedFile,validateManifest,atomicJSON,extractArchive,REPO,ASSET,BUILT_IN_MIRRORS}=require('../lib/app-update.cjs');
 const {replaceFiles,rollback}=require('./apply-update.cjs');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'typehero-updates-'));
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -18,6 +18,9 @@ async function processDone(child){if(child.exitCode!==null)return child.exitCode
 async function main(){
   assert(newer('5.2.0','5.1.9'));assert(newer('v6.0.0','5.99.0'));assert(!newer('5.2.0','5.2.0'));assert(!newer('5.1.0','5.2.0'));
   assert.throws(()=>newer('latest','1.0.0'));assert.equal(mirrorBase('https://mirror.example'),'https://mirror.example/');
+  const probe=new UpdateManager({root:root,dataDir:path.join(root,'probe'),currentVersion:'5.1.1'});
+  assert(probe.urls('https://github.com/example/package.zip',{download:true}).includes(BUILT_IN_MIRRORS[0]+'https://github.com/example/package.zip'));
+  assert.equal(probe.snapshot().builtInMirrors.length,BUILT_IN_MIRRORS.length);
   for(const value of ['http://mirror.example','https://u:p@mirror.example','https://mirror.example/?x=1'])assert.throws(()=>mirrorBase(value));
   for(const name of ['../students.sqlite','public/../用户数据/a','用户数据/a','classroom-settings.json','logs/server.pid','public\\x','public/C:/a','public/a.','public/a '])assert(!managedFile(name),name);
   for(const name of ['teacher/version-admin.js','public/assets/art/pasture.svg','runtime/node.exe','node_modules/ws/index.js','server.js'])assert(managedFile(name),name);
@@ -30,7 +33,7 @@ async function main(){
   assert.equal(manager.snapshot().automatic,false);
   manager.configure({automatic:true,source:'github',mirror:'https://mirror.example/'});
   await manager.check();assert.equal(manager.snapshot().phase,'available');assert.equal(manager.snapshot().updateAvailable,true);
-  assert(calls.some(url=>url==='https://mirror.example/https://api.github.com/repos/AteacherLi/TypeHero/releases/latest'));
+  assert(calls.some(url=>url==='https://gh-proxy.org/https://api.github.com/repos/AteacherLi/TypeHero/releases/latest')||calls.some(url=>url==='https://mirror.example/https://api.github.com/repos/AteacherLi/TypeHero/releases/latest'));
   const restored=new UpdateManager({root:app,dataDir:data,currentVersion:'5.2.0'});assert.equal(restored.settings.automatic,true);
   failDirect=false;const current=new UpdateManager({root:app,dataDir:data,currentVersion:'6.0.0',fetchImpl:fake});await current.check();assert.equal(current.snapshot().updateAvailable,false);
   let tries=0;

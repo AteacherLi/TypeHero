@@ -36,6 +36,6 @@ if(result.status!==0)throw new Error('Could not build archive');
 fs.renameSync(archive,archiveTarget);
 const checksum=crypto.createHash('sha256').update(fs.readFileSync(archiveTarget)).digest('hex');
 const updateInfo=path.join(output,'TypeHero-version.json');
-fs.writeFileSync(updateInfo,JSON.stringify({version,sha256:checksum,size:fs.statSync(archiveTarget).size,notes:'网吧支持更大的单页 HTML 游戏，公开内置作品隐藏学生姓名。'},null,2));
+fs.writeFileSync(updateInfo,JSON.stringify({version,sha256:checksum,size:fs.statSync(archiveTarget).size,notes:'修复在线更新超时，增加内置镜像自动切换；网吧支持更大的单页 HTML 游戏，公开内置作品隐藏学生姓名。'},null,2));
 fs.writeFileSync(path.join(output,'latest-package.json'),JSON.stringify({stage,archive:archiveTarget,sha256:checksum,updateInfo},null,2));
 console.log('Package: '+archiveTarget); console.log('Bytes: '+fs.statSync(archiveTarget).size);
