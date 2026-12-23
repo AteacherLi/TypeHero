@@ -1,6 +1,6 @@
 {
   "name": "typing-arena",
-  "version": "5.2.2",
+  "version": "5.2.3",
   "license": "Zlib",
   "repository": "github:AteacherLi/TypeHero",
   "description": "面向信息科技课堂的离线打字游戏平台",
@@ -16,6 +16,7 @@
     "test:accounts": "node scripts/test-accounts.cjs && node scripts/test-class-import.cjs && node scripts/test-account-password-migration.cjs && node scripts/test-account-network.cjs",
     "test:siege": "node scripts/test-siege.cjs",
     "test:progression": "node scripts/test-progression.cjs",
+    "test:rewards": "node scripts/test-progression.cjs && node scripts/test-reward-rules-ui.cjs",
     "test:runner": "node scripts/test-runner.cjs",
     "test:classroom": "node scripts/test-classroom-network.cjs",
     "test:1000": "node scripts/test-1000.cjs",

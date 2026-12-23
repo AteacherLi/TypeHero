@@ -6,6 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const {ClassroomStore}=require('../lib/classroom.cjs');
 const {AccountStore}=require('../lib/accounts.cjs');
+const RewardRules=require('../public/reward-rules.js');
 
 function checkClassroomUI(){
   class Element{
@@ -40,14 +41,21 @@ function checkClassroomUI(){
   assert.equal(get('student-point-total').textContent,30,'支持传入存档渲染');
   context.renderStudentProgress();assert.equal(get('student-point-total').textContent,40,'无参数时从实际全局读取');
   const {DEFAULT_CONFIG}=require('../lib/classroom.cjs');
+    assert.deepEqual(DEFAULT_CONFIG.rewards.dailyFirst,{practice:2,race:2,moba:2});
+    assert.deepEqual(DEFAULT_CONFIG.rewards.regular,{practice:1,race:1,moba:1});
+    for(const field of ['tutorial','lesson','firstHarvest','firstWin','gameCompletion'])assert.equal(Object.hasOwn(DEFAULT_CONFIG.rewards,field),false,'career reward setting '+field+' is removed');
   assert.equal(context.updateClassroomAdmin,undefined);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../teacher/classroom-admin.js'),'utf8'),context);
   context.updateClassroomAdmin({classroomConfig:structuredClone(DEFAULT_CONFIG),accounts:[{id:'student-a',className:'三年一班',name:'张三',studentNo:'001'}],orders:[{userId:'student-a',title:'徽章',cost:20,status:'pending',created:Date.now()}]});
+  for(const [id,value]of Object.entries({'reward-daily-practice':'2','reward-daily-race':'2','reward-daily-moba':'2','reward-regular-practice':'1','reward-regular-race':'1','reward-regular-moba':'1'}))assert.equal(get(id).value,value,'teacher setting '+id+' matches the default award');
   assert.match(get('teacher-redemption-orders').children[0].children[0].textContent,/三年一班 · 张三 · 001/);
   context.saveClassroomConfig();
   assert.equal(sent.at(-1)?.type,'admin_classroom_update');
   assert.equal(sent.at(-1).config.farm.dayMs,86400000,'24小时转换毫秒');
   assert.equal(sent.at(-1).config.farm.stealCooldownMs,86400000);
+  assert.deepEqual(JSON.parse(JSON.stringify(sent.at(-1).config.rewards)),{dailyFirst:{practice:2,race:2,moba:2},regular:{practice:1,race:1,moba:1},participation:2,podium:[30,20,10]});
+  get('reward-daily-practice').value='7';get('reward-regular-moba').value='3';context.saveClassroomConfig();
+  assert.equal(sent.at(-1).config.rewards.dailyFirst.practice,7);assert.equal(sent.at(-1).config.rewards.regular.moba,3);
   get('farm-day-hours').value='8760';context.saveClassroomConfig();assert.equal(sent.at(-1).config.farm.dayMs,31536000000);
   const count=sent.length;get('farm-day-hours').value='8761';context.saveClassroomConfig();assert.equal(sent.length,count,'超过小时上限不提交');
   get('competition-results').value='001,1';get('competition-event').value='';get('competition-class').value='三年一班';context.submitCompetitionResults();context.submitCompetitionResults();
@@ -60,14 +68,23 @@ function checkThousandRewards(){
   try{
     const entries=Array.from({length:1000},(_,index)=>({userId:store.createGuest(),rank:index+1}));
     const eventId='校际比赛'.repeat(25),rewards=store.rewardCompetition(entries,eventId);
-    assert.equal(rewards.length,1000);assert.equal(store.load(entries[0].userId).points.balance,42);
+    assert.equal(rewards.length,1000);assert.equal(store.load(entries[0].userId).points.balance,32);
     assert.equal(store.load(entries[999].userId).points.balance,2);
-    store.rewardCompetition(entries,eventId);assert.equal(store.load(entries[0].userId).points.balance,42,'千人比赛及长事件ID均幂等');
+    store.rewardCompetition(entries,eventId);assert.equal(store.load(entries[0].userId).points.balance,32,'千人比赛及长事件ID均幂等');
     assert.throws(()=>store.rewardCompetition([...entries,{userId:'extra',rank:1001}],'too-many'),/比赛结果无效/);
     assert.throws(()=>store.rewardCompetition([entries[0],{userId:'missing',rank:2}],'rollback'),/存档不存在/);
-    assert.equal(store.load(entries[0].userId).points.balance,42,'批量奖励失败整体回滚');
+    assert.equal(store.load(entries[0].userId).points.balance,32,'批量奖励失败整体回滚');
     console.log('PASS 1000 competitors, long event IDs, retries and transaction rollback');
   }finally{store.close();}
+}
+
+function checkRewardClock(){
+  const late=Date.UTC(2026,0,1,15,59,0),after=late+60000;
+  assert.equal(RewardRules.day(late).day,'2026-01-01','daily rewards follow China classroom local date');
+  assert.equal(RewardRules.day(after).day,'2026-01-02','daily-first reward resets at midnight China time');
+  assert.equal(RewardRules.category('siege'),'moba');assert.equal(RewardRules.category('practice'),'practice');
+  assert.equal(RewardRules.category('defense'),null);assert.equal(RewardRules.category('farm'),null);
+  console.log('PASS classroom-local daily reset, one tower category and coin-only runner/farm categories');
 }
 
 function checkGuestCleanup(){
@@ -113,31 +130,52 @@ try{
     const [a,b]=created.created;
     accounts.db.prepare('UPDATE students SET class_name=? WHERE id IN (?,?)').run('三年级一班',a.id,b.id);
 
+      const legacy=await accounts.create('legacy-results','旧记录同学');
+      accounts.db.prepare('INSERT INTO results(user_id,event_id,data,at) VALUES(?,?,?,?)').run(legacy.id,'legacy-no-reward','{"type":"practice","title":"旧版历史记录","chars":100,"cpm":80,"acc":95,"lesson":3}',now);
+      assert.equal(accounts.load(legacy.id).activityRewards.completed.practice,false,'old completed results do not consume the new daily-first reward before the new point rule is applied');
+      const migratedFirst=accounts.record(legacy.id,{eventId:'new-policy-first',type:'practice',lesson:4,chars:30,cpm:80,acc:95});
+      assert.equal(migratedFirst.points.balance,2);
+      assert.equal(migratedFirst.activityRewards.completed.practice,true);
+      const middleDay=await accounts.create('middle-day','中途升级同学');
+      accounts.db.prepare('INSERT INTO point_events(user_id,event_id,amount,reason,at) VALUES(?,?,?,?,?)').run(middleDay.id,'daily-game:practice:'+new Date(now).toISOString().slice(0,10),2,'旧版今日词语训练首次奖励',now-60000);
+      assert.equal(accounts.load(middleDay.id).activityRewards.completed.practice,true);
+      const postUpgrade=accounts.record(middleDay.id,{eventId:'post-upgrade-regular',type:'practice',lesson:0,chars:30,cpm:80,acc:95});
+      assert.equal(postUpgrade.points.balance,1,'legacy daily bonus is not paid a second time during an upgrade day');
+      assert.equal(postUpgrade.pointLedger[0].reason,'词语训练 · 常规完成');
+
     const first=accounts.record(a.id,{eventId:'lesson-0-a',type:'practice',lesson:0,chars:30,cpm:80,acc:98});
-    assert.equal(first.points.balance,27,'first practice reward includes the daily activity bonus');
+    assert.equal(first.points.balance,2,'first qualified practice earns only the daily-first amount, never stacked lesson/new-student points');
+    assert.equal(first.records[0].reward.kind,'dailyFirst');assert.equal(first.records[0].reward.amount,2);
+    assert.equal(first.activityRewards.completed.practice,true);
     accounts.record(a.id,{eventId:'lesson-0-a',type:'practice',lesson:0,chars:30,cpm:80,acc:98});
+    assert.equal(accounts.load(a.id).points.balance,2,'retrying the identical result event is idempotent');
     accounts.record(a.id,{eventId:'lesson-0-b',type:'practice',lesson:0,chars:30,cpm:81,acc:99});
-    assert.equal(accounts.load(a.id).points.balance,27,'same-day practice reward and first lesson reward are each awarded once');
+    assert.equal(accounts.load(a.id).points.balance,3,'second qualified completion adds one regular point');
+    assert.equal(accounts.load(a.id).pointLedger[0].reason,'词语训练 · 常规完成');
     for(let lesson=1;lesson<8;lesson++)accounts.record(a.id,{eventId:`lesson-${lesson}`,type:'practice',lesson,chars:30,cpm:80,acc:98});
     assert(accounts.load(a.id).achievements.some(item=>item.id==='tutorial-complete'));
+    assert.equal(accounts.load(a.id).points.balance,10,'all yearly lessons and input modes share the daily-first practice reward');
     accounts.record(a.id,{eventId:'client-win',type:'moba',win:true,chars:20});
-    assert.equal(accounts.load(a.id).points.balance,72,'first tutorial rewards, daily completion and the configured first-win bonus are awarded');
     accounts.record(a.id,{eventId:'client-win-replay',type:'moba',win:true,chars:20});
-    assert.equal(accounts.load(a.id).points.balance,72,'the configured first-win bonus is only granted once');
-    assert.equal(accounts.db.prepare('SELECT amount FROM point_events WHERE user_id=? AND event_id=?').get(a.id,'first-win:'+a.id).amount,10);
+    assert.equal(accounts.load(a.id).points.balance,10,'career first-win and unqualified records no longer award points');
+    assert(!accounts.db.prepare('SELECT 1 FROM point_events WHERE user_id=? AND event_id=?').get(a.id,'first-win:'+a.id));
     assert(accounts.load(a.id).achievements.some(item=>item.id==='first-game-win'));
-    assert.equal(accounts.load(b.id).points.balance,0,'积分账户按用户隔离');
+    assert.equal(accounts.load(b.id).points.balance,0,'point accounts are isolated per student');
     const raceBonus=accounts.record(b.id,{eventId:'race-daily-1',type:'race',chars:40,cpm:80,acc:96});assert.equal(raceBonus.points.balance,2);
-    accounts.record(b.id,{eventId:'race-daily-2',type:'race',chars:100,cpm:100,acc:100});assert.equal(accounts.load(b.id).points.balance,2,'same game can earn its daily completion reward only once');
-    accounts.record(b.id,{eventId:'siege-daily-1',type:'siege',chars:40,cpm:80,acc:96});assert.equal(accounts.load(b.id).points.balance,4);
-    accounts.record(b.id,{eventId:'moba-daily-2',type:'moba',chars:50,cpm:100,acc:99});assert.equal(accounts.load(b.id).points.balance,4,'siege and solo tower defense share one daily game reward');
-    accounts.record(b.id,{eventId:'defense-low-quality',type:'defense',chars:10,cpm:120,acc:99});assert.equal(accounts.load(b.id).points.balance,4,'short runs do not earn completion points');
+    const raceAgain=accounts.record(b.id,{eventId:'race-daily-2',type:'race',chars:100,cpm:100,acc:100});assert.equal(raceAgain.points.balance,3,'same game grants one daily-first bonus then one regular point per qualified completion');
+    accounts.record(b.id,{eventId:'race-daily-2',type:'race',chars:100,cpm:100,acc:100});assert.equal(accounts.load(b.id).points.balance,3,'identical submitted result events do not add duplicate regular points');
+    accounts.record(b.id,{eventId:'siege-daily-1',type:'siege',chars:40,cpm:80,acc:96});assert.equal(accounts.load(b.id).points.balance,5);
+    accounts.record(b.id,{eventId:'moba-daily-2',type:'moba',chars:50,cpm:100,acc:99});assert.equal(accounts.load(b.id).points.balance,6,'siege and solo tower defense share one daily-first category and regular points remain per result');
+    accounts.record(b.id,{eventId:'defense-low-quality',type:'defense',chars:10,cpm:120,acc:99});assert.equal(accounts.load(b.id).points.balance,6,'runner has no standard challenge points and short runs are unqualified');
     accounts.mutate(b.id,data=>{data.gameWins=4;});
-    accounts.record(b.id,{eventId:'moba-first-win',type:'moba',win:true,chars:50,cpm:100,acc:99});assert.equal(accounts.load(b.id).points.balance,14,'a valid tower victory grants the configured first-win points even if the daily completion was already claimed');
-    assert.equal(accounts.load(b.id).gameWins,5,'legacy saves with an existing win counter still receive the missing first-win event');
-    accounts.rewardCompetition([{userId:b.id,rank:1}],'win-reward-idempotency');assert.equal(accounts.load(b.id).points.balance,46,'teacher competition rewards do not pay the first-win bonus twice');
+    accounts.record(b.id,{eventId:'moba-first-win',type:'moba',win:true,chars:50,cpm:100,acc:99});assert.equal(accounts.load(b.id).points.balance,7,'winning earns the configured regular tower challenge points, not a career win bonus');
+    assert.equal(accounts.load(b.id).gameWins,5,'career wins still update game statistics');
+    accounts.rewardCompetition([{userId:b.id,rank:1}],'win-reward-idempotency');assert.equal(accounts.load(b.id).points.balance,39,'cup participation and placement rewards remain independent of career-first points');
     now+=86400000;
-    accounts.record(b.id,{eventId:'race-next-day',type:'race',win:true,chars:50,cpm:100,acc:99});assert.equal(accounts.load(b.id).points.balance,48,'daily race completion still works and the shared first-win award remains once-only');
+    const raceNextDay=accounts.record(b.id,{eventId:'race-next-day',type:'race',win:true,chars:50,cpm:100,acc:99});assert.equal(accounts.load(b.id).points.balance,41,'next day grants a new daily-first reward');
+    assert.equal(raceNextDay.records[0].reward.kind,'dailyFirst');
+    const farmScore=accounts.record(b.id,{eventId:'runner-score-no-points',type:'defense',chars:80,cpm:80,acc:99});
+    assert.equal(farmScore.points.balance,41,'runner completion gives coins only');
     classroom.update({shop:[
       {id:'badge',title:'课堂徽章',cost:20,stock:1,enabled:true,description:'一次兑换'},
       {id:'expensive',title:'高价商品',cost:999,stock:1,enabled:true,description:'余额不足测试'}
@@ -146,15 +184,15 @@ try{
     assert.equal(accounts.db.prepare('SELECT stock FROM inventory WHERE item_id=?').get('expensive').stock,1,'积分不足不得扣库存');
     accounts.awardPoints(a.id,{amount:50,reason:'教师奖励',eventId:'teacher-1'});
     accounts.awardPoints(a.id,{amount:50,reason:'教师奖励',eventId:'teacher-1'});
-    assert.equal(accounts.load(a.id).points.balance,122,'教师奖励事件幂等');
+    assert.equal(accounts.load(a.id).points.balance,60,'teacher reward remains idempotent');
 
     const order=accounts.redeem(a.id,'badge','request-1');
     assert.equal(order.status,'pending');
     assert.equal(accounts.redeem(a.id,'badge','request-1').orderId,order.orderId);
-    assert.equal(accounts.load(a.id).points.balance,102);
+    assert.equal(accounts.load(a.id).points.balance,40);
     assert.throws(()=>accounts.redeem(b.id,'badge','request-b'),/库存不足/);
     accounts.updateRedemption(order.orderId,{status:'cancelled',note:'测试退款'});
-    assert.equal(accounts.load(a.id).points.balance,122);
+    assert.equal(accounts.load(a.id).points.balance,60);
     assert.equal(accounts.orders(a.id).length,1);
 
     accounts.mutate(a.id,data=>{data.farm.coins+=3000;});accounts.farmBuy(a.id,'land',1);accounts.farmBuy(a.id,'land',2);accounts.farmBuy(a.id,'land',3);accounts.farmBuy(a.id,'land',4);for(const i of [0,1,3,4])accounts.farmBuy(a.id,'carrot',i);accounts.farmBuy(a.id,'wateringCan');const beforeWater=accounts.load(a.id).farm.wateringCans;const watered=accounts.farmWater(a.id,0);assert.equal(watered.farm.wateringCans,beforeWater-1);assert.deepEqual([0,1,3,4].map(i=>watered.farm.plots[i].watered),[1,0,0,0]);
@@ -173,7 +211,7 @@ try{
     assert.equal(harvested.farm.harvests,1);
     assert.equal(harvested.farm.inventory.carrot,2,'the stolen unit is transferred as produce');
     assert.equal(harvested.farm.coins,coinsBeforeHarvest,'harvesting stores produce instead of selling automatically');
-    assert.equal(accounts.load(a.id).points.balance,132,'首次收获只奖励一次，且不抹掉首次获胜积分');
+    assert.equal(accounts.load(a.id).points.balance,60,'farm harvest adds no challenge points');
     const unitPrice=accounts.load(a.id).farm.market.crops.carrot.price;
     const sold=accounts.farmSell(a.id,'carrot',2);
     assert.equal(sold.farm.inventory.carrot,0);
@@ -238,7 +276,7 @@ try{
     assert.equal(classDeleted.count,2);assert.deepEqual(classDeleted.users.map(row=>row.id),classIds);
     assert(!accounts.classes().includes('删除测试班'));
     assert.equal(accounts.db.prepare('SELECT count(*) AS n FROM saves WHERE user_id IN (?,?)').get(...classIds).n,0);
-    checkClassroomUI();checkThousandRewards();checkGuestCleanup();
+    checkClassroomUI();checkThousandRewards();checkRewardClock();checkGuestCleanup();
     console.log('ALL PROGRESSION CHECKS PASSED');
   })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{if(accounts)accounts.close();fs.rmSync(directory,{recursive:true,force:true});});
 }catch(error){console.error(error);if(accounts)accounts.close();fs.rmSync(directory,{recursive:true,force:true});process.exitCode=1;}

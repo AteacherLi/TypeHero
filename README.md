@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.2）</strong></a>
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.3）</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
@@ -56,6 +56,8 @@
 
 ## 教师快速开始
 
+积分规则分为「每日首次」和「常规完成」。词语训练所有年级、汉字和英语每天共用一次首次奖励；赛车和推塔分别计算。农场和跑酷通过金币兑换积分，不发常规练习积分。
+
 1. 在教师工作台导入班级名单，并为班级设置年级。
 2. 选择课程词库，设置积分奖励和可玩的游戏。
 3. 启动学生端，把页面地址发给学生即可开始。
@@ -72,6 +74,7 @@
 
 | 版本 | 更新内容 |
 | --- | --- |
+| **5.2.3** | 统一积分规则：词语训练、赛车、推塔每日首次奖励与常规积分分开设置，取消所有生涯首次积分；农场和跑酷仅通过金币兑换。 |
 | **5.2.2** | 修复在线更新超时，增加内置镜像自动切换；单个 HTML 游戏支持 100 MB 上传，内置网吧作品统一隐藏学生姓名。 |
 | **5.2.1** | 教师端默认密码统一为 `teacherli`，完善启动说明与登录验证。 |
 | **5.2.0** | 农场新增免费牧草，教师端支持自动升级、手动升级及镜像站，优化年级与班级界面。 |

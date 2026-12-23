@@ -61,13 +61,13 @@ async function run(){
   a.send({type:'farm_water',index:1});await a.wait('account_error',m=>m.msg.includes('土地还湿润'));assert.equal(a.messages.some(m=>m.type==='farm_update'&&m.save?.farm.wateringCans===8),false);
   console.log('PASS farm visits, crop theft and market sale, bank, fertilizer, land purchase and upgraded watering use the student account');
   teacher.send({type:'admin_competition_reward',className:'验收班',eventId:'test-contest',rows:'001,1\n002,2'});await teacher.wait('admin_rewarded');
-  const points=await a.wait('account_progress');assert.equal(points.progress.points.balance,44);
+  const points=await a.wait('account_progress');assert.equal(points.progress.points.balance,34);
   teacher.send({type:'admin_competition_reward',className:'验收班',eventId:'test-contest',rows:'001,1\n002,2'});await pause(150);
-  a.messages=[];a.send({type:'account_save'});assert.equal((await a.wait('account_data')).save.points.balance,44);
-  a.send({type:'account_redeem',itemId:'sticker',requestId:'sticker-request'});const order=await a.wait('account_order');assert.equal(order.progress.points.balance,34);
+  a.messages=[];a.send({type:'account_save'});assert.equal((await a.wait('account_data')).save.points.balance,34);
+  a.send({type:'account_redeem',itemId:'sticker',requestId:'sticker-request'});const order=await a.wait('account_order');assert.equal(order.progress.points.balance,24);
   teacher.send({type:'admin_redemptions_list'});assert.equal((await teacher.wait('admin_redemptions',m=>m.orders.length===1)).orders[0].userId,issued[0].id);
   teacher.send({type:'admin_redemption_update',orderId:order.order.orderId,status:'rejected',note:'测试退款'});await teacher.wait('admin_redemptions',m=>!m.orders.length);
-  a.messages=[];a.send({type:'account_save'});assert.equal((await a.wait('account_data')).save.points.balance,44);
+  a.messages=[];a.send({type:'account_save'});assert.equal((await a.wait('account_data')).save.points.balance,34);
   console.log('PASS teacher competition rewards are idempotent; points redeem into teacher orders and refunds restore points');
   a.send({type:'create_room',game:'siege',name:'人机验收',maxPlayers:1000});const room=await a.wait('room');assert.equal(room.room.max,1000);
   a.send({type:'add_bot'});await a.wait('room',m=>m.room.players.some(p=>p.bot));a.send({type:'start'});const start=await a.wait('siege_start');assert.equal(start.durationMs,12*60000);assert.equal(start.state.durationMs,12*60000);assert.equal(start.state.counts.blue+start.state.counts.red,2);
