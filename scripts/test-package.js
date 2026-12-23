@@ -18,7 +18,11 @@ async function run(){
   assert(fs.existsSync(path.join(stage,'lib/classroom.cjs')));
   assert.equal(require(path.join(stage,'package.json')).version,require('../package.json').version);
   assert(fs.existsSync(path.join(stage,'docs/screenshots/home.jpg')));
+  const rewardHtml=fs.readFileSync(path.join(stage,'teacher/admin.html'),'utf8');
+  for(const id of ['reward-harvest','reward-win','reward-tutorial','reward-lesson','reward-game-completion'])assert(!rewardHtml.includes('id="'+id+'"'),'Retired reward field '+id+' must not ship');
+  for(const id of ['reward-daily-practice','reward-daily-race','reward-daily-moba','reward-regular-practice','reward-regular-race','reward-regular-moba'])assert(rewardHtml.includes('id="'+id+'"'),'New reward setting '+id+' must ship');
   assert(fs.existsSync(path.join(stage,'scripts/test-race-1000.cjs')),'Release includes the 1000-racer regression harness');
+  assert(fs.existsSync(path.join(stage,'scripts/test-update-ui.cjs')),'Release includes cached reward-settings cleanup UI regression');
   assert(fs.existsSync(path.join(stage,'scripts/test-account-password-migration.cjs')),'Release includes the initial-password migration test');assert(fs.existsSync(path.join(stage,'scripts/test-farm-watering-exchange.cjs')),'Release includes the farm cooldown and exchange regression test');assert(fs.existsSync(path.join(stage,'scripts/test-arcade-library.cjs')),'Release includes the arcade library regression test');assert(fs.existsSync(path.join(stage,'arcade-library/catalog.json')),'Release includes the panda internet cafe catalog');
   for(const name of ['迁移旧版数据.bat','lib/user-data.cjs','scripts/test-years.cjs'])assert(fs.existsSync(path.join(stage,name)));
   for(const name of ['用户数据','classroom-data.json','content.json','reports.json','classroom-settings.json','panda-cafe'])assert(!fs.existsSync(path.join(stage,name)));

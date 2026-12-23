@@ -19,8 +19,20 @@ async function freePort(){const s=net.createServer();await new Promise(r=>s.list
   await new Promise(r=>setTimeout(r,100));assert(!fs.existsSync(path.join(dir,'version-update.json')));assert(!messages.some(m=>m.type==='admin_version_state'));unauth.terminate();
   browser=await chromium.launch({headless:true,...(process.env.TEST_BROWSER?{executablePath:process.env.TEST_BROWSER}:{}),args:['--enable-unsafe-swiftshader']});
   const p=await browser.newPage({viewport:{width:1366,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.goto('http://127.0.0.1:'+teacher);await p.fill('#pwd','update-ui-test');await p.press('#pwd','Enter');
+  await p.goto('http://127.0.0.1:'+teacher);
+  await p.evaluate(()=>{
+    const grid=document.querySelector('#reward-rules .config-grid');
+    for(const [id,label] of [['reward-harvest','首次收获'],['reward-win','首次获胜'],['reward-tutorial','新手首课积分'],['reward-lesson','每课首次完成'],['reward-game-completion','各游戏每日首个达标记录']]){
+      const field=document.createElement('label');field.append(label);
+      const input=document.createElement('input');input.id=id;input.type='number';field.append(input);grid.append(field);
+    }
+  });
+  await p.fill('#pwd','update-ui-test');await p.press('#pwd','Enter');
   await p.waitForFunction(version=>document.querySelector('#version-current').textContent.includes('v'+version),require('../package.json').version);
+  assert.equal(await p.locator('#reward-harvest,#reward-win,#reward-tutorial,#reward-lesson,#reward-game-completion').count(),0,'teacher startup removes cached legacy career reward fields');
+  assert.doesNotMatch(await p.locator('#reward-rules').innerText(),/首次收获|首次获胜|新手首课积分|每课首次完成/);
+  assert.equal(await p.locator('#reward-daily-practice').inputValue(),'2');
+  assert.equal(await p.locator('#reward-regular-practice').inputValue(),'1');
   assert.equal(await p.locator('#version-auto').isChecked(),false);assert.equal(await p.locator('#version-install').isDisabled(),true);
   assert.equal(await p.locator('#version-panel').evaluate(el=>el.closest('.teacher-page').id),'page-overview');
   await p.check('#version-auto');await p.selectOption('#version-source','mirror');await p.fill('#version-mirror','https://mirror.example/');await p.click('#version-save');
