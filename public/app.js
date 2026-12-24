@@ -494,7 +494,7 @@ function updateMobaHUD() {
     const acc=s.typed+race.errors?Math.round(100*s.typed/(s.typed+race.errors)):100;
     $('r-acc').textContent=acc+'%';$('r-cpm').textContent=Math.round(s.typed*60/Math.max(1,s.time));
     updateTypingProgress(Math.min(s.words,s.goal),s.goal);
-    const progress=s.words<s.goal?s.words+'/'+s.goal+' 词后可攻击核心':'核心已解锁';
+    const progress=s.words<s.goal?s.words+'/'+s.goal+' 词后英雄可攻击核心':'英雄已解锁核心攻击';
     $('live-mission').textContent=s.levelName+' · '+progress;
     $('race-input-footer').textContent='完成 '+s.words+' 词　出兵 '+s.reinforcements+'　'+(s.supportName||'打对 3 个词就能选奖励');
   }

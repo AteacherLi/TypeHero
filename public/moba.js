@@ -287,7 +287,7 @@ const MobaArena=(()=>{
       const active=s.units.filter(u=>u.typed&&u.hp>0).length;
       status.querySelector('.daylight-map-caption small').textContent=
         (active===6?'满编，每词 +4 能量':'打词出兵 · 在场 '+active+'/6')+'　'+
-        (s.words<s.goal?'再打 '+(s.goal-s.words)+' 词解锁核心':'进攻'+s.targetName)+'　'+(s.supportName||'满 3 词选奖励');
+        (s.words<s.goal?'再打 '+(s.goal-s.words)+' 词解锁英雄攻击核心':'进攻'+s.targetName)+'　'+(s.supportName||'满 3 词选奖励');
     }
     const note=document.getElementById('daylight-respawn');note.classList.toggle('hidden',!s.dead);if(s.dead)note.textContent='英雄将在 '+Math.ceil(s.respawn)+' 秒后归来';
     hud?.paint(s);

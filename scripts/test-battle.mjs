@@ -20,6 +20,8 @@ assert.equal(marksman.command('r'),'星陨降临');assert(marksman.state.units[1
 assert.deepEqual(Object.keys(DOCTRINES),['vanguard','guardian','marksman']);
 const unchanged=createBattle(1);assert.equal(unchanged.state.towers[2].maxHP,LEVELS[0].tower);
 console.log('PASS isolated classroom-level config, tower durability, lane pressure, three functional doctrines, and untouched defaults');
+const corePush=createBattle({level:1,doctrine:'vanguard'});corePush.start();corePush.state.units=[];corePush.state.towers.filter(t=>t.side==='red').forEach(t=>t.hp=0);corePush.state.foeHP=0;corePush.state.foeRespawn=60;const protectedCore=corePush.state.redCore.hp;corePush.state.heroZ=70;corePush.step(.05);assert.equal(corePush.state.redCore.hp,protectedCore,'hero cannot bypass the challenge word goal');corePush.state.units=[{id:'test-minion',side:'blue',kind:'unit',x:0,z:72,role:'runner',hp:100,maxHP:100,attackAt:0}];step(corePush,1.3);assert(corePush.state.redCore.hp<protectedCore,'allied minions can attack the enemy core before the hero unlocks it');
+console.log('PASS allied minions damage the enemy core while challenge protection still blocks the hero');
 step(battle,10);const clock=battle.state.time;battle.pause(true);step(battle,8);assert.equal(battle.state.time,clock);battle.pause(false);
 battle.state.energy=100;battle.state.hp-=30;const before=battle.state.energy;assert.equal(battle.command('w'),'晨光复苏');assert(battle.state.energy<before);assert.equal(battle.command('w'),'技能冷却中');
 console.log('PASS pause freezes simulation and skill cooldown');
@@ -62,9 +64,6 @@ assert.equal(armySlots({blue:1,red:2},'red').filter(slot=>slot.side==='blue').le
 assert.equal(armySlots({blue:700,red:800}).length,1000);
 console.log('PASS independent label anchors, both formation fronts and 1000 distinct visual slots');
 for(const level of [1,2,3]){
-  const hold=createBattle({level});hold.start();step(hold,155);
-  assert.equal(hold.state.redCore.hp,hold.state.redCore.maxHP);
-  assert.notEqual(hold.state.win,true);
   for(const doctrine of ['vanguard','guardian','marksman']){
     const run=createBattle({level,doctrine});run.start();
     assert.equal(run.state.goal,[4,7,10][level-1]);assert.equal(run.chooseSupport('march'),false);

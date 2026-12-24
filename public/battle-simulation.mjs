@@ -128,7 +128,10 @@ export function createBattle(level=1){
   function front(side){const list=state.towers.filter(t=>t.side===side&&t.hp>0).sort((a,b)=>side==='red'?a.z-b.z:b.z-a.z);return list[0]||(side==='red'?state.redCore:state.blueCore);}
   function hurt(target,amount,from){
     if(!target||target.hp<=0||state.ended)return;
-    if(target===state.redCore&&state.words<state.goal)return;
+    // Challenge goals protect the core from the player's hero until the
+    // required typing progress is reached. Allied minions still need to be
+    // able to finish their push once they reach the core.
+    if(target===state.redCore&&state.words<state.goal&&from?.id==='hero')return;
     const before=target.hp;target.hp=Math.max(0,before-amount);emit(from?.skill?'skillHit':from?.kind==='tower'?'tower':'strike',{from:from||{x:0,z:state.heroZ},to:{x:target.x||0,z:target.z},amount:Math.round(before-target.hp),side:from?.side||'blue',source:from?.id||'hero',target:target.id});
     if(target.hp===0){target.alive=false;emit('destroy',{id:target.id,side:target.side,x:target.x||0,z:target.z,kind:target.kind||'unit'});if(target.side==='red'){awardGold(target.kind==='tower'?35:target.kind==='core'?100:5);state.xp+=3;}}
     if(state.redCore.hp===0||state.blueCore.hp===0){state.ended=true;state.win=state.redCore.hp===0;emit('end',{win:state.win});}
@@ -146,7 +149,7 @@ export function createBattle(level=1){
     state.hp=Math.max(0,state.hp-amount);emit(from?.kind==='tower'?'tower':'strike',{from,to:{x:-1,z:state.heroZ},side:'red',source:from?.id,amount:Math.round(amount),target:'hero'});
     if(state.hp===0){state.deaths++;state.respawn=6;emit('heroDeath',{x:-1,z:state.heroZ,side:'blue',kind:'hero'});return true;}return false;
   }
-  function heroDamage(target,amount,from={x:-1,z:state.heroZ,side:'blue'}){
+  function heroDamage(target,amount,from={id:'hero',x:-1,z:state.heroZ,side:'blue'}){
     if(!target)return;
     if(target.id==='foe'){if(state.time<state.foeInvulnUntil)return;state.foeHP=Math.max(0,state.foeHP-amount);emit(from?.skill?'skillHit':'strike',{from,to:{id:'foe',x:2,z:state.foeZ},amount:Math.round(amount),side:'blue',source:from?.id||'hero',target:'foe'});
       if(state.foeHP===0){state.foeRespawn=9;awardGold(20);emit('destroy',{id:'foe',x:2,side:'red',z:state.foeZ,kind:'hero'});}}
