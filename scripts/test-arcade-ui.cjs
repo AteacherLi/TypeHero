@@ -11,7 +11,7 @@ let child,browser;
 const errors=[];
 async function run(){
  fs.mkdirSync(art,{recursive:true});
- const db=new AccountStore(dir),user=await db.create('cafetest','测试作者');
+ const db=new AccountStore(dir),user=await db.create('cafetest',games[0].author);
  await db.changePassword(user.id,'chunlei','qa-cafe-test');db.awardPoints(user.id,{amount:100});db.close();
  child=spawn(process.execPath,['server.js'],{cwd:root,env:{...process.env,DATA_DIR:dir,TYPEHERO_LOOPBACK:'1',PORT:String(port),TEACHER_PORT:String(port+10000),ADMIN_PASSWORD:'cafe-qa'},windowsHide:true,stdio:['ignore','pipe','pipe']});
  child.stderr.on('data',b=>console.error(String(b).slice(0,140)));
@@ -34,7 +34,8 @@ async function run(){
  const t=await visit(port+10000);
  await t.fill('#pwd','cafe-qa');await t.press('#pwd','Enter');await t.click('#tab-arcade');
  await t.waitForSelector('#arcade-admin-body tr');assert.equal(await t.locator('#arcade-admin-body tr').count(),8);
- await t.locator('#arcade-admin-body tr').first().locator('[data-edit]').click();
+ const firstBuiltin=t.locator('#arcade-admin-body tr').first();assert.match(await firstBuiltin.innerText(),/春蕾学校学生作品/);assert.doesNotMatch(await firstBuiltin.innerText(),/作者：杨凤一/);
+ await firstBuiltin.locator('[data-edit]').click();assert.equal(await t.inputValue('#arcade-author'),'春蕾学校学生作品');assert.equal(await t.locator('#arcade-author').evaluate(el=>el.readOnly),true);
  await t.selectOption('#arcade-author-user',user.id);await t.click('#arcade-save-button');
  await t.waitForFunction(()=>document.querySelector('#arcade-upload-status').textContent.includes('已保存'));
  await t.click('#tab-arcade');await t.waitForSelector('#arcade-admin-body tr');
@@ -45,8 +46,7 @@ async function run(){
  await a.waitForSelector('#arcade-catalog article');
  const cards=a.locator('#arcade-catalog article');
  assert.equal(await cards.count(),8);assert.match(await cards.first().innerText(),/作者免费/);
- assert.match(await cards.first().innerText(),/春蕾学校学生作品/);
- assert.doesNotMatch(await cards.first().innerText(),/作者：/);
+ assert.match(await cards.first().innerText(),/作者：杨凤一/);
  await a.screenshot({path:path.join(art,'catalog.png'),fullPage:true});
  for(const [page,selector] of [[a,'.pc-nav button'],[t,'.teachers-nav nav button']]){
    const ys=await page.locator(selector).evaluateAll(btns=>btns.map(b=>b.getBoundingClientRect().top));

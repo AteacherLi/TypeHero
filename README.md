@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.3）</strong></a>
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.4）</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
@@ -74,8 +74,9 @@
 
 | 版本 | 更新内容 |
 | --- | --- |
+| **5.2.4** | 学生账号单设备登录，支持新设备顶替旧设备、教师查看/踢下线在线设备，并限制设备短时频繁换号；教师端预置游戏显示「春蕾学校学生作品」，学生端保留实际作者名。 |
 | **5.2.3** | 统一积分规则，并清除旧页面残留的「首次收获」「首次获胜」设置。 |
-| **5.2.2** | 修复在线更新超时，增加内置镜像自动切换；单个 HTML 游戏支持 100 MB 上传，内置网吧作品统一隐藏学生姓名。 |
+| **5.2.2** | 修复在线更新超时，增加内置镜像自动切换；单个 HTML 游戏支持 100 MB 上传，教师列表匿名显示学生作者，并清理带姓名的 HTML 启动路径。 |
 | **5.2.1** | 教师端默认密码统一为 `teacherli`，完善启动说明与登录验证。 |
 | **5.2.0** | 农场新增免费牧草，教师端支持自动升级、手动升级及镜像站，优化年级与班级界面。 |
 | **5.1.1** | 教师端默认支持局域网访问，启动自动生成教师端、学生端快捷方式。 |

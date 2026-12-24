@@ -23,15 +23,16 @@ async function run(){
   for(const id of ['reward-daily-practice','reward-daily-race','reward-daily-moba','reward-regular-practice','reward-regular-race','reward-regular-moba'])assert(rewardHtml.includes('id="'+id+'"'),'New reward setting '+id+' must ship');
   assert(fs.existsSync(path.join(stage,'scripts/test-race-1000.cjs')),'Release includes the 1000-racer regression harness');
   assert(fs.existsSync(path.join(stage,'scripts/test-update-ui.cjs')),'Release includes cached reward-settings cleanup UI regression');
-  assert(fs.existsSync(path.join(stage,'scripts/test-account-password-migration.cjs')),'Release includes the initial-password migration test');assert(fs.existsSync(path.join(stage,'scripts/test-farm-watering-exchange.cjs')),'Release includes the farm cooldown and exchange regression test');assert(fs.existsSync(path.join(stage,'scripts/test-arcade-library.cjs')),'Release includes the arcade library regression test');assert(fs.existsSync(path.join(stage,'arcade-library/catalog.json')),'Release includes the panda internet cafe catalog');
+  assert(fs.existsSync(path.join(stage,'scripts/test-account-password-migration.cjs')),'Release includes the initial-password migration test');assert(fs.existsSync(path.join(stage,'scripts/test-account-devices.cjs')),'Release includes the single-device login and switch-lock regression test');assert(fs.existsSync(path.join(stage,'scripts/test-farm-watering-exchange.cjs')),'Release includes the farm cooldown and exchange regression test');assert(fs.existsSync(path.join(stage,'scripts/test-arcade-library.cjs')),'Release includes the arcade library regression test');assert(fs.existsSync(path.join(stage,'arcade-library/catalog.json')),'Release includes the panda internet cafe catalog');
   for(const name of ['迁移旧版数据.bat','lib/user-data.cjs','scripts/test-years.cjs'])assert(fs.existsSync(path.join(stage,name)));
   for(const name of ['用户数据','classroom-data.json','content.json','reports.json','classroom-settings.json','panda-cafe'])assert(!fs.existsSync(path.join(stage,name)));
   assert(!fs.existsSync(path.join(stage,'students.sqlite')),'Public release must not include classroom accounts');
   assert(!fs.readdirSync(stage).some(name=>name.startsWith('学生账号')&&name.endsWith('.csv')));
   const catalog=JSON.parse(fs.readFileSync(path.join(stage,'arcade-library','catalog.json'),'utf8'));
   assert.equal(catalog.length,8);
-  assert(catalog.every(game=>game.author==='学生作品'),'Public release hides built-in student names');
-  assert(catalog.every(game=>!game.entry.includes(game.author)),'Public release paths do not repeat creator labels');
+  const bundledAuthors=['杨凤一','郭千墨','汤善睿','黎想','邱乐君','叶劲松','阙靖轩','张艺轩'];
+  assert.deepEqual(catalog.map(game=>game.author),bundledAuthors,'Release catalog keeps real creator names for student display');
+  assert(catalog.every(game=>!bundledAuthors.some(author=>game.entry.includes(author))),'Release launch paths are anonymized');
   for(const g of catalog){
     assert(fs.existsSync(path.join(stage,'arcade-library','covers',g.id+'.png')));
     assert(fs.existsSync(path.join(stage,'arcade-library','games',g.id,g.entry)));

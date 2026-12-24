@@ -35,10 +35,17 @@ function connect() {
       $('login-view').classList.add('hidden');
       $('dashboard').classList.remove('hidden');
       // The server already sends the snapshot on authentication.
-      log('登录成功');loadStudentAccounts();send({type:'admin_redemptions_list',status:'pending'});
+      log('登录成功');loadStudentAccounts();refreshOnlineDevices();send({type:'admin_redemptions_list',status:'pending'});
     } else if (m.type === 'admin_denied') {
       loginPending=false;authed=false;
       $('login-err').textContent = m.msg || '登录失败';
+    } else if(m.type==='admin_devices'){
+      renderOnlineDevices(m.devices||[]);
+    } else if(m.type==='admin_devices_error'){
+      $('online-device-count').textContent=m.msg||'读取在线设备失败';
+    } else if(m.type==='admin_device_kicked'){
+      $('online-device-count').textContent='已下线该设备（'+m.sockets+' 个页面连接）。';
+      refreshOnlineDevices();
     } else if (m.type === 'admin_data') {
       snapshot = m;window.adminSnapshotData=m;window.updateClassroomAdmin?.(m);render();
     } else if (m.type === 'toast') {
@@ -46,6 +53,25 @@ function connect() {
     }
   };
 }
+function refreshOnlineDevices(){send({type:'admin_devices_list'});}
+function renderOnlineDevices(devices){
+  const body=$('online-device-body'),rows=Array.isArray(devices)?devices:[];
+  body.innerHTML=rows.map(row=>{
+    const label=row.deviceId?'设备 '+row.deviceId.slice(0,8):'未识别设备';
+    const since=row.onlineSince?new Date(row.onlineSince).toLocaleTimeString('zh-CN',{hour12:false}):'—';
+    return `<tr><td>${esc(row.className||'未分班')}</td><td>${esc(row.name)}</td><td>${esc(row.studentNo||row.username)}</td><td title="${esc(row.deviceId)}">${esc(label)}</td><td>${esc(row.address||'—')}</td><td title="${esc(row.userAgent||'')}">${esc(row.userAgent||'未知浏览器')}</td><td>${esc(since)}</td><td>${Number(row.connections)||1}</td><td><button type="button" class="btn ghost small" data-kick-user="${esc(row.accountId)}" data-kick-device="${esc(row.deviceId)}">踢下线</button></td></tr>`;
+  }).join('');
+  $('online-device-table-wrap').hidden=!rows.length;
+  const users=new Set(rows.map(row=>row.accountId));
+  $('online-device-count').textContent=rows.length?`当前 ${rows.length} 台在线设备，涉及 ${users.size} 个学生账号。`:'当前没有学生账号在线。';
+}
+$('online-device-body').addEventListener('click',event=>{
+  const button=event.target.closest('[data-kick-user]');if(!button)return;
+  const row=button.closest('tr'),student=row?.cells[0]?.textContent+' · '+row?.cells[1]?.textContent+' · '+row?.cells[2]?.textContent;
+  if(!window.confirm('确定让「'+student+'」的这台设备立即下线吗？'))return;
+  button.disabled=true;$('online-device-count').textContent='正在下线设备…';
+  if(!send({type:'admin_device_kick',userId:button.dataset.kickUser,deviceId:button.dataset.kickDevice})){$('online-device-count').textContent='连接已断开，未能下线设备。';button.disabled=false;}
+});
 function log(text) {
   const el = $('log');
   el.textContent = `[${new Date().toLocaleTimeString('zh-CN')}] ${text}`;

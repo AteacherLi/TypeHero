@@ -24,7 +24,7 @@
     if(!here()||active)return;
     const tickets=[];
     const list=el('catalog'),q=el('search').value.trim().toLowerCase();
-    const matches=games.filter(g=>(g.title+' '+(g.builtin?'学生作品':g.author)).toLowerCase().includes(q));
+    const matches=games.filter(g=>(g.title+' '+g.author).toLowerCase().includes(q));
     list.replaceChildren();
     for(const game of matches){
       const article=node('article',''),pic=new Image(),details=node('div',''),foot=node('footer','');
@@ -41,7 +41,7 @@
       };
       foot.append(node('b',cost+(resume?'':' / '+game.minutes+' 分钟')),btn);
       if(resume)tickets.push({game,tag:foot.firstChild});
-      details.append(node('h2',game.title),node('small',game.builtin?'春蕾学校学生作品':'作者：'+game.author),node('p',game.description),foot);
+      details.append(node('h2',game.title),node('small','作者：'+game.author),node('p',game.description),foot);
       article.append(pic,details);list.append(article);
     }
     if(tickets.length)shelfTimer=setInterval(()=>{

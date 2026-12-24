@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {AccountStore}=require('../lib/accounts.cjs');
+const directory=fs.mkdtempSync(path.join(os.tmpdir(),'arena-account-devices-'));
+const deviceA='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',deviceB='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',deviceC='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+let now=1_800_000_000_000,store=new AccountStore(directory,{now:()=>now});
+(async()=>{
+  const {created}=await store.provision(Array.from({length:6},(_,i)=>({id:'D'+(i+1),name:'学生'+(i+1)})));
+  const [one,two,three,four,five,six]=created;
+  const first=await store.login(one.username,one.password,'a','',deviceA);
+  const takeover=await store.login(one.username,one.password,'b','',deviceB);
+  assert.equal(store.resume(first.token,deviceA),null,'a second device invalidates the first device session');
+  assert.equal(store.resume(takeover.token,deviceA),null,'a session cannot be resumed from another device');
+  assert.equal(store.resume(takeover.token,deviceB).user.id,one.id);
+  const sameDeviceSession=await store.login(one.username,one.password,'b','',deviceB);
+  assert.equal(store.resume(takeover.token,deviceB).user.id,one.id,'multiple browser tabs on the same device remain allowed');
+  assert.equal(store.resume(sameDeviceSession.token,deviceB).user.id,one.id);
+  assert.equal(store.logoutDevice(one.id,deviceB),2,'teacher kick removes every session on the selected device');
+  assert.equal(store.resume(takeover.token,deviceB),null);
+
+  await store.login(one.username,one.password,'c','',deviceC);
+  await store.login(two.username,two.password,'c','',deviceC);
+  await store.login(three.username,three.password,'c','',deviceC);
+  await store.login(four.username,four.password,'c','',deviceC);
+  await assert.rejects(store.login(five.username,five.password,'c','',deviceC),error=>error.retryAt===now+300_000&&/5 分钟/.test(error.message));
+  store.close();store=new AccountStore(directory,{now:()=>now});
+  await assert.rejects(store.login(six.username,six.password,'c','',deviceC),/暂停登录 5 分钟/);
+  now+=300_001;
+  assert.equal((await store.login(five.username,five.password,'c','',deviceC)).user.id,five.id,'device lock expires after five minutes');
+  console.log('PASS one active device per student, same-device tabs, teacher device logout, and five-minute account-switch lockout');
+})().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{store.close();fs.rmSync(directory,{recursive:true,force:true});});

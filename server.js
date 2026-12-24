@@ -313,6 +313,7 @@ function evictDeletedStudents(userIds){
     peer.scoreSessions.clear();peer.account=null;peer.sessionToken=null;peer.guest=false;peer.guestId=null;
     if(peer.ws.readyState===1)peer.ws.send(JSON.stringify({type:'account_out',msg:'学生账号已被教师删除，请联系老师'}));
   }
+  broadcastOnlineDevices();
 }
 function studentConfig(config,grade=0){
   return {...config,shop:gradeShop(config.shop,grade)};
@@ -337,6 +338,35 @@ function adminSnapshot() {
       players: [...r.players.values()].map(p => p.name),
     })),
   };
+}
+function onlineStudentDevices(){
+  const online=new Map();
+  for(const client of clients){
+    if(!client.account||client.ws.readyState!==1)continue;
+    const key=client.account.id+'|'+(client.deviceId||'connection:'+client.id);
+    let row=online.get(key);
+    if(!row){
+      row={accountId:client.account.id,username:client.account.username,name:client.account.name,className:client.account.className||'',studentNo:client.account.studentNo||client.account.username,deviceId:client.deviceId||'',address:client.address||'',userAgent:client.userAgent||'',onlineSince:client.authenticatedAt||Date.now(),connections:0};
+      online.set(key,row);
+    }
+    row.connections++;
+    row.onlineSince=Math.min(row.onlineSince,client.authenticatedAt||row.onlineSince);
+  }
+  return [...online.values()].sort((a,b)=>a.className.localeCompare(b.className,'zh-CN')||a.studentNo.localeCompare(b.studentNo,'zh-CN')||a.name.localeCompare(b.name,'zh-CN'));
+}
+function broadcastOnlineDevices(){
+  const data=JSON.stringify({type:'admin_devices',devices:onlineStudentDevices(),serverNow:Date.now()});
+  for(const client of adminClients)if(client.ws.readyState===1)client.ws.send(data);
+}
+function evictStudentDevice(userId,deviceId,message='老师已将此设备下线，请重新登录'){
+  const removed=accounts.logoutDevice(userId,deviceId);
+  let sockets=0;
+  for(const peer of clients){
+    if(peer.account?.id!==userId||peer.deviceId!==deviceId)continue;
+    if(peer.room)leaveRoom(peer);peer.arcadeStartId=null;closeArcadeSession(peer,message);peer.scoreSessions.clear();peer.account=null;peer.sessionToken=null;peer.deviceId='';peer.authenticatedAt=0;peer.guest=false;peer.guestId=null;sockets++;
+    if(peer.ws.readyState===1)peer.ws.send(JSON.stringify({type:'account_out',msg:message}));
+  }
+  return {removed,sockets};
 }
 function broadcastAdmin() {
   const data = JSON.stringify(adminSnapshot());
@@ -694,6 +724,9 @@ function arcadeQuote(game,client){
   const own=!!client.account&&client.account.id===arcadeAuthor(game);
   return {id,title,description,author,minutes,price,coverUrl,builtin:!!builtin,own,free:!!client.admin||own||price===0};
 }
+function teacherArcadeView(game){
+  return {...game,creatorName:game.author,authorDisplay:game.builtin?'春蕾学校学生作品':game.author,matchedId:arcadeAuthor(game),pendingTenths:accounts.pendingSpend(game)};
+}
 function arcadeSendCatalog(client,rows=arcade.catalog().map(g=>({...g,coverUrl:'/arcade/cover/'+encodeURIComponent(g.id)}))){
   if(client.ws.readyState!==1)return;
   const games=rows.filter(g=>g.enabled).map(g=>arcadeQuote(g,client));
@@ -703,7 +736,7 @@ function publishArcade(){
   const rows=arcade.list(true);
   for(const client of clients){
     if(client.ws.readyState!==1)continue;
-    if(client.admin){client.ws.send(JSON.stringify({type:'admin_arcade_list',games:rows.map(g=>({...g,matchedId:arcadeAuthor(g),pendingTenths:accounts.pendingSpend(g)}))}));continue;}
+    if(client.admin){client.ws.send(JSON.stringify({type:'admin_arcade_list',games:rows.map(teacherArcadeView)}));continue;}
     const active=client.arcadeSession;
     if(active&&!rows.some(g=>g.id===active.gameId&&g.enabled))closeArcadeSession(client,'老师已下架此作品');
     if(client.cafeOpen)arcadeSendCatalog(client,rows);
@@ -803,7 +836,7 @@ setInterval(()=>{
 /* ---------------- 连接处理 ---------------- */
 wss.on('connection', (ws, req) => {
   const teacherChannel=req.socket.server===teacherServer;
-  const client = { ws, address:ws._socket?.remoteAddress || 'local', id: genId(), name: '玩家' + genId().slice(0, 4), room: null, scoreSessions:new Map(), arcadeUploads:new Map() };
+  const client = { ws, address:ws._socket?.remoteAddress || 'local', userAgent:String(req.headers['user-agent']||'未知浏览器').slice(0,240), id: genId(), name: '玩家' + genId().slice(0, 4), room: null, scoreSessions:new Map(), arcadeUploads:new Map(), deviceId:'', authenticatedAt:0 };
   clients.add(client);
   lobbyDirty = true;
   ws.send(JSON.stringify({ accountRequired:accounts.count>0,guestAllowed:true,...classDirectory(),classroomConfig:studentConfig(classroom.publicConfig()), accountsAvailable:accounts.count, type: 'welcome', id: client.id, name: client.name, online: playerCount(), battleEnabled, content: contentSummary() }));
@@ -815,7 +848,7 @@ wss.on('connection', (ws, req) => {
     try { msg = JSON.parse(raw); } catch { return; }
     if (!msg || typeof msg !== 'object' || Array.isArray(msg) || typeof msg.type !== 'string') return;
     const room = client.room ? rooms.get(client.room) : null;
-    if (msg.type.startsWith?.('account_') || msg.type.startsWith?.('farm_') || msg.type.startsWith?.('admin_account') || msg.type==='admin_class_delete') {
+    if (msg.type.startsWith?.('account_') || msg.type.startsWith?.('farm_') || msg.type.startsWith?.('admin_account') || msg.type==='admin_class_delete' || msg.type==='admin_devices_list' || msg.type==='admin_device_kick') {
       try {
         if (client.account?.mustChange && !['account_login','account_resume','account_classes','account_password','account_logout'].includes(msg.type)){
           throw new Error('首次登录请先修改密码');
@@ -823,31 +856,37 @@ wss.on('connection', (ws, req) => {
         if (msg.type.startsWith('account_') && client.authBusy){ws.send(JSON.stringify({type:msg.type==='account_guest'?'guest_error':'account_error',msg:'正在处理登录或密码操作，请稍后'}));return;}
         if (msg.type === 'account_login') {
           client.authBusy=true;
-          try { const result=await accounts.login(msg.username,msg.password,String(client.address)+'|'+String(msg.className)+'|'+String(msg.username),msg.className);
+          try { const result=await accounts.login(msg.username,msg.password,String(client.address)+'|'+String(msg.className)+'|'+String(msg.username),msg.className,msg.deviceId);
             if(ws.readyState!==1){accounts.logout(result.token);return;}
-            closeArcadeSession(client);if(client.room)leaveRoom(client);if(client.guestId)guestAccounts.deleteGuest(client.guestId);client.scoreSessions.clear();client.guest=false;client.guestId=null;client.account=result.user;client.sessionToken=result.token;client.name=result.user.name;
-            const response={...result};if(result.user.mustChange)delete response.save;ws.send(JSON.stringify({type:'account_ok',...response}));if(!result.user.mustChange){sendClassCups(client);arcadeSendCatalog(client);} } finally {client.authBusy=false;}
+            const deviceId=String(msg.deviceId||'').toLowerCase();
+            if(client.sessionToken&&client.sessionToken!==result.token)accounts.logout(client.sessionToken);
+            for(const peer of clients)if(peer!==client&&peer.account?.id===result.user.id&&peer.deviceId!==deviceId){
+              if(peer.room)leaveRoom(peer);peer.arcadeStartId=null;closeArcadeSession(peer,'账号已在另一台设备登录');peer.scoreSessions.clear();peer.account=null;peer.sessionToken=null;peer.deviceId='';peer.authenticatedAt=0;
+              if(peer.ws.readyState===1)peer.ws.send(JSON.stringify({type:'account_out',msg:'账号已在另一台设备登录，本设备已退出'}));
+            }
+            closeArcadeSession(client);if(client.room)leaveRoom(client);if(client.guestId)guestAccounts.deleteGuest(client.guestId);client.scoreSessions.clear();client.guest=false;client.guestId=null;client.account=result.user;client.sessionToken=result.token;client.deviceId=deviceId;client.authenticatedAt=Date.now();client.name=result.user.name;
+            const response={...result};if(result.user.mustChange)delete response.save;ws.send(JSON.stringify({type:'account_ok',...response}));if(!result.user.mustChange){sendClassCups(client);arcadeSendCatalog(client);}broadcastOnlineDevices(); } finally {client.authBusy=false;}
         } else if (msg.type === 'account_resume') {
-          const result=accounts.resume(msg.token);if(!result)throw new Error('登录已过期，请重新输入账号密码');
-          closeArcadeSession(client);if(client.room)leaveRoom(client);if(client.guestId)guestAccounts.deleteGuest(client.guestId);client.scoreSessions.clear();client.guest=false;client.guestId=null;client.account=result.user;client.sessionToken=msg.token;client.name=result.user.name;const response={...result};if(result.user.mustChange)delete response.save;ws.send(JSON.stringify({type:'account_ok',...response}));if(!result.user.mustChange){sendClassCups(client);arcadeSendCatalog(client);}
+          const deviceId=String(msg.deviceId||'').toLowerCase(),result=accounts.resume(msg.token,deviceId);if(!result)throw new Error('登录已过期或设备不匹配，请重新输入账号密码');
+          closeArcadeSession(client);if(client.room)leaveRoom(client);if(client.guestId)guestAccounts.deleteGuest(client.guestId);client.scoreSessions.clear();client.guest=false;client.guestId=null;client.account=result.user;client.sessionToken=msg.token;client.deviceId=deviceId;client.authenticatedAt=Date.now();client.name=result.user.name;const response={...result};if(result.user.mustChange)delete response.save;ws.send(JSON.stringify({type:'account_ok',...response}));if(!result.user.mustChange){sendClassCups(client);arcadeSendCatalog(client);}broadcastOnlineDevices();
         } else if(msg.type==='account_guest'){
-          closeArcadeSession(client);if(client.room)leaveRoom(client);accounts.logout(client.sessionToken);client.scoreSessions.clear();client.account=null;client.sessionToken=null;client.guest=true;if(!client.guestId)client.guestId=guestAccounts.createGuest();client.name='游客'+client.id.slice(0,4);ws.send(JSON.stringify({type:'guest_ok',name:client.name,save:guestAccounts.load(client.guestId)}));
+          closeArcadeSession(client);if(client.room)leaveRoom(client);accounts.logout(client.sessionToken);client.scoreSessions.clear();client.account=null;client.sessionToken=null;client.deviceId='';client.authenticatedAt=0;client.guest=true;if(!client.guestId)client.guestId=guestAccounts.createGuest();client.name='游客'+client.id.slice(0,4);ws.send(JSON.stringify({type:'guest_ok',name:client.name,save:guestAccounts.load(client.guestId)}));broadcastOnlineDevices();
         } else if(msg.type==='account_classes'){
           ws.send(JSON.stringify({type:'account_classes',...classDirectory()}));
         } else if (msg.type === 'account_logout') {
-          if(client.room)leaveRoom(client);client.arcadeStartId=null;closeArcadeSession(client,'已退出学生账号');accounts.logout(client.sessionToken);client.scoreSessions.clear();if(client.guestId)guestAccounts.deleteGuest(client.guestId);client.guestId=null;client.guest=false;client.account=null;client.sessionToken=null;ws.send(JSON.stringify({type:'account_out'}));
+          if(client.room)leaveRoom(client);client.arcadeStartId=null;closeArcadeSession(client,'已退出学生账号');accounts.logout(client.sessionToken);client.scoreSessions.clear();if(client.guestId)guestAccounts.deleteGuest(client.guestId);client.guestId=null;client.guest=false;client.account=null;client.sessionToken=null;client.deviceId='';client.authenticatedAt=0;ws.send(JSON.stringify({type:'account_out'}));broadcastOnlineDevices();
         } else if (msg.type === 'account_password') {
           if(!client.account)throw new Error('请先登录');client.authBusy=true;
           try {
             const id=client.account.id,username=client.account.username,className=client.account.className||'';
             await accounts.changePassword(id,msg.oldPassword,msg.newPassword);
-            const result=await accounts.login(username,msg.newPassword,String(client.address)+'|'+String(className)+'|'+String(username),className);
+            const result=await accounts.login(username,msg.newPassword,String(client.address)+'|'+String(className)+'|'+String(username),className,client.deviceId);
             for(const c of clients)if(c!==client&&c.account?.id===id){
-              closeArcadeSession(c);if(c.room)leaveRoom(c);c.account=null;c.sessionToken=null;
+              closeArcadeSession(c);if(c.room)leaveRoom(c);c.account=null;c.sessionToken=null;c.deviceId='';c.authenticatedAt=0;
               c.ws.send(JSON.stringify({type:'account_out',msg:'密码已更新，请使用新密码重新登录'}));
             }
-            client.account=result.user;client.sessionToken=result.token;client.name=result.user.name;
-            ws.send(JSON.stringify({type:'account_ok',...result}));sendClassCups(client);arcadeSendCatalog(client);
+            client.account=result.user;client.sessionToken=result.token;client.authenticatedAt=Date.now();client.name=result.user.name;
+            ws.send(JSON.stringify({type:'account_ok',...result}));sendClassCups(client);arcadeSendCatalog(client);broadcastOnlineDevices();
           } finally {client.authBusy=false;}
         } else if(msg.type==='account_runner_exchange') {
           if(!client.account)throw new Error('跑酷金币兑换需要学生账号。');
@@ -901,8 +940,8 @@ wss.on('connection', (ws, req) => {
             refreshAuthors();ws.send(JSON.stringify({type:'admin_account_renamed',user}));
             ws.send(JSON.stringify({type:'admin_accounts',accounts:accounts.list()}));broadcastAdmin();
           } else if(msg.type==='admin_account_reset') {
-            const result=await accounts.reset(msg.userId);for(const c of clients)if(c.account?.id===msg.userId){if(c.room)leaveRoom(c);c.arcadeStartId=null;closeArcadeSession(c,'账号密码已重置');c.account=null;c.sessionToken=null;c.ws.send(JSON.stringify({type:'account_out',msg:'老师重置了你的密码，请重新登录'}));}
-            ws.send(JSON.stringify({type:'admin_credentials',created:[result],existing:[]}));ws.send(JSON.stringify({type:'admin_accounts',accounts:accounts.list()}));broadcastAdmin();
+            const result=await accounts.reset(msg.userId);for(const c of clients)if(c.account?.id===msg.userId){if(c.room)leaveRoom(c);c.arcadeStartId=null;closeArcadeSession(c,'账号密码已重置');c.account=null;c.sessionToken=null;c.deviceId='';c.authenticatedAt=0;c.ws.send(JSON.stringify({type:'account_out',msg:'老师重置了你的密码，请重新登录'}));}
+            ws.send(JSON.stringify({type:'admin_credentials',created:[result],existing:[]}));ws.send(JSON.stringify({type:'admin_accounts',accounts:accounts.list()}));broadcastOnlineDevices();broadcastAdmin();
           } else if(msg.type==='admin_account_delete') {
             if(provisioningAccounts)throw new Error('正在生成账号，请稍候再删除');
             const userId=String(msg.userId||'').trim(),row=accounts.db.prepare('SELECT id FROM students WHERE id=? AND disabled=0').get(userId);
@@ -925,9 +964,20 @@ wss.on('connection', (ws, req) => {
             broadcastAll({type:'accounts_ready',count:accounts.count,...classDirectory()});
             ws.send(JSON.stringify({type:'admin_class_deleted',className:deleted.className,deletedCount:deleted.count,deletedAccountIds:deleted.users.map(user=>user.id),classYears:classDirectory().classYears}));
             ws.send(JSON.stringify({type:'admin_accounts',accounts:accounts.list()}));refreshAuthors();broadcastAdmin();
+          } else if(msg.type==='admin_devices_list'){
+            if(!client.admin)throw Error('需要教师权限');
+            ws.send(JSON.stringify({type:'admin_devices',devices:onlineStudentDevices(),serverNow:Date.now()}));
+          } else if(msg.type==='admin_device_kick'){
+            if(!client.admin)throw Error('需要教师权限');
+            const userId=String(msg.userId||''),deviceId=String(msg.deviceId||'').toLowerCase();
+            if(!userId||!deviceId)throw Error('学生账号或设备信息无效');
+            const result=evictStudentDevice(userId,deviceId,'老师已将此设备下线，请重新登录');
+            if(!result.sockets)throw Error('该设备已离线，请刷新列表');
+            ws.send(JSON.stringify({type:'admin_device_kicked',userId,deviceId,sockets:result.sockets}));
+            broadcastOnlineDevices();broadcastAdmin();
           }
         }
-      }catch(error){ws.send(JSON.stringify({type:msg.type==='account_guest'?'guest_error':client.admin?'admin_account_error':'account_error',...(client.admin&&msg.type==='admin_class_delete'?{section:'class',className:msg.className}:{}),...(client.admin&&msg.type==='admin_account_delete'?{section:'accounts',userId:msg.userId}:{}),msg:error.message}));}
+      }catch(error){ws.send(JSON.stringify({type:msg.type==='account_guest'?'guest_error':client.admin&&['admin_devices_list','admin_device_kick'].includes(msg.type)?'admin_devices_error':client.admin?'admin_account_error':'account_error',...(client.admin&&msg.type==='admin_class_delete'?{section:'class',className:msg.className}:{}),...(client.admin&&msg.type==='admin_account_delete'?{section:'accounts',userId:msg.userId}:{}),...(error.retryAt?{retryAt:error.retryAt}:{}),msg:error.message}));}
       return;
     }
     if(msg.type.startsWith('admin_cup_')){
@@ -1077,7 +1127,7 @@ wss.on('connection', (ws, req) => {
       }
       case 'admin_arcade_catalog':
         if(!client.admin)break;
-        ws.send(JSON.stringify({type:'admin_arcade_list',games:arcade.list(true).map(g=>({...g,matchedId:arcadeAuthor(g),pendingTenths:accounts.pendingSpend(g)}))}));break;
+        ws.send(JSON.stringify({type:'admin_arcade_list',games:arcade.list(true).map(teacherArcadeView)}));break;
       case 'admin_arcade_update': {
         if(!client.admin)break;
         const update={...msg};
@@ -1274,7 +1324,7 @@ a{background:#2457d6;color:#fff;text-decoration:none;padding:14px 30px;border-ra
     }} catch(error) { if(msg.type==='admin_arcade_upload_finish'||msg.type==='admin_arcade_upload_chunk')client.arcadeUploads.delete(String(msg.uploadId||''));ws.send(JSON.stringify({type:client.admin?'admin_account_error':msg.type.startsWith('arcade_')?'account_error':'toast',section:msg.type.startsWith('admin_version_')?'version':msg.type==='admin_classroom_update'?msg.section:msg.type.startsWith('admin_arcade_')||msg.type.startsWith('arcade_')?'arcade':msg.type==='admin_points_adjust'?'points':undefined,msg:error.message||'操作未完成，请稍后重试'})); }
   });
 
-  ws.on('close', () => { leaveRoom(client);client.arcadeStartId=null; if(client.arcadeSession)arcade.end(client.arcadeSession.id); arcade.endClient(client.id); guestAccounts.deleteGuest(client.guestId); clients.delete(client); adminClients.delete(client); lobbyDirty = true; });
+  ws.on('close', () => { leaveRoom(client);client.arcadeStartId=null; if(client.arcadeSession)arcade.end(client.arcadeSession.id); arcade.endClient(client.id); guestAccounts.deleteGuest(client.guestId); clients.delete(client); adminClients.delete(client); lobbyDirty = true;broadcastOnlineDevices(); });
   ws.on('error', () => { ws.close(); });
 });
 

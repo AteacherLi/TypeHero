@@ -12,6 +12,9 @@
 #points-adjust-panel :is(input,select){font:inherit;padding:9px;border:1px solid var(--line);border-radius:9px;max-width:320px}
 #points-adjust-panel #points-adjust-amount{width:180px}
 #points-adjust-status{width:100%;font-size:15px;color:var(--pen)}
+#page-devices .online-device-table{min-width:1120px}
+#page-devices .online-device-table td:nth-child(6){max-width:240px;overflow:hidden;text-overflow:ellipsis}
+#page-devices #online-device-count{font-size:14px;color:var(--pen)}
 #teacher-arcade-modal:not(.hidden){position:fixed;inset:0;display:grid;place-items:center;background:#131427ab;z-index:100}
 #teacher-arcade-modal .teacher-arcade-window{margin:auto;padding:0;overflow:hidden;max-width:95vw}
 

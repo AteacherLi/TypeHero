@@ -11,6 +11,7 @@
     ['overview','版本更新','version-panel','自动更新 升级 GitHub 镜像 版本管理'],
     ['overview','联机对战开关','battle-state','开放 关闭 禁止'],
     ['students','班级账号与个人存档','students-panel','学生 发号 名单 导入 密码 账号重置 学号'],
+    ['devices','学生在线设备','online-devices-panel','在线设备 踢下线 账号冲突 另一台电脑 设备'],
     ['students','年级与班级','year-panel','分配 年级 分班 升级 批量升年级 删除班级'],
     ['students','用户数据与迁移','data-location','数据 迁移 备份 路径'],
     ['students','其他电脑访问教师工作台','teacher-lan-access','局域网 远程 另一台电脑 LAN 教师地址 13210'],

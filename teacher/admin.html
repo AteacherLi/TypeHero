@@ -79,6 +79,7 @@
       <i aria-hidden="true"></i>
       <button type="button" id="tab-overview" data-section="overview">课堂概览</button>
       <button type="button" id="tab-students" data-section="students">学生与账号</button>
+      <button type="button" id="tab-devices" data-section="devices">在线设备</button>
       <button type="button" id="tab-games" data-section="games">游戏设置</button>
       <button type="button" id="tab-arcade" data-section="arcade">熊猫网吧</button>
       <button type="button" id="tab-content" data-section="content">内容与兑换<b hidden id="orders-count"></b></button>
@@ -154,6 +155,13 @@
     <pre id="version-notes" hidden></pre>
   </section>
 </section>
+<section class="teacher-page" id="page-devices" aria-labelledby="tab-devices" hidden>
+  <section class="panel" id="online-devices-panel">
+    <div class="panel-head"><div><h3>学生在线设备</h3><p class="hint">同一学生账号只能在一台设备保持登录；在这里可以查看当前在线设备，并强制下线。</p></div><button type="button" class="btn ghost small" onclick="refreshOnlineDevices()">刷新列表</button></div>
+    <p class="hint" id="online-device-count" role="status">正在读取在线设备…</p>
+    <div class="account-table-wrap" id="online-device-table-wrap" hidden><table class="room-table online-device-table"><thead><tr><th>班级</th><th>学生</th><th>学号</th><th>设备</th><th>IP 地址</th><th>浏览器</th><th>登录时间</th><th>连接</th><th>操作</th></tr></thead><tbody id="online-device-body"></tbody></table></div>
+  </section>
+</section>
 <section class="teacher-page" id="page-students" aria-labelledby="tab-students" hidden>
   <section class="panel" id="year-panel">
     <h3>年级与班级</h3>
@@ -206,7 +214,7 @@
     <div id="arcade-upload-folder" class="arcade-upload-grid"><label>游戏文件夹<input id="arcade-folder-input" type="file" webkitdirectory directory multiple></label><label>或选单个 HTML<input id="arcade-single" type="file" accept=".html,.htm"></label><label>启动文件<select id="arcade-entry"><option value="">请先选择游戏文件</option></select></label><label>游戏名称<input id="arcade-title" placeholder="例如 合成大西瓜"></label><label>作者姓名<input id="arcade-author" placeholder="学生姓名"></label><label>绑定作者学生账号<select id="arcade-author-user" aria-label="作者学生账号"><option value="">按姓名自动匹配账号</option></select></label><label>简介<input id="arcade-description" placeholder="一句话介绍游戏"></label><label>积分价格<input id="arcade-price" type="number" min="0" value="15"></label><label>上机时长（分钟）<input id="arcade-minutes" type="number" min="1" max="240" value="10"></label><label>封面<input id="arcade-cover-input" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
     <div class="save-line"><input type="hidden" id="arcade-edit-id"><button class="btn primary" id="arcade-save-button" onclick="uploadArcadeGame()">上传到网吧</button><button class="btn ghost hidden" id="arcade-cancel-edit" type="button" onclick="cancelArcadeEdit()">取消编辑</button><span id="arcade-upload-status" role="status"></span></div>
   </section>
-  <section class="panel"><h3>已配置游戏</h3><p class="hint">HTML 启动文件最多 100 MB，其他单个资源最多 15 MB，整款游戏最多 120 MB。公开内置作品显示为“春蕾学校学生作品”，作者绑定仅在本机教师端管理。</p><div class="account-table-wrap"><table class="room-table"><thead><tr><th>封面</th><th>游戏 / 作者</th><th>启动文件</th><th>价格 / 时长</th><th>状态</th><th>操作</th></tr></thead><tbody id="arcade-admin-body"></tbody></table></div></section>
+  <section class="panel"><h3>已配置游戏</h3><p class="hint">HTML 启动文件最多 100 MB，其他单个资源最多 15 MB，整款游戏最多 120 MB。内置作品在教师列表显示“春蕾学校学生作品”，学生端显示实际作者；启动文件名已去除学生姓名。</p><div class="account-table-wrap"><table class="room-table"><thead><tr><th>封面</th><th>游戏 / 作者</th><th>启动文件</th><th>价格 / 时长</th><th>状态</th><th>操作</th></tr></thead><tbody id="arcade-admin-body"></tbody></table></div></section>
 </section>
 <div class="modal hidden" id="teacher-arcade-modal"><div class="panel teacher-arcade-window"><div class="teacher-arcade-toolbar"><strong id="teacher-arcade-title">教师免费试玩</strong><span id="teacher-arcade-countdown"></span><button class="btn ghost small" onclick="window.stopTeacherArcade?.()">关闭试玩</button></div><iframe id="teacher-arcade-frame" title="教师网吧试玩" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer"></iframe></div></div>
 <section class="teacher-page" id="page-content" aria-labelledby="tab-content" hidden>

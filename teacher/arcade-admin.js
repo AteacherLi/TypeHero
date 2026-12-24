@@ -7,7 +7,7 @@
     const body=$('arcade-admin-body');if(!body)return;body.replaceChildren();
     for(const g of games){
       const tr=document.createElement('tr');
-      tr.innerHTML='<td><img class="arcade-admin-cover" src="'+esc(g.coverUrl||'')+'" alt=""></td><td><b>'+esc(g.title)+'</b><small>作者：'+esc(g.author)+'</small><small>'+(g.matchedId?'已匹配 · 分成 10%':'待绑定 · 待发 '+((g.pendingTenths||0)/10)+' 积分')+'</small></td><td>'+esc(g.entry)+'</td><td>'+g.price+' 积分 / '+g.minutes+' 分钟</td><td>'+(g.enabled?'已开放':'已关闭')+'</td><td><button class="btn ghost small" data-play>教师试玩</button> <button class="btn ghost small" data-edit>编辑</button> <button class="btn ghost small" data-disable>'+(g.enabled?'关闭':'开放')+'</button> '+(g.builtin?'':'<button class="btn ghost small" data-delete>删除</button>')+'</td>';
+      tr.innerHTML='<td><img class="arcade-admin-cover" src="'+esc(g.coverUrl||'')+'" alt=""></td><td><b>'+esc(g.title)+'</b><small>作者：'+esc(g.authorDisplay||g.author)+'</small><small>'+(g.matchedId?'已匹配 · 分成 10%':'待绑定 · 待发 '+((g.pendingTenths||0)/10)+' 积分')+'</small></td><td>'+esc(g.entry)+'</td><td>'+g.price+' 积分 / '+g.minutes+' 分钟</td><td>'+(g.enabled?'已开放':'已关闭')+'</td><td><button class="btn ghost small" data-play>教师试玩</button> <button class="btn ghost small" data-edit>编辑</button> <button class="btn ghost small" data-disable>'+(g.enabled?'关闭':'开放')+'</button> '+(g.builtin?'':'<button class="btn ghost small" data-delete>删除</button>')+'</td>';
       tr.querySelector('[data-play]').onclick=()=>send({type:'arcade_start',gameId:g.id});
       tr.querySelector('[data-edit]').onclick=()=>edit(g);
       tr.querySelector('[data-disable]').onclick=()=>{pendingArcade=true;send({type:'admin_arcade_update',id:g.id,enabled:!g.enabled});};
@@ -46,10 +46,11 @@
     editing=null;single.value='';single.disabled=folder.disabled=false;entries([]);$('arcade-edit-id').value='';$('arcade-save-button').textContent='上传到网吧';$('arcade-cancel-edit').classList.add('hidden');
     for(const id of ['arcade-folder-input','arcade-cover-input'])$(id).value='';
     for(const id of ['arcade-title','arcade-author','arcade-description'])$(id).value='';
+    $('arcade-author').readOnly=false;$('arcade-author-user').disabled=false;
     $('arcade-author-user').value='';$('arcade-entry').value='index.html';$('arcade-price').value='15';$('arcade-minutes').value='10';
   }
   function edit(g){
-    editing=g;$('arcade-edit-id').value=g.id;$('arcade-title').value=g.title;$('arcade-author').value=g.author;$('arcade-description').value=g.description||'';
+    editing=g;$('arcade-edit-id').value=g.id;$('arcade-title').value=g.title;$('arcade-author').value=g.builtin?'春蕾学校学生作品':g.author;$('arcade-author').readOnly=!!g.builtin;$('arcade-author-user').disabled=false;$('arcade-description').value=g.description||'';
     entries(g.entries||[g.entry],g.entry);single.disabled=folder.disabled=true;$('arcade-cover-input').value='';$('arcade-entry').value=g.entry;$('arcade-price').value=g.price;$('arcade-minutes').value=g.minutes;$('arcade-author-user').value=g.authorId||'';
     $('arcade-folder-input').value='';$('arcade-save-button').textContent='保存游戏信息';$('arcade-cancel-edit').classList.remove('hidden');
     $('arcade-upload-status').textContent='正在编辑「'+g.title+'」；游戏原文件保持不变。';
@@ -58,7 +59,7 @@
   function b64(bytes){let out='';for(let i=0;i<bytes.length;i+=0x8000)out+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(out);}
   async function saveEdit(){
     const coverFile=$('arcade-cover-input').files?.[0],cover=coverFile?{name:coverFile.name,data:b64(new Uint8Array(await coverFile.arrayBuffer()))}:undefined;
-    const data={type:'admin_arcade_update',id:editing.id,title:$('arcade-title').value.trim(),author:$('arcade-author').value.trim(),authorId:$('arcade-author-user').value||'',description:$('arcade-description').value.trim(),entry:$('arcade-entry').value.trim(),price:Number($('arcade-price').value)||0,minutes:Number($('arcade-minutes').value)||10,enabled:editing.enabled};
+    const data={type:'admin_arcade_update',id:editing.id,title:$('arcade-title').value.trim(),author:editing.builtin?(editing.creatorName||editing.author):$('arcade-author').value.trim(),authorId:$('arcade-author-user').value||(editing.builtin?editing.authorId||'':''),description:$('arcade-description').value.trim(),entry:$('arcade-entry').value.trim(),price:Number($('arcade-price').value)||0,minutes:Number($('arcade-minutes').value)||10,enabled:editing.enabled};
     if(cover)data.cover=cover;
     if(send(data)){pendingArcade=true;$('arcade-upload-status').textContent='正在保存游戏设置…';}
   }

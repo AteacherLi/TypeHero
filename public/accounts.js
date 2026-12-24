@@ -2,6 +2,26 @@
 let studentAccount=null,cloudSave=null,accountsRequired=false,accountPendingAction=null,guestMode=false,guestPending=false,forcePasswordChange=false,pendingInitialPassword='';
 const SESSION_KEY='typing-arena.student-session.v3', GUEST_KEY='typing-arena.guest.v1';
 let guestTimer=0, welcomedSocket=null, guestSentSocket=null;
+let deviceId='';
+function newAccountDeviceId(){
+  if(crypto.randomUUID)return crypto.randomUUID().toLowerCase();
+  const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const hex=[...bytes].map(value=>value.toString(16).padStart(2,'0')).join('');
+  return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+}
+function accountDeviceId(){
+  if(deviceId)return deviceId;
+  try{
+    const key='typing-arena.device-id.v1';let value=localStorage.getItem(key);
+    if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value||'')){
+      value=newAccountDeviceId();localStorage.setItem(key,value);
+    }
+    deviceId=value.toLowerCase();
+  }catch{
+    deviceId=newAccountDeviceId();
+  }
+  return deviceId;
+}
 function rememberGuest(value){try{if(value)sessionStorage.setItem(GUEST_KEY,'1');else sessionStorage.removeItem(GUEST_KEY);}catch{}}
 function setGuestPending(value){
   clearTimeout(guestTimer);guestPending=value;
@@ -29,7 +49,7 @@ function accountWelcome(message){
   if(accountsRequired){records=[];updateHomeProgress();}
   let token,guestPreference;try{token=sessionStorage.getItem(SESSION_KEY);guestPreference=sessionStorage.getItem(GUEST_KEY);}catch{}
   if(resumeGuest||(guestPreference&&!token)){guestMode=false;if(!guestPending)setGuestPending(true);sendGuestRequest();return;}
-  if(token)send({type:'account_resume',token});else updateAccountChip();
+  if(token)send({type:'account_resume',token,deviceId:accountDeviceId()});else updateAccountChip();
 }
 function requireStudent(action,always=false){
   if(studentAccount?.mustChange){accountPendingAction=action;openPasswordChange(true);return false;}
@@ -59,7 +79,7 @@ function enterGuestMode(){
   if(guestMode||guestPending)return;
   setGuestPending(true);sendGuestRequest();
 }
-function submitStudentLogin(event){event.preventDefault();if(guestPending)return;const username=$('student-username').value.trim(),password=$('student-password').value;if(!username||!password){$('student-login-error').textContent='请输入学号和密码';return;}if(ws?.readyState!==1){$('student-login-error').textContent='正在连接课堂服务器，请稍后再试';return;}pendingInitialPassword=password;$('student-login-submit').disabled=true;send({type:'account_login',className:$('student-class').value,username,password});}
+function submitStudentLogin(event){event.preventDefault();if(guestPending)return;const username=$('student-username').value.trim(),password=$('student-password').value;if(!username||!password){$('student-login-error').textContent='请输入学号和密码';return;}if(ws?.readyState!==1){$('student-login-error').textContent='正在连接课堂服务器，请稍后再试';return;}pendingInitialPassword=password;$('student-login-submit').disabled=true;send({type:'account_login',className:$('student-class').value,username,password,deviceId:accountDeviceId()});}
 function announcePoints(previous,save){
   if(!studentAccount||!previous||guestMode)return;
   const delta=save.points?.earned-previous.points?.earned;

@@ -5,8 +5,10 @@ const {ArcadeLibrary,safeRel}=require('../lib/arcade.cjs');
 const {AccountStore}=require('../lib/accounts.cjs');
 const bundled=path.join(__dirname,'../arcade-library'),manifest=JSON.parse(fs.readFileSync(path.join(bundled,'catalog.json'),'utf8'));
 assert.equal(manifest.length,8,'all caller-provided games are bundled');
-assert(manifest.every(row=>row.author==='学生作品'),'Public bundled catalog uses privacy-safe creator labels');
-assert(manifest.every(row=>!row.entry.includes(row.author)),'Bundled HTML paths do not repeat public author labels');
+const suppliedCreators=['杨凤一','郭千墨','汤善睿','黎想','邱乐君','叶劲松','阙靖轩','张艺轩'];
+assert(manifest.every(row=>row.author&&row.author!=='学生作品'),'Student-visible catalog retains actual creator names');
+assert(manifest.every(row=>!suppliedCreators.some(name=>row.entry.includes(name))),'Bundled HTML paths never contain a student name');
+assert.deepEqual(manifest.map(row=>row.author),suppliedCreators,'each bundled project retains its original student creator');
 for(const row of manifest){assert(fs.existsSync(path.join(bundled,'games',row.id,row.entry)),row.id+' entry point');assert(fs.existsSync(path.join(bundled,'covers',row.id+'.png')),row.id+' cover');}
 async function run(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'typehero-arcade-unit-'));let library,accounts;
