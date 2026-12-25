@@ -50,7 +50,7 @@
     $('arcade-author-user').value='';$('arcade-entry').value='index.html';$('arcade-price').value='15';$('arcade-minutes').value='10';
   }
   function edit(g){
-    editing=g;$('arcade-edit-id').value=g.id;$('arcade-title').value=g.title;$('arcade-author').value=g.builtin?'春蕾学校学生作品':g.author;$('arcade-author').readOnly=!!g.builtin;$('arcade-author-user').disabled=false;$('arcade-description').value=g.description||'';
+    editing=g;$('arcade-edit-id').value=g.id;$('arcade-title').value=g.title;$('arcade-author').value=g.builtin?'春蕾学校学生作品':g.author;$('arcade-author').readOnly=!!g.builtin;$('arcade-author-user').disabled=!!g.builtin;$('arcade-description').value=g.description||'';
     entries(g.entries||[g.entry],g.entry);single.disabled=folder.disabled=true;$('arcade-cover-input').value='';$('arcade-entry').value=g.entry;$('arcade-price').value=g.price;$('arcade-minutes').value=g.minutes;$('arcade-author-user').value=g.authorId||'';
     $('arcade-folder-input').value='';$('arcade-save-button').textContent='保存游戏信息';$('arcade-cancel-edit').classList.remove('hidden');
     $('arcade-upload-status').textContent='正在编辑「'+g.title+'」；游戏原文件保持不变。';

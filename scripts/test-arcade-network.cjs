@@ -53,7 +53,7 @@ async function run(){
  await teacher.wait('admin_arcade_saved',m=>m.id==='melon');
  student.msgs=[];student.send({type:'arcade_catalog'});
  const dup=await student.wait('arcade_catalog');
- assert.equal(dup.games.find(g=>g.id==='melon').free,false);
+ assert.equal(dup.games.find(g=>g.id==='melon').free,false);assert.equal(dup.games.find(g=>g.id==='melon').author,'春蕾学校学生作品');
  teacher.send({type:'admin_points_adjust',userId:pupil.id,amount:300,reason:'待发测试',eventId:'pending-charge-funds'});
  await teacher.wait('admin_points_adjusted',m=>m.amount===300);
  other.msgs=[];other.send({type:'arcade_start',gameId:'melon'});

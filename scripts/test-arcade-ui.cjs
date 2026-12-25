@@ -35,7 +35,7 @@ async function run(){
  await t.fill('#pwd','cafe-qa');await t.press('#pwd','Enter');await t.click('#tab-arcade');
  await t.waitForSelector('#arcade-admin-body tr');assert.equal(await t.locator('#arcade-admin-body tr').count(),8);
  const firstBuiltin=t.locator('#arcade-admin-body tr').first();assert.match(await firstBuiltin.innerText(),/春蕾学校学生作品/);assert.doesNotMatch(await firstBuiltin.innerText(),/作者：杨凤一/);
- await firstBuiltin.locator('[data-edit]').click();assert.equal(await t.inputValue('#arcade-author'),'春蕾学校学生作品');assert.equal(await t.locator('#arcade-author').evaluate(el=>el.readOnly),true);
+ await firstBuiltin.locator('[data-edit]').click();assert.equal(await t.inputValue('#arcade-author'),'春蕾学校学生作品');assert.equal(await t.locator('#arcade-author').evaluate(el=>el.readOnly),true);assert.equal(await t.locator('#arcade-author-user').evaluate(el=>el.disabled),true);
  await t.selectOption('#arcade-author-user',user.id);await t.click('#arcade-save-button');
  await t.waitForFunction(()=>document.querySelector('#arcade-upload-status').textContent.includes('已保存'));
  await t.click('#tab-arcade');await t.waitForSelector('#arcade-admin-body tr');
