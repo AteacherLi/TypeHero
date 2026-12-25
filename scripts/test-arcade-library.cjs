@@ -1,14 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {ArcadeLibrary,safeRel}=require('../lib/arcade.cjs');
+const {ArcadeLibrary,BUILTIN_AUTHOR,safeRel}=require('../lib/arcade.cjs');
 const {AccountStore}=require('../lib/accounts.cjs');
 const bundled=path.join(__dirname,'../arcade-library'),manifest=JSON.parse(fs.readFileSync(path.join(bundled,'catalog.json'),'utf8'));
 assert.equal(manifest.length,8,'all caller-provided games are bundled');
-const suppliedCreators=['杨凤一','郭千墨','汤善睿','黎想','邱乐君','叶劲松','阙靖轩','张艺轩'];
-assert(manifest.every(row=>row.author&&row.author!=='学生作品'),'Student-visible catalog retains actual creator names');
-assert(manifest.every(row=>!suppliedCreators.some(name=>row.entry.includes(name))),'Bundled HTML paths never contain a student name');
-assert.deepEqual(manifest.map(row=>row.author),suppliedCreators,'each bundled project retains its original student creator');
+assert(manifest.every(row=>row.author===BUILTIN_AUTHOR&&row.authorId===''),'Bundled metadata is anonymized for every surface');
+assert(manifest.every(row=>!row.entry.includes('杨凤一')&&!row.entry.includes('郭千墨')&&!row.entry.includes('汤善睿')&&!row.entry.includes('黎想')&&!row.entry.includes('邱乐君')&&!row.entry.includes('叶劲松')&&!row.entry.includes('阙靖轩')&&!row.entry.includes('张艺轩')),'Bundled HTML paths never contain a student name');
 for(const row of manifest){assert(fs.existsSync(path.join(bundled,'games',row.id,row.entry)),row.id+' entry point');assert(fs.existsSync(path.join(bundled,'covers',row.id+'.png')),row.id+' cover');}
 async function run(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'typehero-arcade-unit-'));let library,accounts;
@@ -19,6 +17,9 @@ async function run(){
     fs.writeFileSync(path.join(bundle,'games','seed','index.html'),'<h1>immutable</h1>');
     library=new ArcadeLibrary(data,bundle);
     assert.equal(library.list().length,1);assert.equal(library.list()[0].authorId,undefined);
+    assert.equal(library.list()[0].author,BUILTIN_AUTHOR,'seeded built-in metadata is anonymized in the user data directory');
+    const legacyCatalog=path.join(data,'catalog.json');fs.writeFileSync(legacyCatalog,JSON.stringify([{id:'seed',title:'样例',author:'旧学生姓名',authorId:'student-id',builtin:true,entry:'index.html',minutes:5,price:10,enabled:true}]));
+    library=new ArcadeLibrary(data,bundle);assert.equal(library.get('seed').author,BUILTIN_AUTHOR);assert.equal(library.get('seed').authorId,'','existing user data is migrated in place');
     const author={id:'author-id',name:'作者甲'},guest={id:'student-id',name:'同学乙'};
     const imported=library.importGame({id:'student-game',title:'学生游戏',author:'作者甲',authorId:author.id,description:'原目录结构保持',entry:'pages/index.html',minutes:2,price:15,files:[{path:'pages/index.html',data:Buffer.from('<title>original</title>')},{path:'assets/a.txt',data:Buffer.from('asset-a')}]});
     assert.equal(imported.entry,'pages/index.html');assert.equal(library.entry(imported),'pages/index.html');

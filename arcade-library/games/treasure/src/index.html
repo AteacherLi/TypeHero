@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园摸金 · 表情包大冒险</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="game" width="2592" height="1440" aria-label="校园摸金游戏画面"></canvas>
+
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-panel vitals">
+          <div class="bar-row">
+            <span>❤️</span>
+            <div class="bar hp"><i id="hpFill"></i></div>
+            <b id="hpText">100</b>
+          </div>
+          <div class="bar-row">
+            <span>⚡</span>
+            <div class="bar stamina"><i id="staminaFill"></i></div>
+            <b id="healText">🩹×1</b>
+          </div>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div class="hud-mapname" id="hudMapName">教学楼 · 早八逃生</div>
+        <div class="hud-timer" id="hudTimer">04:00</div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-panel bag-mini clickable" id="bagMini" title="打开背包（Tab）">
+          🎒 <b id="bagCount">0/10</b><span id="bagValue">¥0</span>
+        </div>
+        <button class="hud-btn" id="hudBagBtn" type="button">背包 <kbd>Tab</kbd></button>
+        <button class="hud-btn" id="hudPauseBtn" type="button">暂停 <kbd>Esc</kbd></button>
+      </div>
+    </div>
+
+    <div id="alertBanner" class="alert-banner hidden">🚨 被发现了！快甩掉老师！</div>
+
+    <div id="extractBar" class="extract-bar hidden">
+      <span id="extractText">正在撤离…</span>
+      <div class="extract-track"><i id="extractFill"></i></div>
+    </div>
+
+    <div id="toasts" class="toasts"></div>
+
+    <div id="prompt" class="prompt hidden">
+      <kbd>E</kbd><span id="promptText">搜索</span>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div class="hud-panel skill" id="skillSticker">
+        <span class="skill-icon">😂</span>
+        <div class="skill-text">
+          <b>表情包干扰</b>
+          <small><kbd>空格</kbd> · <span id="stickerCdText">就绪</span></small>
+        </div>
+        <i class="skill-progress" id="stickerProgress"></i>
+      </div>
+      <div class="hud-panel skill" id="healSkill">
+        <span class="skill-icon">🩹</span>
+        <div class="skill-text">
+          <b>创可贴 <span id="healCount">×1</span></b>
+          <small><kbd>Q</kbd> · 回复 35 生命</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <span class="control-hint">WASD 移动 · Shift 冲刺 · E 搜索 · 空格 表情包 · Q 创可贴 · Tab 背包</span>
+    </div>
+  </div>
+
+  <aside id="bagDrawer" class="bag-drawer hidden" aria-label="背包整理">
+    <div class="bag-head">
+      <div>
+        <p class="eyebrow">🎒 战术书包</p>
+        <h3>背包整理</h3>
+      </div>
+      <button class="icon-btn" id="bagCloseBtn" type="button" aria-label="关闭背包">✕</button>
+    </div>
+    <div class="bag-summary">
+      <span>已装 <b id="bagDrawerCount">0/10</b></span>
+      <span>估值 <b id="bagDrawerValue">¥0</b></span>
+    </div>
+    <div id="bagGrid" class="bag-grid"></div>
+    <div id="bagEmpty" class="bag-empty">书包空空的。<br>靠近物资点按 <kbd>E</kbd> 开始搜索。</div>
+    <p class="bag-tip">点击物品右上角 ✕ 丢弃 · 打开背包时游戏暂停</p>
+  </aside>
+
+  <div id="pauseModal" class="stage-modal hidden">
+    <div class="stage-modal-card">
+      <div class="big-emoji">⏸️</div>
+      <h3>摸金暂停中</h3>
+      <p>喘口气。回来的时候，老师可能还在原地等你。</p>
+      <div class="stack">
+        <button class="btn primary" id="pauseResumeBtn" type="button">继续摸金</button>
+        <button class="btn" id="pauseBagBtn" type="button">整理背包</button>
+        <button class="btn" id="pauseRestartBtn" type="button">重新开始</button>
+        <button class="btn danger" id="pauseAbandonBtn" type="button">放弃行动（丢失背包物资）</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="lobby" class="overlay lobby">
+  <div class="lobby-deco" aria-hidden="true">
+    <span style="left:2%;top:8%;--rot:-12deg">😭</span>
+    <span style="right:3%;top:4%;--rot:10deg">🤓</span>
+    <span style="left:36%;bottom:-4%;--rot:6deg">📚</span>
+    <span style="right:16%;bottom:2%;--rot:-9deg">🍜</span>
+    <span style="left:12%;bottom:18%;--rot:14deg">😂</span>
+    <span style="right:42%;top:-3%;--rot:5deg">🏀</span>
+  </div>
+
+  <div class="lobby-wrap">
+    <header class="lobby-head">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-face">😎</span>
+          <span class="brand-bag">🎒</span>
+        </div>
+        <div>
+          <p class="eyebrow">表情包宇宙 · 校园摸金模拟器</p>
+          <h1>校园<span>摸金</span></h1>
+          <p class="tagline">人有多大胆，地有多大产；书包有多大，红品就有多少。</p>
+        </div>
+      </div>
+      <div class="head-side">
+        <div class="wallet-row">
+          <div class="wallet-chip"><span>🪙 校园币</span><b id="statCoins">0</b></div>
+          <div class="wallet-chip"><span>📦 累计带出</span><b id="statTotal">¥0</b></div>
+          <div class="wallet-chip"><span>🏃 成功撤离</span><b id="statExtract">0</b></div>
+          <div class="wallet-chip"><span>🏆 最佳带出</span><b id="statBest">¥0</b></div>
+        </div>
+        <div class="head-actions">
+          <button class="btn sm" id="soundBtn" type="button"><span id="soundIcon">🔊</span> 音效</button>
+          <button class="btn sm" id="helpBtn" type="button">❓ 玩法说明</button>
+          <button class="btn sm warm" id="shopBtn" type="button">🛒 小卖部</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="lobby-main">
+      <section class="panel map-panel">
+        <div class="panel-head">
+          <div>
+            <h2>🗺️ 选择摸金地图</h2>
+            <p>五张地图，五种死法。越往后越肥，也越容易被老师记住脸。</p>
+          </div>
+          <div class="rarity-legend" title="物资等级由贵到便宜：红 &gt; 金 &gt; 紫 &gt; 蓝 &gt; 绿 &gt; 白">
+            <span class="legend-title">物资等级</span>
+            <span class="rpill r-red">红</span><i>›</i>
+            <span class="rpill r-gold">金</span><i>›</i>
+            <span class="rpill r-purple">紫</span><i>›</i>
+            <span class="rpill r-blue">蓝</span><i>›</i>
+            <span class="rpill r-green">绿</span><i>›</i>
+            <span class="rpill r-white">白</span>
+          </div>
+        </div>
+        <div id="mapList" class="map-list"></div>
+      </section>
+
+      <aside id="mapDetail" class="panel detail-panel"></aside>
+    </main>
+
+    <footer class="lobby-foot">
+      <span>⌨️ WASD 移动</span>
+      <span>Shift 冲刺</span>
+      <span>E 搜索</span>
+      <span>空格 表情包干扰</span>
+      <span>Q 创可贴</span>
+      <span>Tab 背包</span>
+      <span>Esc 暂停</span>
+      <span class="foot-note">进度自动保存在本机浏览器</span>
+    </footer>
+  </div>
+</div>
+
+<div id="resultOverlay" class="overlay result-overlay hidden"></div>
+<div id="modal" class="overlay modal hidden"><div class="modal-card" id="modalCard"></div></div>
+
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

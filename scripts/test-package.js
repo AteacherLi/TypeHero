@@ -30,9 +30,8 @@ async function run(){
   assert(!fs.readdirSync(stage).some(name=>name.startsWith('学生账号')&&name.endsWith('.csv')));
   const catalog=JSON.parse(fs.readFileSync(path.join(stage,'arcade-library','catalog.json'),'utf8'));
   assert.equal(catalog.length,8);
-  const bundledAuthors=['杨凤一','郭千墨','汤善睿','黎想','邱乐君','叶劲松','阙靖轩','张艺轩'];
-  assert.deepEqual(catalog.map(game=>game.author),bundledAuthors,'Release catalog keeps real creator names for student display');
-  assert(catalog.every(game=>!bundledAuthors.some(author=>game.entry.includes(author))),'Release launch paths are anonymized');
+  assert(catalog.every(game=>game.author==='春蕾学校学生作品'&&!game.authorId),'Release catalog removes built-in creator metadata from every surface');
+  assert(catalog.every(game=>!['杨凤一','郭千墨','汤善睿','黎想','邱乐君','叶劲松','阙靖轩','张艺轩'].some(author=>game.entry.includes(author))),'Release launch paths are anonymized');
   for(const g of catalog){
     assert(fs.existsSync(path.join(stage,'arcade-library','covers',g.id+'.png')));
     assert(fs.existsSync(path.join(stage,'arcade-library','games',g.id,g.entry)));

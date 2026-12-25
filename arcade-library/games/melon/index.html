@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d9f1ff">
+  <title>3D 合成大西瓜</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='54' r='42' fill='%232fbb63'/%3E%3Cpath d='M50 22c12-16 30-6 30-6s-12 18-30 6Z' fill='%239bea8c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <div class="scene-bg" aria-hidden="true">
+      <span class="cloud cloud-a"></span>
+      <span class="cloud cloud-b"></span>
+      <span class="cloud cloud-c"></span>
+      <span class="sun-glow"></span>
+    </div>
+
+    <canvas id="gl" aria-label="3D 合成大西瓜游戏画面"></canvas>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <strong>3D 合成大西瓜</strong>
+          <span>把果园装进玻璃缸</span>
+        </div>
+      </div>
+
+      <div class="scoreboard" aria-live="polite">
+        <div class="stat stat-score">
+          <span class="stat-label">分数</span>
+          <strong id="scoreValue">0</strong>
+        </div>
+        <span class="stat-divider" aria-hidden="true"></span>
+        <div class="stat stat-best">
+          <span class="stat-label">最高分</span>
+          <strong id="bestValue">0</strong>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="rotateLeftBtn" class="icon-btn" type="button" aria-label="向左旋转视角" title="向左旋转视角">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 5.6A8 8 0 1 1 4 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.6 3.6v4.8h4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="rotateRightBtn" class="icon-btn" type="button" aria-label="向右旋转视角" title="向右旋转视角">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 5.6A8 8 0 1 0 20 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.4 3.6v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="soundBtn" class="icon-btn" type="button" aria-label="关闭音效" title="关闭音效">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.3l4.2 3.5V6L7.3 9.5H4Z" fill="currentColor"/><path d="M15 8.7a4.8 4.8 0 0 1 0 6.6M17.9 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.3l4.2 3.5V6L7.3 9.5H4Z" fill="currentColor"/><path d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="restartBtn" class="ghost-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.2 4.6v4.2H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>重新开始</span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="panel next-panel glass" aria-label="下一颗水果">
+      <div class="panel-title">下一颗</div>
+      <div class="next-stage">
+        <div id="nextFruit" class="fruit-icon" data-fruit="0"></div>
+      </div>
+      <div id="nextName" class="next-name">葡萄</div>
+      <p class="next-tip">移动瞄准<br>点击投放</p>
+    </aside>
+
+    <aside class="panel evo-panel glass" aria-label="水果进化路线">
+      <div class="panel-title">进化路线</div>
+      <ol id="evoList" class="evo-list"></ol>
+    </aside>
+
+    <div class="hint-bar glass">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.2V5.6a1.6 1.6 0 0 1 3.2 0v4.6m0-.9a1.5 1.5 0 0 1 3 0v1.4m0-.6a1.5 1.5 0 0 1 3 0v4.6c0 3.4-2.6 5.8-6 5.8-2.8 0-4.4-1.2-6-3.8l-2-3.4a1.5 1.5 0 0 1 2.5-1.6L9 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>移动瞄准 · 点击投放 · 右键拖动旋转视角</span>
+    </div>
+
+    <div id="dangerToast" class="danger-toast" role="alert" aria-live="assertive">
+      <span class="danger-dot" aria-hidden="true"></span>
+      水果快到顶啦，快合成！
+    </div>
+
+    <div id="floaters" class="floaters" aria-hidden="true"></div>
+
+    <div id="overlay" class="overlay">
+      <div class="overlay-card glass">
+        <div id="overlayKicker" class="overlay-kicker">3D · 水果合成</div>
+        <h1 id="overlayTitle">把果园装进玻璃缸</h1>
+        <p id="overlayText" class="overlay-text">相同的水果碰在一起，就会合成更大一颗。<br>看看你能滚出多大的西瓜！</p>
+        <div id="overlayChain" class="overlay-chain" aria-hidden="true"></div>
+        <button id="startBtn" class="primary-btn" type="button">
+          <span id="startBtnText">开始游戏</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="overlay-note" id="overlayNote">玻璃缸里的水果超过红线 2 秒，游戏就结束啦</div>
+      </div>
+    </div>
+
+    <div id="webglError" class="webgl-error glass" hidden>
+      <strong>3D 画面没能启动</strong>
+      <p>当前浏览器没有可用的 WebGL2。请打开硬件加速，或换用新版 Chrome / Edge / Safari 再试一次。</p>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

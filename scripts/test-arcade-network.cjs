@@ -13,8 +13,8 @@ async function run(){
  child=spawn(process.execPath,[path.join(__dirname,'../server.js')],{env:{...process.env,PORT:String(port),DATA_DIR:directory,ADMIN_PASSWORD:'arcade-admin',TYPEHERO_LOOPBACK:'1'},windowsHide:true,stdio:['ignore','pipe','pipe']});child.stderr.on('data',d=>stderr+=d);
  await until(async()=>{try{return(await fetch('http://127.0.0.1:'+port)).ok}catch{return false}},'server ready');
  const teacher=await connect(true),student=await connect(),other=await connect();
- teacher.send({type:'admin_auth',password:'arcade-admin'});await teacher.wait('admin_ok');teacher.send({type:'admin_arcade_catalog'});const builtins=await teacher.wait('admin_arcade_list');assert.equal(builtins.games.length,8);assert(builtins.games.every(g=>g.coverUrl));assert(builtins.games.every(g=>g.authorDisplay==='春蕾学校学生作品'&&g.creatorName===g.author),'Teacher sees school label while internal author is preserved');assert(builtins.games.every(g=>!g.entry.includes(g.creatorName)),'Launch paths do not expose student names');
- student.send({type:'arcade_catalog'});const studentInitialCatalog=await student.wait('arcade_catalog');assert(studentInitialCatalog.games.some(g=>g.id==='melon'&&g.author==='杨凤一'),'Student sees the actual game creator');assert(studentInitialCatalog.games.every(g=>typeof g.author==='string'&&g.author.length>0),'Student catalog exposes author names for all visible projects');
+ teacher.send({type:'admin_auth',password:'arcade-admin'});await teacher.wait('admin_ok');teacher.send({type:'admin_arcade_catalog'});const builtins=await teacher.wait('admin_arcade_list');assert.equal(builtins.games.length,8);assert(builtins.games.every(g=>g.coverUrl));assert(builtins.games.every(g=>g.authorDisplay==='春蕾学校学生作品'&&g.creatorName==='春蕾学校学生作品'&&g.author==='春蕾学校学生作品'),'Teacher catalog metadata is anonymized');assert(builtins.games.every(g=>!['杨凤一','郭千墨','汤善睿','黎想','邱乐君','叶劲松','阙靖轩','张艺轩'].some(name=>g.entry.includes(name))),'Launch paths do not expose student names');
+ student.send({type:'arcade_catalog'});const studentInitialCatalog=await student.wait('arcade_catalog');assert(studentInitialCatalog.games.some(g=>g.id==='melon'&&g.author==='春蕾学校学生作品'),'Student sees the anonymized built-in creator label');assert(studentInitialCatalog.games.every(g=>typeof g.author==='string'&&g.author.length>0),'Student catalog exposes author labels for all visible projects');
  student.send({type:'account_login',className:'网吧测试班',username:'001',password:'author-password'});await student.wait('account_ok',m=>!m.user.mustChange);
  other.send({type:'account_login',className:'网吧测试班',username:'002',password:'pupil-password'});await other.wait('account_ok',m=>!m.user.mustChange);
  const uploadId='test-arcade-upload',html=Buffer.from('<!doctype html><h1 id="ok">Arcade isolated</h1><script>window.parent.postMessage("escape","*")</script>');
@@ -60,10 +60,9 @@ async function run(){
  const unresolved=await other.wait('arcade_session_started');
  const spent=160-unresolved.save.points.balance;assert(spent>0);
  teacher.send({type:'admin_arcade_catalog'});
- await teacher.wait('admin_arcade_list',m=>m.games.some(g=>g.id==='melon'&&g.pendingTenths===spent));
- teacher.send({type:'admin_arcade_update',id:'melon',authorId:author.id});
- await student.wait('account_progress',m=>m.progress.royaltyPaid===4+Math.floor(spent/10)&&m.progress.royaltyTenths===spent%10);
- console.log('PASS pending royalties released on teacher binding');
+ const anonymized=await teacher.wait('admin_arcade_list',m=>m.games.some(g=>g.id==='melon'&&g.pendingTenths===spent));
+ const seeded=anonymized.games.find(g=>g.id==='melon');assert.equal(seeded.authorId,'','built-in games do not retain a student author binding');
+ console.log('PASS built-in arcade metadata stays anonymized and unbound');
  const tooBig='html-limit-check',tooBigBytes=100*1024*1024+1;
  teacher.send({type:'admin_arcade_upload_begin',uploadId:tooBig,title:'HTML 超限',author:'作者同学',description:'',entry:'index.html',price:0,minutes:5,files:[{path:'index.html',size:tooBigBytes}]});
  await teacher.wait('admin_account_error',m=>m.section==='arcade'&&m.msg.includes('HTML')&&m.msg.includes('100 MB'));

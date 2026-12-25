@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="暗域突击：纯浏览器运行的 3D 第一人称枪战游戏，15 张风格各异的战术地图。">
+  <title>暗域突击 · 3D 枪战</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 3D 画面 -->
+  <canvas id="stage" aria-label="3D 游戏画面"></canvas>
+  <!-- 菜单背景粒子 -->
+  <canvas id="menu-fx" aria-hidden="true"></canvas>
+
+  <!-- ======================= 主菜单 ======================= -->
+  <div id="menu" class="screen">
+    <div class="menu-inner">
+      <header class="hero">
+        <div class="brand">
+          <div class="eyebrow"><span class="dot"></span> 3D 第一人称枪战 · 15 张战术地图</div>
+          <h1>暗域<span>突击</span></h1>
+          <p class="tagline">十五片战场，三种武器，一场只属于你的突围。选一张地图，立刻开火。</p>
+          <div class="hero-chips">
+            <span>15 张地图</span>
+            <span>3 种武器</span>
+            <span>4 类敌人 + 首领</span>
+            <span>纯浏览器运行</span>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="hero-stats">
+            <div><b>15</b><span>作战地图</span></div>
+            <div><b>3</b><span>可选武器</span></div>
+            <div><b>5</b><span>敌人类型</span></div>
+            <div><b>3</b><span>难度波次</span></div>
+          </div>
+          <button id="mute-btn" class="icon-btn" type="button">🔊 音效开启</button>
+        </div>
+      </header>
+
+      <main class="menu-main">
+        <section class="map-browser" aria-label="地图选择">
+          <div class="section-title">
+            <h2>选择战区</h2>
+            <span id="map-progress">已通关 0 / 15</span>
+          </div>
+          <div id="map-grid" class="map-grid"></div>
+        </section>
+
+        <aside class="briefing" id="briefing" aria-label="任务简报">
+          <div class="briefing-preview">
+            <canvas id="briefing-map" width="520" height="300"></canvas>
+            <span class="briefing-tag" id="b-tag"></span>
+            <span class="briefing-en" id="b-en"></span>
+          </div>
+          <div class="briefing-head">
+            <span class="briefing-index" id="b-index">01</span>
+            <div>
+              <h3 id="b-name">黎明前哨</h3>
+              <p id="b-desc"></p>
+            </div>
+          </div>
+          <div class="briefing-stats">
+            <div><span>难度</span><b id="b-diff"></b></div>
+            <div><span>敌军</span><b id="b-enemies"></b></div>
+            <div><span>波次</span><b id="b-waves"></b></div>
+            <div><span>最佳</span><b id="b-best"></b></div>
+          </div>
+          <div class="tip-box"><b>战术提示</b><span id="b-tip"></span></div>
+          <button id="start-btn" class="btn primary big" type="button"><span>开始行动</span><kbd>ENTER</kbd></button>
+          <div class="key-guide">
+            <span><kbd>WASD</kbd> 移动</span>
+            <span><kbd>鼠标</kbd> 瞄准</span>
+            <span><kbd>左键</kbd> 射击</span>
+            <span><kbd>右键</kbd> 开镜</span>
+            <span><kbd>R</kbd> 换弹</span>
+            <span><kbd>1 2 3</kbd> 武器</span>
+            <span><kbd>Shift</kbd> 冲刺</span>
+            <span><kbd>空格</kbd> 跳跃</span>
+            <span><kbd>C</kbd> 蹲下</span>
+            <span><kbd>Esc</kbd> 暂停</span>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="menu-footer">
+        <span>暗域突击 · 原生 WebGL 打造，无需安装，离线可玩</span>
+        <span>建议使用 Chrome / Edge 桌面浏览器并开启硬件加速</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ======================= 游戏 HUD ======================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-vignette" id="damage-vignette"></div>
+
+    <div class="hud-top-left">
+      <div class="mission-chip"><span class="live-dot"></span><span id="hud-map-name">黎明前哨</span></div>
+      <div class="wave-line"><span id="hud-wave">准备阶段</span><i class="sep"></i><span id="hud-left">敌军 8</span></div>
+      <div class="objective" id="hud-objective">消灭所有敌人</div>
+    </div>
+
+    <div class="hud-top-center">
+      <div id="boss-bar" class="boss-bar hidden">
+        <div class="boss-title"><span id="boss-name">暗影领主</span><em>最终首领</em></div>
+        <div class="boss-track"><i id="boss-fill"></i></div>
+      </div>
+      <div id="wave-banner" class="wave-banner"><b id="banner-title"></b><span id="banner-sub"></span></div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="stats-row">
+        <div><span>得分</span><b id="hud-score">0</b></div>
+        <div><span>时间</span><b id="hud-time">00:00</b></div>
+      </div>
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="240" height="240"></canvas>
+        <span class="minimap-label">战术雷达</span>
+      </div>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div class="vital health">
+        <span class="vital-icon">✚</span>
+        <div class="vital-main">
+          <div class="vital-top"><span>生命</span><b id="health-num">100</b></div>
+          <div class="vital-track"><i id="health-fill"></i></div>
+        </div>
+      </div>
+      <div class="vital armor">
+        <span class="vital-icon">◆</span>
+        <div class="vital-main">
+          <div class="vital-top"><span>护甲</span><b id="armor-num">0</b></div>
+          <div class="vital-track"><i id="armor-fill"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="crosshair" class="crosshair" aria-hidden="true">
+      <i class="ch ch-t"></i><i class="ch ch-b"></i><i class="ch ch-l"></i><i class="ch ch-r"></i><i class="ch-dot"></i>
+      <b id="hitmarker" class="hitmarker"></b>
+    </div>
+    <div id="reload-bar" class="reload-bar hidden"><i id="reload-fill"></i><span>换弹中</span></div>
+
+    <div id="kill-feed" class="kill-feed" aria-live="polite"></div>
+
+    <div class="hud-bottom-right">
+      <div class="weapon-slots" id="weapon-slots"></div>
+      <div class="ammo-box">
+        <span class="weapon-name" id="weapon-name">突击步枪</span>
+        <div class="ammo-line"><b id="ammo-clip">30</b><span class="ammo-sep">/</span><span id="ammo-reserve">150</span></div>
+        <span class="ammo-label">弹匣 / 备弹</span>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+    <div class="hud-hint" id="hud-hint">WASD 移动 · Shift 冲刺 · 空格 跳跃 · C 蹲下 · 右键开镜 · R 换弹 · 1 / 2 / 3 切换武器 · Esc 暂停</div>
+  </div>
+
+  <!-- ======================= 狙击镜 ======================= -->
+  <div id="scope" class="scope hidden" aria-hidden="true">
+    <div class="scope-mask"></div>
+    <div class="scope-vline"></div>
+    <div class="scope-hline"></div>
+    <div class="scope-ring"></div>
+    <div class="scope-reticle">
+      <i class="sr-t"></i><i class="sr-b"></i><i class="sr-l"></i><i class="sr-r"></i>
+      <b></b>
+    </div>
+  </div>
+
+  <!-- ======================= 暂停 / 结算弹窗 ======================= -->
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-kicker" id="modal-kicker"></div>
+      <h2 id="modal-title"></h2>
+      <p id="modal-sub" class="modal-sub"></p>
+      <div id="modal-stats" class="modal-stats"></div>
+      <div id="modal-tip" class="modal-tip hidden"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- 自检报告（仅 ?selftest=1 时显示在 DOM 中） -->
+  <pre id="test-report" class="hidden" aria-hidden="true"></pre>
+  <div id="fatal" class="fatal hidden"></div>
+
+  <script src="js/maps.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

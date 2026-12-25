@@ -702,8 +702,8 @@ let lobbyDirty = true;
 const wss = new WebSocketServer({ noServer: true, maxPayload: 8 * 1024 * 1024 });
 const clients = new Set();
 function arcadeAuthor(game){
+  if(game.builtin)return null;
   if(game.authorId)return accounts.db.prepare('SELECT id FROM students WHERE id=? AND disabled=0').get(game.authorId)?.id||null;
-  if(game.builtin&&game.author==='学生作品')return null;
   const matches=accounts.db.prepare('SELECT id FROM students WHERE name=? COLLATE NOCASE AND disabled=0 LIMIT 2').all(game.author.trim());
   return matches.length===1?matches[0].id:null;
 }

@@ -46,7 +46,7 @@ async function run(){
  await a.waitForSelector('#arcade-catalog article');
  const cards=a.locator('#arcade-catalog article');
  assert.equal(await cards.count(),8);assert.match(await cards.first().innerText(),/作者免费/);
- assert.match(await cards.first().innerText(),/作者：杨凤一/);
+ assert.match(await cards.first().innerText(),/作者：春蕾学校学生作品/);
  await a.screenshot({path:path.join(art,'catalog.png'),fullPage:true});
  for(const [page,selector] of [[a,'.pc-nav button'],[t,'.teachers-nav nav button']]){
    const ys=await page.locator(selector).evaluateAll(btns=>btns.map(b=>b.getBoundingClientRect().top));

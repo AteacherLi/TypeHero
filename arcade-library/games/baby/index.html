@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ffe9d2">
+  <title>合成奶娃</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>合成奶娃</h1>
+        <p>相同动物碰一碰，就会长大一级</p>
+      </div>
+
+      <div class="stats" aria-label="游戏信息">
+        <div class="stat">
+          <span class="stat-label">分数</span>
+          <strong id="score" class="stat-value">0</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">最高分</span>
+          <strong id="best" class="stat-value">0</strong>
+        </div>
+        <div class="stat stat-next">
+          <div class="stat-next-label">
+            <span class="stat-label">下一个</span>
+            <small>按空格投放</small>
+          </div>
+          <div id="nextBadge" class="badge">🐣</div>
+        </div>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="关闭音效" title="关闭音效">🔊</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <aside class="panel chain-panel" aria-label="合成路线">
+        <h2>🐾 合成路线</h2>
+        <ol id="chainList" class="chain-list"></ol>
+      </aside>
+
+      <div class="board-wrap" id="boardWrap">
+        <canvas id="gameCanvas" width="480" height="720" role="img" aria-label="合成奶娃游戏区域"></canvas>
+
+        <div class="coach" id="coach" aria-hidden="true">
+          按 <kbd>空格</kbd> 投放 · 鼠标或 <kbd>←</kbd> <kbd>→</kbd> 移动
+        </div>
+
+        <div class="overlay" id="overlay" aria-hidden="true">
+          <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+            <div class="overlay-emoji" aria-hidden="true">🐣</div>
+            <h2 id="overlayTitle">堆得太高啦！</h2>
+            <p>别让动物在红线以上待太久哦</p>
+            <div class="final-score">
+              <span>本局得分</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div class="new-record" id="newRecord" hidden>🎉 新纪录！</div>
+            <button class="btn-primary" id="restartBtn" type="button">再玩一次</button>
+            <p class="overlay-hint">按 <kbd>空格</kbd> 或 <kbd>R</kbd> 也可以重新开始</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel controls-panel" aria-label="操作说明">
+        <h2>🎮 怎么玩</h2>
+        <ul class="tips">
+          <li><span class="keys"><kbd>空格</kbd></span><span>从顶部投放一只动物</span></li>
+          <li><span class="keys"><kbd>←</kbd> <kbd>→</kbd></span><span>移动投放位置（也可用 A / D）</span></li>
+          <li><span class="keys">🖱️</span><span>鼠标定位，点击投放；触屏拖动后松手</span></li>
+          <li><span class="keys"><kbd>R</kbd></span><span>重新开始</span></li>
+        </ul>
+        <div class="rule-box">
+          <strong>合成规则</strong>
+          <p>两只相同的动物碰到一起，会合成为大一级的动物。动物堆到红色危险线以上超过 1.8 秒，游戏结束。</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff3ff">
+  <meta name="description" content="方块猫 · 水球大作战：10 关水球雨，每关从 3 枚金币开始，水球落地 +1、砸中猫咪 −1；金币归零失败，攒到 51 枚过关，解锁 10 款猫咪皮肤，小猫还会随关卡变大！">
+  <title>方块猫 · 水球大作战</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="game-wrap">
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" focusable="false">
+            <path d="M14 24 11 7l15 9h12l15-9-3 17v22a9 9 0 0 1-9 9H23a9 9 0 0 1-9-9z" fill="#f6b26b" stroke="#5b3a2e" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="21" y="30" width="7" height="10" rx="2.5" fill="#3b2a24"/>
+            <rect x="36" y="30" width="7" height="10" rx="2.5" fill="#3b2a24"/>
+            <rect x="23" y="32" width="2.5" height="2.5" rx="1" fill="#fff"/>
+            <rect x="38" y="32" width="2.5" height="2.5" rx="1" fill="#fff"/>
+            <path d="M32 40l-4 3 4 3 4-3z" fill="#f47f8f"/>
+            <path d="M27 49q5 4 10 0" fill="none" stroke="#5b3a2e" stroke-width="3" stroke-linecap="round"/>
+            <path d="M10 38h8M10 44h8M46 38h8M46 44h8" stroke="#5b3a2e" stroke-width="2.5" stroke-linecap="round" opacity=".72"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>方块猫 · 水球大作战</h1>
+          <p>10 关水球雨，攒金币解锁猫咪皮肤</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="soundBtn" aria-label="关闭音效" aria-pressed="true" title="音效：开">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.4l4.1 3.4V6.1L7.4 9.5z" fill="currentColor" stroke="currentColor"/>
+            <path d="M15 9a4.2 4.2 0 0 1 0 6M17.7 6.4a7.7 7.7 0 0 1 0 11.2"/>
+          </svg>
+          <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.4l4.1 3.4V6.1L7.4 9.5z" fill="currentColor" stroke="currentColor"/>
+            <path d="m15.2 9.2 5 5.6M20.2 9.2l-5 5.6"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="pauseBtn" aria-label="暂停游戏" title="暂停 (P)" disabled>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6.5" y="5" width="4" height="14" rx="1.4"/>
+            <rect x="13.5" y="5" width="4" height="14" rx="1.4"/>
+          </svg>
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-main">
+      <div class="game-area">
+        <section class="game-card" id="gameCard" aria-label="方块猫水球大作战">
+          <div class="hud" id="hud">
+            <div class="hud-group level-group">
+              <span class="mini-label">关卡</span>
+              <div class="level-line">
+                <b id="hudLevel">1 / 10</b>
+                <span class="level-name" id="hudLevelName">初次溅水</span>
+              </div>
+            </div>
+            <div class="hud-right">
+              <div class="hud-group coins-group" id="coinsGroup" role="group" aria-label="当前金币 3 枚，过关目标超过 50 枚">
+                <span class="mini-label">金币 <em>目标 &gt; 50</em></span>
+                <div class="coin-line">
+                  <span class="coin-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                      <circle cx="12" cy="12" r="10" fill="#ffcf4a" stroke="#c98b12" stroke-width="2"/>
+                      <circle cx="12" cy="12" r="6.4" fill="#ffe28a" stroke="#d99a12" stroke-width="1.6"/>
+                      <path d="M12 8.2l1.15 2.35 2.6.38-1.9 1.84.45 2.6L12 14.1l-2.3 1.27.45-2.6-1.9-1.84 2.6-.38z" fill="#d98a12"/>
+                    </svg>
+                  </span>
+                  <b class="hud-number" id="hudCoins">3</b>
+                  <span class="coin-meter" id="coinMeter" role="progressbar" aria-label="金币目标进度" aria-valuemin="0" aria-valuemax="51" aria-valuenow="3">
+                    <span id="coinMeterFill"></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="playfield" id="playfield">
+            <canvas id="game" width="960" height="640" aria-label="游戏画面：方块小猫在下方左右移动，躲避上方克隆并坠落的水球，同时收集金币"></canvas>
+            <div class="banner" id="banner" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <div class="overlay" id="overlay" hidden></div>
+      </div>
+
+      <div class="touch-controls" aria-label="触屏操作">
+        <button type="button" class="touch-btn" id="touchLeft" aria-label="向左移动">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 5.5 8 12l6.5 6.5"/>
+          </svg>
+        </button>
+        <span class="touch-hint">按住左右移动<br>也可以直接在屏幕上拖动</span>
+        <button type="button" class="touch-btn" id="touchRight" aria-label="向右移动">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 5.5 16 12l-6.5 6.5"/>
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="hint-chips">
+        <span class="chip desktop-only">← → / A D 移动</span>
+        <span class="chip desktop-only">P / Esc 暂停</span>
+        <span class="chip touch-only">拖动屏幕左右移动</span>
+        <span class="chip">起始金币 3</span>
+        <span class="chip">落地 +1</span>
+        <span class="chip">被砸中 −1</span>
+        <span class="chip">金币 &gt; 50 过关</span>
+      </div>
+      <p class="foot-note">水球每 0.5 秒克隆一次，颜色越浅越接近坠落；每关从 3 枚金币开始，落地 +1、砸中 −1，金币归零失败并重启本关，攒到 51 枚过关并解锁猫咪皮肤。</p>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="position:fixed;inset:auto 12px 12px;background:#fff;padding:12px 16px;border-radius:12px;color:#17315f;text-align:center;box-shadow:0 8px 24px rgba(23,49,95,.2);z-index:99;">这个游戏需要启用 JavaScript 才能运行。</p>
+  </noscript>
+
+  <script src="game-core.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>飞翔的小鸟 3D</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #55a9ee;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  canvas#gl {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    display: block; touch-action: none;
+  }
+
+  /* ---------------- HUD ---------------- */
+  #hud {
+    position: fixed; inset: 0; z-index: 5;
+    pointer-events: none; color: #fff;
+  }
+  .hud-left {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top));
+    left: calc(14px + env(safe-area-inset-left));
+  }
+  .color-badge {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 14px 7px 9px;
+    background: rgba(9, 35, 60, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    border-radius: 999px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 20px rgba(10, 40, 80, 0.16);
+  }
+  .color-dot {
+    width: 24px; height: 24px; border-radius: 50%; flex: none;
+    background: #ff4d5a;
+    border: 2px solid rgba(255, 255, 255, 0.78);
+    box-shadow: inset -4px -5px 8px rgba(0, 0, 0, 0.22),
+                inset 4px 4px 7px rgba(255, 255, 255, 0.5),
+                0 0 14px rgba(255, 255, 255, 0.25);
+    transition: background 0.28s linear;
+  }
+  .color-dot.bump { animation: dotBump 0.34s ease-out; }
+  @keyframes dotBump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+  .color-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .color-label { font-size: 10px; letter-spacing: 2px; opacity: 0.82; }
+  #colorName { font-size: 14px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+
+  .score-wrap {
+    position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 50%;
+    transform: translateX(-50%);
+  }
+  #score {
+    font-size: clamp(46px, 9.5vh, 80px); font-weight: 900; line-height: 1;
+    color: #fff; font-variant-numeric: tabular-nums;
+    text-shadow: 0 3px 0 rgba(20, 70, 120, 0.38), 0 8px 22px rgba(10, 50, 100, 0.35);
+  }
+  #score.pop { animation: scorePop 0.3s ease-out; }
+  @keyframes scorePop {
+    0% { transform: scale(1); }
+    38% { transform: scale(1.32); }
+    100% { transform: scale(1); }
+  }
+
+  .hud-right {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top));
+    right: calc(14px + env(safe-area-inset-right));
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .icon-btn {
+    pointer-events: auto; cursor: pointer;
+    width: 42px; height: 42px; padding: 0; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    background: rgba(9, 35, 60, 0.26); color: #fff;
+    font-size: 19px; line-height: 1; display: grid; place-items: center;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.15s ease, background 0.2s ease;
+    font-family: inherit;
+  }
+  .icon-btn:hover { background: rgba(9, 35, 60, 0.42); }
+  .icon-btn:active { transform: scale(0.92); }
+  .best-chip {
+    font-size: 12px; letter-spacing: 1px; padding: 6px 12px; border-radius: 999px;
+    background: rgba(9, 35, 60, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    white-space: nowrap;
+  }
+  .best-chip strong { font-size: 15px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  /* ---------------- Overlays ---------------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px; pointer-events: none;
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+  }
+  .overlay.hidden { opacity: 0; visibility: hidden; }
+
+  .ready-overlay {
+    flex-direction: column; justify-content: space-between; align-items: center;
+    padding: calc(11vh + env(safe-area-inset-top)) 24px calc(9vh + env(safe-area-inset-bottom));
+    text-align: center; color: #fff;
+  }
+  .ready-top .kicker {
+    color: #fff; opacity: 0.92; letter-spacing: 5px; margin-bottom: 10px;
+    text-shadow: 0 2px 8px rgba(0, 50, 100, 0.35);
+  }
+  .ready-overlay h1 {
+    margin: 0 0 12px; font-size: clamp(38px, 7.5vw, 68px); font-weight: 900;
+    letter-spacing: 3px; color: #fff;
+    text-shadow: 0 4px 0 rgba(15, 80, 140, 0.38), 0 14px 34px rgba(0, 55, 110, 0.40);
+  }
+  .ready-overlay .tagline {
+    margin: 0; font-size: clamp(14px, 2.2vw, 18px);
+    color: rgba(255, 255, 255, 0.95); letter-spacing: 1.5px;
+    text-shadow: 0 2px 10px rgba(0, 50, 100, 0.35);
+  }
+  .ready-overlay .tagline b { color: #ffe45c; font-size: 1.3em; }
+  .ready-overlay .hint {
+    color: rgba(255, 255, 255, 0.92); text-shadow: 0 2px 8px rgba(0, 50, 100, 0.4);
+  }
+  #hud.ready-hud .score-wrap { visibility: hidden; }
+
+  .card {
+    pointer-events: auto;
+    width: min(380px, 92vw); text-align: center;
+    padding: 26px 28px 24px; border-radius: 30px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(240, 250, 255, 0.78));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 24px 60px rgba(6, 46, 90, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    color: #0d2c47;
+  }
+  .kicker {
+    font-size: 11px; letter-spacing: 4px; font-weight: 800;
+    color: #3d87c4; margin-bottom: 8px; text-indent: 4px;
+  }
+  .card h1 {
+    margin: 0 0 8px; font-size: clamp(30px, 6vw, 42px); font-weight: 900; letter-spacing: 1px;
+    background: linear-gradient(100deg, #ff5e62, #ff9966 34%, #38bdf8 72%, #6366f1);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 10px rgba(30, 100, 180, 0.14));
+  }
+  .tagline { margin: 0 0 20px; font-size: 15px; color: #426078; letter-spacing: 1px; }
+  .tagline b { color: #0e87c9; font-size: 19px; margin: 0 2px; }
+
+  .primary-btn {
+    pointer-events: auto; cursor: pointer; font-family: inherit;
+    border: 0; padding: 13px 38px; border-radius: 999px;
+    font-size: 17px; font-weight: 800; letter-spacing: 2px; color: #fff;
+    background: linear-gradient(135deg, #2cb6ff, #4c6fff);
+    box-shadow: 0 10px 24px rgba(54, 125, 255, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+  .primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(54, 125, 255, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .primary-btn:active { transform: translateY(1px) scale(0.98); }
+  .hint { margin: 14px 0 0; font-size: 12px; color: #5d7b92; letter-spacing: 0.5px; }
+
+  .over-card h2 { margin: 0 0 8px; font-size: 30px; font-weight: 900; color: #0d2c47; }
+  .final-score {
+    font-size: 68px; font-weight: 900; line-height: 1; color: #0e87c9;
+    margin: 4px 0 10px; font-variant-numeric: tabular-nums;
+    text-shadow: 0 4px 0 rgba(14, 135, 201, 0.14);
+  }
+  .final-best { font-size: 13px; color: #4a6880; margin-bottom: 6px; }
+  .final-best strong { font-size: 16px; color: #0d2c47; margin-left: 3px; }
+  .new-best {
+    display: inline-block; margin: 4px 0 8px; padding: 4px 14px; border-radius: 999px;
+    background: linear-gradient(135deg, #ffd44d, #ff9f43);
+    color: #7a4300; font-size: 12px; font-weight: 800; letter-spacing: 1px;
+  }
+  .new-best.hidden { display: none; }
+
+  @media (max-width: 420px) {
+    .card { padding: 22px 20px 20px; border-radius: 26px; }
+    .color-label { display: none; }
+    #colorName { font-size: 12px; }
+    .color-badge { padding: 5px 10px 5px 6px; gap: 7px; }
+    .color-dot { width: 20px; height: 20px; }
+    .best-chip { font-size: 11px; padding: 5px 10px; }
+  }
+  @media (max-height: 520px) {
+    .card { padding: 18px 24px 16px; }
+    .card h1 { font-size: 28px; }
+    .tagline { margin-bottom: 12px; }
+    .hint { margin-top: 10px; }
+    .final-score { font-size: 46px; margin-bottom: 6px; }
+    .ready-overlay { padding-top: 7vh; padding-bottom: 5vh; }
+    .ready-overlay h1 { font-size: 34px; margin-bottom: 6px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud">
+  <div class="hud-left">
+    <div class="color-badge">
+      <span class="color-dot" id="colorDot"></span>
+      <div class="color-text">
+        <span class="color-label">小鸟颜色</span>
+        <strong id="colorName">珊瑚红</strong>
+      </div>
+    </div>
+  </div>
+  <div class="score-wrap"><div id="score">0</div></div>
+  <div class="hud-right">
+    <button id="soundBtn" class="icon-btn" aria-label="声音开关" tabindex="-1">🔊</button>
+    <div class="best-chip">最佳 <strong id="bestLive">0</strong></div>
+  </div>
+</div>
+
+<div id="readyScreen" class="overlay ready-overlay">
+  <div class="ready-top">
+    <div class="kicker">3D · 无尽飞行</div>
+    <h1>飞翔的小鸟</h1>
+    <p class="tagline">每 <b>1 秒</b> 换一种颜色</p>
+  </div>
+  <div class="ready-bottom">
+    <button id="startBtn" class="primary-btn" tabindex="-1">开始游戏</button>
+    <p class="hint">空格 / 点击屏幕 = 扇动翅膀</p>
+  </div>
+</div>
+
+<div id="overScreen" class="overlay hidden">
+  <div class="card over-card">
+    <div class="kicker">本次成绩</div>
+    <h2>游戏结束</h2>
+    <div class="final-score" id="finalScore">0</div>
+    <div class="final-best">最佳纪录 <strong id="finalBest">0</strong></div>
+    <div class="new-best hidden" id="newBest">🎉 新纪录！</div>
+    <div><button id="retryBtn" class="primary-btn" tabindex="-1">再来一次</button></div>
+    <p class="hint">空格 / 点击屏幕 重新开始</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     DOM
+  ============================================================ */
+  var canvas = document.getElementById('gl');
+  var scoreEl = document.getElementById('score');
+  var bestLiveEl = document.getElementById('bestLive');
+  var colorDot = document.getElementById('colorDot');
+  var colorNameEl = document.getElementById('colorName');
+  var readyScreen = document.getElementById('readyScreen');
+  var overScreen = document.getElementById('overScreen');
+  var finalScoreEl = document.getElementById('finalScore');
+  var finalBestEl = document.getElementById('finalBest');
+  var newBestEl = document.getElementById('newBest');
+  var soundBtn = document.getElementById('soundBtn');
+  var startBtn = document.getElementById('startBtn');
+  var retryBtn = document.getElementById('retryBtn');
+  var hudEl = document.getElementById('hud');
+
+  var gl = null;
+  try {
+    gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' })
+      || canvas.getContext('experimental-webgl');
+  } catch (e) { gl = null; }
+  if (!gl) {
+    readyScreen.innerHTML = '<div class="card"><div class="kicker">3D</div><h2>无法启动 3D 画面</h2>' +
+      '<p class="hint">当前浏览器不支持 WebGL，请换用 Chrome / Edge / Firefox 并开启硬件加速。</p></div>';
+    readyScreen.classList.remove('hidden');
+    document.getElementById('hud').style.display = 'none';
+    overScreen.classList.add('hidden');
+    return;
+  }
+
+  /* ============================================================
+     Math helpers
+  ============================================================ */
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function mixColor(a, b, t) {
+    return [
+      a[0] + (b[0] - a[0]) * t,
+      a[1] + (b[1] - a[1]) * t,
+      a[2] + (b[2] - a[2]) * t
+    ];
+  }
+  function rgbCss(c) {
+    return 'rgb(' + Math.round(clamp(c[0], 0, 1) * 255) + ',' +
+      Math.round(clamp(c[1], 0, 1) * 255) + ',' +
+      Math.round(clamp(c[2], 0, 1) * 255) + ')';
+  }
+
+  var Mat4 = {
+    identity: function () {
+      return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    },
+    perspective: function (fovy, aspect, near, far) {
+      var f = 1 / Math.tan(fovy / 2);
+      var nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    },
+    lookAt: function (eye, target, up) {
+      var zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+      var zl = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1;
+      zx /= zl; zy /= zl; zz /= zl;
+
+      var xx = up[1] * zz - up[2] * zy;
+      var xy = up[2] * zx - up[0] * zz;
+      var xz = up[0] * zy - up[1] * zx;
+      var xl = Math.sqrt(xx * xx + xy * xy + xz * xz) || 1;
+      xx /= xl; xy /= xl; xz /= xl;
+
+      var yx = zy * xz - zz * xy;
+      var yy = zz * xx - zx * xz;
+      var yz = zx * xy - zy * xx;
+
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+        1
+      ]);
+    },
+    multiply: function (a, b) {
+      var out = new Float32Array(16);
+      for (var c = 0; c < 4; c++) {
+        var b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+        out[c * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+        out[c * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+        out[c * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+        out[c * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+      }
+      return out;
+    }
+  };
+
+  // Model matrix: T * Rz * Ry * Rx * S (column-major)
+  function composeModel(t) {
+    var p = t.p || [0, 0, 0];
+    var r = t.r || [0, 0, 0];
+    var s = t.s;
+    if (typeof s === 'number') s = [s, s, s];
+    else if (!s) s = [1, 1, 1];
+
+    var cx = Math.cos(r[0]), sx = Math.sin(r[0]);
+    var cy = Math.cos(r[1]), sy = Math.sin(r[1]);
+    var cz = Math.cos(r[2]), sz = Math.sin(r[2]);
+
+    var r00 = cz * cy;
+    var r01 = cz * sy * sx - sz * cx;
+    var r02 = cz * sy * cx + sz * sx;
+    var r10 = sz * cy;
+    var r11 = sz * sy * sx + cz * cx;
+    var r12 = sz * sy * cx - cz * sx;
+    var r20 = -sy;
+    var r21 = cy * sx;
+    var r22 = cy * cx;
+
+    return new Float32Array([
+      r00 * s[0], r10 * s[0], r20 * s[0], 0,
+      r01 * s[1], r11 * s[1], r21 * s[1], 0,
+      r02 * s[2], r12 * s[2], r22 * s[2], 0,
+      p[0], p[1], p[2], 1
+    ]);
+  }
+
+  // Inverse-transpose of the upper-left 3x3, column-major
+  function normalFromModel(m) {
+    var a = m[0], b = m[4], c = m[8];
+    var d = m[1], e = m[5], f = m[9];
+    var g = m[2], h = m[6], i = m[10];
+
+    var c00 = e * i - f * h;
+    var c01 = -(d * i - f * g);
+    var c02 = d * h - e * g;
+    var c10 = -(b * i - c * h);
+    var c11 = a * i - c * g;
+    var c12 = -(a * h - b * g);
+    var c20 = b * f - c * e;
+    var c21 = -(a * f - c * d);
+    var c22 = a * e - b * d;
+
+    var det = a * c00 + b * c01 + c * c02;
+    var inv = det !== 0 ? 1 / det : 1;
+    return new Float32Array([
+      c00 * inv, c10 * inv, c20 * inv,
+      c01 * inv, c11 * inv, c21 * inv,
+      c02 * inv, c12 * inv, c22 * inv
+    ]);
+  }
+
+  /* ============================================================
+     WebGL programs
+  ============================================================ */
+  function compileShader(type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      throw new Error('Shader compile error: ' + gl.getShaderInfoLog(s));
+    }
+    return s;
+  }
+  function linkProgram(vsSrc, fsSrc) {
+    var vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+    var fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      throw new Error('Program link error: ' + gl.getProgramInfoLog(prog));
+    }
+    return prog;
+  }
+
+  var MAIN_VS = [
+    'attribute vec3 aPosition;',
+    'attribute vec3 aNormal;',
+    'uniform mat4 uProjection;',
+    'uniform mat4 uView;',
+    'uniform mat4 uModel;',
+    'uniform mat3 uNormalMatrix;',
+    'varying vec3 vNormal;',
+    'varying vec3 vWorld;',
+    'void main() {',
+    '  vec4 world = uModel * vec4(aPosition, 1.0);',
+    '  vWorld = world.xyz;',
+    '  vNormal = uNormalMatrix * aNormal;',
+    '  gl_Position = uProjection * uView * world;',
+    '}'
+  ].join('\n');
+
+  var MAIN_FS = [
+    'precision highp float;',
+    'uniform vec3 uColor;',
+    'uniform vec3 uLightDir;',
+    'uniform vec3 uEye;',
+    'uniform vec3 uFogColor;',
+    'uniform float uFogStrength;',
+    'uniform float uBrightness;',
+    'uniform float uAlpha;',
+    'varying vec3 vNormal;',
+    'varying vec3 vWorld;',
+    'void main() {',
+    '  vec3 n = normalize(vNormal);',
+    '  vec3 viewDir = normalize(uEye - vWorld);',
+    '  float diff = max(dot(n, uLightDir), 0.0);',
+    '  vec3 halfVec = normalize(uLightDir + viewDir);',
+    '  float spec = pow(max(dot(n, halfVec), 0.0), 42.0);',
+    '  float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.2);',
+    '  vec3 col = uColor * (0.38 + 0.74 * diff)',
+    '           + vec3(1.0, 0.98, 0.92) * spec * 0.32',
+    '           + uColor * rim * 0.35;',
+    '  col *= uBrightness;',
+    '  float dist = length(uEye - vWorld);',
+    '  float fog = smoothstep(24.0, 80.0, dist) * uFogStrength;',
+    '  col = mix(col, uFogColor, fog);',
+    '  gl_FragColor = vec4(col, uAlpha);',
+    '}'
+  ].join('\n');
+
+  var SKY_VS = [
+    'attribute vec2 aPos;',
+    'varying vec2 vUv;',
+    'void main() {',
+    '  vUv = aPos * 0.5 + 0.5;',
+    '  gl_Position = vec4(aPos, 0.9999, 1.0);',
+    '}'
+  ].join('\n');
+
+  var SKY_FS = [
+    'precision mediump float;',
+    'varying vec2 vUv;',
+    'void main() {',
+    '  vec3 cBottom = vec3(0.83, 0.95, 1.0);',
+    '  vec3 cMid = vec3(0.49, 0.81, 0.99);',
+    '  vec3 cTop = vec3(0.19, 0.52, 0.94);',
+    '  vec3 col = mix(cBottom, cMid, smoothstep(0.0, 0.5, vUv.y));',
+    '  col = mix(col, cTop, smoothstep(0.45, 1.0, vUv.y));',
+    '  vec2 sunPos = vec2(0.78, 0.82);',
+    '  float d = length((vUv - sunPos) * vec2(1.7, 1.0));',
+    '  col += vec3(1.0, 0.85, 0.55) * 0.28 * exp(-d * 6.0);',
+    '  col += vec3(1.0, 0.95, 0.8) * 0.22 * exp(-d * 18.0);',
+    '  gl_FragColor = vec4(col, 1.0);',
+    '}'
+  ].join('\n');
+
+  var mainProgram, skyProgram;
+  var aPosition, aNormal, uProjection, uView, uModel, uNormalMatrix;
+  var uColor, uLightDir, uEye, uFogColor, uFogStrength, uBrightness, uAlpha;
+  var skyPosLoc;
+  try {
+    mainProgram = linkProgram(MAIN_VS, MAIN_FS);
+    skyProgram = linkProgram(SKY_VS, SKY_FS);
+  } catch (err) {
+    readyScreen.innerHTML = '<div class="card"><div class="kicker">3D</div><h2>3D 初始化失败</h2>' +
+      '<p class="hint">显卡驱动或浏览器不支持所需的 WebGL 功能。</p></div>';
+    document.getElementById('hud').style.display = 'none';
+    overScreen.classList.add('hidden');
+    return;
+  }
+
+  aPosition = gl.getAttribLocation(mainProgram, 'aPosition');
+  aNormal = gl.getAttribLocation(mainProgram, 'aNormal');
+  uProjection = gl.getUniformLocation(mainProgram, 'uProjection');
+  uView = gl.getUniformLocation(mainProgram, 'uView');
+  uModel = gl.getUniformLocation(mainProgram, 'uModel');
+  uNormalMatrix = gl.getUniformLocation(mainProgram, 'uNormalMatrix');
+  uColor = gl.getUniformLocation(mainProgram, 'uColor');
+  uLightDir = gl.getUniformLocation(mainProgram, 'uLightDir');
+  uEye = gl.getUniformLocation(mainProgram, 'uEye');
+  uFogColor = gl.getUniformLocation(mainProgram, 'uFogColor');
+  uFogStrength = gl.getUniformLocation(mainProgram, 'uFogStrength');
+  uBrightness = gl.getUniformLocation(mainProgram, 'uBrightness');
+  uAlpha = gl.getUniformLocation(mainProgram, 'uAlpha');
+  skyPosLoc = gl.getAttribLocation(skyProgram, 'aPos');
+
+  /* ============================================================
+     Geometry
+  ============================================================ */
+  function buildMesh(positions, normals, indices) {
+    var vertexCount = positions.length / 3;
+    var data = new Float32Array(vertexCount * 6);
+    for (var i = 0; i < vertexCount; i++) {
+      data[i * 6] = positions[i * 3];
+      data[i * 6 + 1] = positions[i * 3 + 1];
+      data[i * 6 + 2] = positions[i * 3 + 2];
+      data[i * 6 + 3] = normals[i * 3];
+      data[i * 6 + 4] = normals[i * 3 + 1];
+      data[i * 6 + 5] = normals[i * 3 + 2];
+    }
+    var vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    var ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+    return { vbo: vbo, ibo: ibo, count: indices.length };
+  }
+
+  function createSphere(lonSeg, latSeg) {
+    var positions = [], normals = [], indices = [];
+    for (var i = 0; i <= latSeg; i++) {
+      var theta = i * Math.PI / latSeg;
+      var sinT = Math.sin(theta), cosT = Math.cos(theta);
+      for (var j = 0; j <= lonSeg; j++) {
+        var phi = j * 2 * Math.PI / lonSeg;
+        var x = sinT * Math.cos(phi), y = cosT, z = sinT * Math.sin(phi);
+        positions.push(x, y, z);
+        normals.push(x, y, z);
+      }
+    }
+    for (var i2 = 0; i2 < latSeg; i2++) {
+      for (var j2 = 0; j2 < lonSeg; j2++) {
+        var a = i2 * (lonSeg + 1) + j2;
+        var b = a + lonSeg + 1;
+        indices.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    }
+    return buildMesh(positions, normals, indices);
+  }
+
+  function createCylinder(seg) {
+    var positions = [], normals = [], indices = [];
+    for (var j = 0; j <= seg; j++) {
+      var phi = j * 2 * Math.PI / seg;
+      var c = Math.cos(phi), s = Math.sin(phi);
+      positions.push(c, 0.5, s); normals.push(c, 0, s);
+      positions.push(c, -0.5, s); normals.push(c, 0, s);
+    }
+    for (var j2 = 0; j2 < seg; j2++) {
+      var a = j2 * 2, b = a + 1, c2 = a + 2, d = a + 3;
+      indices.push(a, c2, b, c2, d, b);
+    }
+    // top cap
+    var topCenter = positions.length / 3;
+    positions.push(0, 0.5, 0); normals.push(0, 1, 0);
+    var topRing = positions.length / 3;
+    for (var k = 0; k < seg; k++) {
+      var ph = k * 2 * Math.PI / seg;
+      positions.push(Math.cos(ph), 0.5, Math.sin(ph));
+      normals.push(0, 1, 0);
+    }
+    for (var k2 = 0; k2 < seg; k2++) {
+      var p1 = topRing + k2, p2 = topRing + (k2 + 1) % seg;
+      indices.push(topCenter, p2, p1);
+    }
+    // bottom cap
+    var botCenter = positions.length / 3;
+    positions.push(0, -0.5, 0); normals.push(0, -1, 0);
+    var botRing = positions.length / 3;
+    for (var m = 0; m < seg; m++) {
+      var ph2 = m * 2 * Math.PI / seg;
+      positions.push(Math.cos(ph2), -0.5, Math.sin(ph2));
+      normals.push(0, -1, 0);
+    }
+    for (var m2 = 0; m2 < seg; m2++) {
+      var q1 = botRing + m2, q2 = botRing + (m2 + 1) % seg;
+      indices.push(botCenter, q1, q2);
+    }
+    return buildMesh(positions, normals, indices);
+  }
+
+  function createBox() {
+    var faces = [
+      { n: [1, 0, 0], v: [[0.5, -0.5, 0.5], [0.5, -0.5, -0.5], [0.5, 0.5, -0.5], [0.5, 0.5, 0.5]] },
+      { n: [-1, 0, 0], v: [[-0.5, -0.5, -0.5], [-0.5, -0.5, 0.5], [-0.5, 0.5, 0.5], [-0.5, 0.5, -0.5]] },
+      { n: [0, 1, 0], v: [[-0.5, 0.5, 0.5], [0.5, 0.5, 0.5], [0.5, 0.5, -0.5], [-0.5, 0.5, -0.5]] },
+      { n: [0, -1, 0], v: [[-0.5, -0.5, -0.5], [0.5, -0.5, -0.5], [0.5, -0.5, 0.5], [-0.5, -0.5, 0.5]] },
+      { n: [0, 0, 1], v: [[-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5]] },
+      { n: [0, 0, -1], v: [[0.5, -0.5, -0.5], [-0.5, -0.5, -0.5], [-0.5, 0.5, -0.5], [0.5, 0.5, -0.5]] }
+    ];
+    var positions = [], normals = [], indices = [];
+    for (var f = 0; f < faces.length; f++) {
+      var base = positions.length / 3;
+      for (var i = 0; i < 4; i++) {
+        positions.push(faces[f].v[i][0], faces[f].v[i][1], faces[f].v[i][2]);
+        normals.push(faces[f].n[0], faces[f].n[1], faces[f].n[2]);
+      }
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+    return buildMesh(positions, normals, indices);
+  }
+
+  var sphereMesh = createSphere(24, 16);
+  var cylinderMesh = createCylinder(28);
+  var boxMesh = createBox();
+
+  var skyBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+  /* ============================================================
+     Game constants & data
+  ============================================================ */
+  var FOV = 50 * Math.PI / 180;
+  var CAMERA_Z = 15;
+  var CAMERA_Y = 0.5;
+  var HALF_H = Math.tan(FOV / 2) * CAMERA_Z;
+  var GROUND_Y = -4.8;
+  var CEILING_Y = 6.3;
+  var BIRD_R = 0.42;
+  var GRAVITY = -27;
+  var FLAP_V = 8.8;
+  var PIPE_R = 0.9;
+  var PIPE_HALF = PIPE_R * 0.92;
+  var PIPE_CAP_SCALE = 1.18;
+  var SPACING = 7.0;
+  var COLOR_PERIOD = 1.0;
+  var OVER_RESTART_DELAY = 0.9;
+  var LIGHT_DIR = (function () {
+    var v = [-0.42, 0.78, 0.5];
+    var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    return [v[0] / l, v[1] / l, v[2] / l];
+  })();
+
+  var PALETTE = [
+    { name: '珊瑚红', c: [1.00, 0.30, 0.36] },
+    { name: '活力橙', c: [1.00, 0.55, 0.12] },
+    { name: '柠檬黄', c: [1.00, 0.86, 0.22] },
+    { name: '青柠绿', c: [0.62, 1.00, 0.26] },
+    { name: '翡翠绿', c: [0.20, 0.90, 0.44] },
+    { name: '薄荷青', c: [0.13, 0.88, 0.78] },
+    { name: '天空蓝', c: [0.18, 0.78, 1.00] },
+    { name: '矢车菊蓝', c: [0.36, 0.50, 1.00] },
+    { name: '葡萄紫', c: [0.64, 0.36, 1.00] },
+    { name: '梦幻粉', c: [1.00, 0.36, 0.82] },
+    { name: '玫瑰红', c: [1.00, 0.22, 0.56] },
+    { name: '冰雪白', c: [0.95, 0.97, 1.00] }
+  ];
+
+  var PIPE_BODY_COLOR = [0.13, 0.62, 0.42];
+  var PIPE_CAP_COLOR = [0.20, 0.78, 0.50];
+  var GRASS_COLOR = [0.36, 0.74, 0.40];
+  var DIRT_COLOR = [0.60, 0.43, 0.29];
+  var BUSH_COLOR = [0.22, 0.60, 0.36];
+  var CLOUD_COLOR = [0.98, 0.99, 1.0];
+
+  var state = {
+    mode: 'ready',              // ready | playing | over
+    t: 0,
+    halfW: 12,
+    birdX: -4.6,
+    birdY: 0.8,
+    birdVy: 0,
+    angle: 0,
+    pipes: [],
+    score: 0,
+    best: 0,
+    speed: 4.8,
+    spawnX: 14,
+    colorTimer: 0,
+    paletteIndex: 0,
+    prevColor: PALETTE[0].c.slice(),
+    curColor: PALETTE[0].c.slice(),
+    displayColor: PALETTE[0].c.slice(),
+    colorChangedAt: -10,
+    colorPulse: 0,
+    wingAngle: 0,
+    flapKick: 0,
+    shake: 0,
+    overTimer: 0,
+    overShown: false,
+    pendingNewBest: false,
+    particles: []
+  };
+
+  var projection = Mat4.identity();
+  var clouds = [];
+  var hills = [];
+  var bushes = [];
+
+  /* ============================================================
+     Best score / audio
+  ============================================================ */
+  function loadBest() {
+    try {
+      var v = parseInt(localStorage.getItem('flappy3d-best') || '0', 10);
+      return isFinite(v) && v > 0 ? v : 0;
+    } catch (e) { return 0; }
+  }
+  function saveBest() {
+    try { localStorage.setItem('flappy3d-best', String(state.best)); } catch (e) {}
+  }
+
+  var audioCtx = null;
+  var muted = false;
+  try { muted = localStorage.getItem('flappy3d-muted') === '1'; } catch (e) {}
+  soundBtn.textContent = muted ? '🔇' : '🔊';
+
+  function initAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        try { audioCtx = new AC(); } catch (e) { audioCtx = null; }
+      }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+  }
+
+  function playTone(f0, f1, dur, type, vol, delay) {
+    if (muted || !audioCtx || audioCtx.state === 'closed') return;
+    var t0 = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(Math.max(20, f0), t0);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.04);
+  }
+
+  /* ============================================================
+     Scenery generation
+  ============================================================ */
+  function buildScenery() {
+    clouds = [];
+    hills = [];
+    bushes = [];
+    var i;
+
+    // clouds: far layers drifting slowly
+    for (i = 0; i < 8; i++) {
+      clouds.push({
+        x: -state.halfW - 16 + (i / 8) * (state.halfW * 2 + 32) + (Math.random() - 0.5) * 3,
+        y: 2.4 + Math.random() * 5.2,
+        z: -11 - Math.random() * 17,
+        scale: 0.75 + Math.random() * 0.95,
+        speed: 0.18 + Math.random() * 0.35
+      });
+    }
+
+    // hills: big soft blobs near the horizon
+    var hillColors = [
+      [0.36, 0.69, 0.60], [0.30, 0.64, 0.68], [0.40, 0.72, 0.58], [0.33, 0.66, 0.64]
+    ];
+    for (i = 0; i < 11; i++) {
+      hills.push({
+        x: -50 + i * 10 + (Math.random() - 0.5) * 4,
+        y: -6.4 - Math.random() * 1.2,
+        z: -28 - Math.random() * 8,
+        sx: 6.5 + Math.random() * 4.0,
+        sy: 4.8 + Math.random() * 3.0,
+        color: hillColors[i % hillColors.length]
+      });
+    }
+
+    // bushes on the grass for a sense of speed
+    for (i = 0; i < 18; i++) {
+      bushes.push({
+        x: -state.halfW - 8 + (i / 18) * (state.halfW * 2 + 16) + (Math.random() - 0.5) * 2,
+        z: -2.5 - Math.random() * 7,
+        scale: 0.55 + Math.random() * 0.75
+      });
+    }
+  }
+
+  /* ============================================================
+     Colors / HUD
+  ============================================================ */
+  function updateColorUI() {
+    colorNameEl.textContent = PALETTE[state.paletteIndex].name;
+    colorDot.style.background = rgbCss(PALETTE[state.paletteIndex].c);
+    colorDot.classList.remove('bump');
+    void colorDot.offsetWidth;
+    colorDot.classList.add('bump');
+  }
+
+  function cycleColor() {
+    state.prevColor = state.curColor;
+    state.paletteIndex = (state.paletteIndex + 1) % PALETTE.length;
+    state.curColor = PALETTE[state.paletteIndex].c;
+    state.colorChangedAt = state.t;
+    state.colorPulse = 1;
+    updateColorUI();
+    spawnBurst(state.birdX, state.birdY, 0.55, state.curColor, 12, 2.8);
+  }
+
+  function popScore() {
+    scoreEl.classList.remove('pop');
+    void scoreEl.offsetWidth;
+    scoreEl.classList.add('pop');
+  }
+
+  /* ============================================================
+     Particles
+  ============================================================ */
+  function spawnBurst(x, y, z, color, count, power) {
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var e = (Math.random() - 0.5) * Math.PI;
+      var sp = power * (0.35 + Math.random() * 0.8);
+      var vx = Math.cos(a) * Math.cos(e) * sp;
+      var vy = Math.sin(e) * sp + power * 0.22;
+      var vz = Math.sin(a) * Math.cos(e) * sp * 0.5;
+      var life = 0.35 + Math.random() * 0.4;
+      state.particles.push({
+        x: x, y: y, z: z,
+        vx: vx, vy: vy, vz: vz,
+        life: life, maxLife: life,
+        size: 0.05 + Math.random() * 0.055,
+        color: color
+      });
+    }
+    if (state.particles.length > 200) {
+      state.particles.splice(0, state.particles.length - 200);
+    }
+  }
+
+  /* ============================================================
+     Game flow
+  ============================================================ */
+  function createPipe(x, forcedCenter) {
+    var gap = Math.max(3.5, 4.0 - state.score * 0.01);
+    var minC = GROUND_Y + gap / 2 + 1.0;
+    var maxC = CEILING_Y - gap / 2 - 0.5;
+    var center = (forcedCenter != null)
+      ? forcedCenter
+      : minC + Math.random() * (maxC - minC);
+    center = clamp(center, minC, maxC);
+    return { x: x, gap: gap, center: center, scored: false };
+  }
+
+  function resetGame() {
+    state.pipes = [];
+    state.score = 0;
+    state.speed = 4.8;
+    state.birdY = 0.8;
+    state.birdVy = 0;
+    state.angle = 0;
+    state.overTimer = 0;
+    state.overShown = false;
+    state.pendingNewBest = false;
+    state.flapKick = 0;
+    state.particles = [];
+    scoreEl.textContent = '0';
+    state.pipes.push(createPipe(state.spawnX, 0.4));
+  }
+
+  function showOver() {
+    finalScoreEl.textContent = String(state.score);
+    finalBestEl.textContent = String(state.best);
+    if (state.pendingNewBest) newBestEl.classList.remove('hidden');
+    else newBestEl.classList.add('hidden');
+    overScreen.classList.remove('hidden');
+  }
+
+  function startGame() {
+    if (state.mode !== 'ready') return;
+    resetGame();
+    state.mode = 'playing';
+    hudEl.classList.remove('ready-hud');
+    readyScreen.classList.add('hidden');
+    overScreen.classList.add('hidden');
+    flap();
+  }
+
+  function retryGame() {
+    if (state.mode !== 'over' || !state.overShown) return;
+    resetGame();
+    state.mode = 'playing';
+    overScreen.classList.add('hidden');
+    flap();
+  }
+
+  function flap() {
+    state.birdVy = FLAP_V;
+    state.flapKick = 1;
+    playTone(520, 860, 0.085, 'triangle', 0.055);
+    spawnBurst(state.birdX - 0.35, state.birdY - 0.28, 0.4, [1, 1, 1], 4, 1.1);
+  }
+
+  function onScore(pipe) {
+    state.score++;
+    scoreEl.textContent = String(state.score);
+    popScore();
+    playTone(880, 1120, 0.09, 'sine', 0.05);
+    playTone(1320, 1560, 0.1, 'sine', 0.04, 0.075);
+    spawnBurst(pipe.x, pipe.center, 0.5, [1.0, 0.86, 0.35], 10, 2.4);
+  }
+
+  function crash(reason) {
+    if (state.mode !== 'playing') return;
+    state.mode = 'over';
+    state.overTimer = 0;
+    state.overShown = false;
+    state.shake = 0.55;
+    if (reason === 'ground') {
+      state.birdVy = 0;
+      state.birdY = GROUND_Y + BIRD_R;
+    } else {
+      state.birdVy = 3.4;
+    }
+    playTone(280, 65, 0.3, 'sawtooth', 0.08);
+    spawnBurst(state.birdX, state.birdY, 0.4,
+      mixColor(state.curColor, [1.0, 0.82, 0.3], 0.5), 30, 5.5);
+    state.pendingNewBest = state.score > state.best;
+    if (state.pendingNewBest) {
+      state.best = state.score;
+      saveBest();
+    }
+    bestLiveEl.textContent = String(state.best);
+  }
+
+  function handleAction() {
+    initAudio();
+    if (state.mode === 'ready') {
+      startGame();
+    } else if (state.mode === 'playing') {
+      flap();
+    } else if (state.mode === 'over' && state.overTimer > OVER_RESTART_DELAY) {
+      retryGame();
+    }
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+    try { localStorage.setItem('flappy3d-muted', muted ? '1' : '0'); } catch (e) {}
+    if (!muted) {
+      initAudio();
+      playTone(700, 1000, 0.08, 'sine', 0.04);
+    }
+  }
+
+  /* ============================================================
+     Input
+  ============================================================ */
+  window.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    handleAction();
+  }, { passive: true });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.repeat) return;
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter') {
+      e.preventDefault();
+      if (e.target && e.target.tagName === 'BUTTON') e.target.blur();
+      handleAction();
+    } else if (e.code === 'KeyM') {
+      toggleMute();
+    }
+  });
+
+  startBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    startBtn.blur();
+    initAudio();
+    startGame();
+  });
+  retryBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    retryBtn.blur();
+    initAudio();
+    retryGame();
+  });
+  soundBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    soundBtn.blur();
+    toggleMute();
+  });
+
+  /* ============================================================
+     Resize
+  ============================================================ */
+  function resize() {
+    var w = window.innerWidth || canvas.clientWidth || 1;
+    var h = window.innerHeight || canvas.clientHeight || 1;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pw = Math.max(1, Math.round(w * dpr));
+    var ph = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    var aspect = w / h;
+    projection = Mat4.perspective(FOV, aspect, 0.1, 200);
+    state.halfW = HALF_H * aspect;
+    state.spawnX = state.halfW + 1.6;
+    state.birdX = -Math.min(state.halfW * 0.52, 4.6);
+  }
+  window.addEventListener('resize', resize);
+
+  /* ============================================================
+     Update
+  ============================================================ */
+  function update(dt) {
+    state.t += dt;
+
+    // bird changes color every second — in every state, forever
+    state.colorTimer += dt;
+    var safety = 0;
+    while (state.colorTimer >= COLOR_PERIOD && safety++ < 5) {
+      state.colorTimer -= COLOR_PERIOD;
+      cycleColor();
+    }
+    if (state.colorTimer >= COLOR_PERIOD) state.colorTimer %= COLOR_PERIOD;
+
+    state.colorPulse = Math.max(0, state.colorPulse - dt * 3.2);
+    state.flapKick = Math.max(0, state.flapKick - dt * 6);
+    state.shake *= Math.exp(-dt * 7);
+    if (state.shake < 0.001) state.shake = 0;
+
+    // ambient scrolling
+    var scroll = state.mode === 'playing' ? state.speed : (state.mode === 'ready' ? 1.4 : 0);
+    for (var b = 0; b < bushes.length; b++) {
+      bushes[b].x -= scroll * dt;
+      if (bushes[b].x < -state.halfW - 4) bushes[b].x += state.halfW * 2 + 8;
+    }
+    for (var c = 0; c < clouds.length; c++) {
+      clouds[c].x -= clouds[c].speed * dt;
+      if (clouds[c].x < -state.halfW - 14) clouds[c].x += state.halfW * 2 + 28;
+    }
+
+    if (state.mode === 'ready') {
+      state.birdY = 0.8 + Math.sin(state.t * 2.4) * 0.22;
+      state.birdVy = Math.cos(state.t * 2.4) * 2.4 * 0.22;
+      state.angle = Math.sin(state.t * 2.4) * 0.08;
+      state.wingAngle = Math.sin(state.t * 8) * 0.35;
+    } else if (state.mode === 'playing') {
+      state.birdVy += GRAVITY * dt;
+      if (state.birdVy < -15) state.birdVy = -15;
+      state.birdY += state.birdVy * dt;
+      if (state.birdY > CEILING_Y - BIRD_R) {
+        state.birdY = CEILING_Y - BIRD_R;
+        if (state.birdVy > 0) state.birdVy = 0;
+      }
+
+      var targetAngle = clamp(state.birdVy * 0.055, -0.55, 0.45);
+      state.angle += (targetAngle - state.angle) * Math.min(1, dt * 12);
+      state.wingAngle = Math.sin(state.t * 26) * 0.6 - 0.1 - state.flapKick * 0.6;
+
+      state.speed = 4.8 + Math.min(1.2, state.score * 0.06);
+
+      for (var i = 0; i < state.pipes.length; i++) {
+        state.pipes[i].x -= state.speed * dt;
+      }
+
+      // spawn new pipes as the last one moves along
+      while (state.pipes.length === 0 ||
+             state.pipes[state.pipes.length - 1].x <= state.spawnX - SPACING) {
+        var last = state.pipes[state.pipes.length - 1];
+        var nx = last ? last.x + SPACING : state.spawnX;
+        state.pipes.push(createPipe(nx));
+      }
+
+      // score + collision
+      for (var p = 0; p < state.pipes.length; p++) {
+        var pipe = state.pipes[p];
+        if (!pipe.scored && pipe.x + PIPE_HALF < state.birdX) {
+          pipe.scored = true;
+          onScore(pipe);
+        }
+        if (state.birdX + BIRD_R > pipe.x - PIPE_HALF &&
+            state.birdX - BIRD_R < pipe.x + PIPE_HALF) {
+          var gapTop = pipe.center + pipe.gap / 2;
+          var gapBottom = pipe.center - pipe.gap / 2;
+          if (state.birdY - BIRD_R < gapBottom || state.birdY + BIRD_R > gapTop) {
+            crash('pipe');
+            break;
+          }
+        }
+      }
+
+      if (state.mode === 'playing' && state.birdY - BIRD_R <= GROUND_Y) {
+        crash('ground');
+      }
+
+      // remove pipes that are far behind
+      if (state.pipes.length && state.pipes[0].x < -state.halfW - 4) {
+        state.pipes.shift();
+      }
+    } else {
+      // over
+      state.overTimer += dt;
+      state.wingAngle += (-0.75 - state.wingAngle) * Math.min(1, dt * 8);
+      state.angle += (-0.9 - state.angle) * Math.min(1, dt * 6);
+      if (state.birdY > GROUND_Y + BIRD_R) {
+        state.birdVy += GRAVITY * dt;
+        if (state.birdVy < -16) state.birdVy = -16;
+        state.birdY += state.birdVy * dt;
+        if (state.birdY <= GROUND_Y + BIRD_R) {
+          state.birdY = GROUND_Y + BIRD_R;
+          state.birdVy = 0;
+        }
+      }
+      if (!state.overShown && state.overTimer > 0.5) {
+        state.overShown = true;
+        showOver();
+      }
+    }
+
+    // particles
+    for (var pi = state.particles.length - 1; pi >= 0; pi--) {
+      var pt = state.particles[pi];
+      pt.life -= dt;
+      if (pt.life <= 0) {
+        state.particles.splice(pi, 1);
+        continue;
+      }
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.z += pt.vz * dt;
+      pt.vy -= 3.5 * dt;
+      var damp = Math.max(0, 1 - 0.9 * dt);
+      pt.vx *= damp;
+      pt.vz *= damp;
+    }
+
+    // smooth color transition
+    var k = clamp((state.t - state.colorChangedAt) / 0.28, 0, 1);
+    var ease = k * k * (3 - 2 * k);
+    state.displayColor = mixColor(state.prevColor, state.curColor, ease);
+  }
+
+  /* ============================================================
+     Render
+  ============================================================ */
+  function drawMesh(mesh, color, transform, opts, parent) {
+    var local = composeModel(transform);
+    var model = parent ? Mat4.multiply(parent, local) : local;
+    gl.uniformMatrix4fv(uModel, false, model);
+    gl.uniformMatrix3fv(uNormalMatrix, false, normalFromModel(model));
+    gl.uniform3f(uColor, color[0], color[1], color[2]);
+    gl.uniform1f(uBrightness, (opts && opts.brightness !== undefined) ? opts.brightness : 1);
+    gl.uniform1f(uAlpha, (opts && opts.alpha !== undefined) ? opts.alpha : 1);
+    gl.uniform1f(uFogStrength, (opts && opts.fog !== undefined) ? opts.fog : 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+    gl.enableVertexAttribArray(aPosition);
+    gl.enableVertexAttribArray(aNormal);
+    gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 24, 0);
+    gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 24, 12);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  }
+
+  function drawSky() {
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.useProgram(skyProgram);
+    gl.bindBuffer(gl.ARRAY_BUFFER, skyBuffer);
+    gl.enableVertexAttribArray(skyPosLoc);
+    gl.vertexAttribPointer(skyPosLoc, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.disableVertexAttribArray(skyPosLoc);
+    gl.enable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST);
+  }
+
+  function drawBird() {
+    var c = state.displayColor;
+    var light = mixColor(c, [1, 1, 1], 0.5);
+    var dark = mixColor(c, [0.02, 0.05, 0.12], 0.2);
+    var parent = composeModel({ p: [state.birdX, state.birdY, 0], r: [0, 0, state.angle] });
+    var b = { brightness: 1 + state.colorPulse * 0.3 };
+    var wingA = state.wingAngle;
+
+    // tail
+    drawMesh(sphereMesh, dark, { p: [-0.5, 0.02, 0], s: [0.36, 0.2, 0.32] }, b, parent);
+    // body
+    drawMesh(sphereMesh, c, { p: [0, 0, 0], s: [0.64, 0.52, 0.5] }, b, parent);
+    // belly
+    drawMesh(sphereMesh, light, { p: [0.12, -0.16, 0.34], s: [0.42, 0.3, 0.24] }, b, parent);
+    // wings (near + far)
+    drawMesh(sphereMesh, light, { p: [-0.02, 0.14, 0.40], r: [0, 0, wingA], s: [0.46, 0.16, 0.09] }, b, parent);
+    drawMesh(sphereMesh, light, { p: [-0.02, 0.14, -0.40], r: [0, 0, wingA], s: [0.46, 0.16, 0.09] }, b, parent);
+    // head
+    drawMesh(sphereMesh, c, { p: [0.34, 0.32, 0.02], s: [0.38, 0.37, 0.35] }, b, parent);
+    // tuft
+    drawMesh(sphereMesh, light, { p: [0.28, 0.71, 0.03], s: [0.16, 0.17, 0.14] }, b, parent);
+    // eyes
+    drawMesh(sphereMesh, [1, 1, 1], { p: [0.53, 0.45, 0.28], s: [0.125, 0.145, 0.09] }, b, parent);
+    drawMesh(sphereMesh, [1, 1, 1], { p: [0.53, 0.45, -0.23], s: [0.125, 0.145, 0.09] }, b, parent);
+    drawMesh(sphereMesh, [0.05, 0.06, 0.09], { p: [0.60, 0.46, 0.32], s: [0.065, 0.08, 0.05] }, b, parent);
+    drawMesh(sphereMesh, [0.05, 0.06, 0.09], { p: [0.60, 0.46, -0.27], s: [0.065, 0.08, 0.05] }, b, parent);
+    // beak
+    drawMesh(sphereMesh, [1.0, 0.74, 0.18], { p: [0.68, 0.25, 0.22], s: [0.31, 0.12, 0.2] }, b, parent);
+    drawMesh(sphereMesh, [0.94, 0.52, 0.12], { p: [0.66, 0.14, 0.21], s: [0.25, 0.08, 0.15] }, b, parent);
+    // feet
+    drawMesh(sphereMesh, [0.95, 0.58, 0.14], { p: [0.02, -0.52, 0.18], s: [0.13, 0.07, 0.16] }, b, parent);
+    drawMesh(sphereMesh, [0.95, 0.58, 0.14], { p: [0.02, -0.52, -0.18], s: [0.13, 0.07, 0.16] }, b, parent);
+  }
+
+  function drawPipes() {
+    for (var i = 0; i < state.pipes.length; i++) {
+      var p = state.pipes[i];
+      var gapTop = p.center + p.gap / 2;
+      var gapBottom = p.center - p.gap / 2;
+      var topEnd = CEILING_Y + 2.2;
+      var bottomH = gapBottom - GROUND_Y;
+      var topH = topEnd - gapTop;
+
+      if (bottomH > 0.01) {
+        drawMesh(cylinderMesh, PIPE_BODY_COLOR, {
+          p: [p.x, GROUND_Y + bottomH / 2, 0],
+          s: [PIPE_R, bottomH, PIPE_R]
+        });
+        drawMesh(cylinderMesh, PIPE_CAP_COLOR, {
+          p: [p.x, gapBottom - 0.17, 0],
+          s: [PIPE_R * PIPE_CAP_SCALE, 0.34, PIPE_R * PIPE_CAP_SCALE]
+        });
+      }
+      if (topH > 0.01) {
+        drawMesh(cylinderMesh, PIPE_BODY_COLOR, {
+          p: [p.x, gapTop + topH / 2, 0],
+          s: [PIPE_R, topH, PIPE_R]
+        });
+        drawMesh(cylinderMesh, PIPE_CAP_COLOR, {
+          p: [p.x, gapTop + 0.17, 0],
+          s: [PIPE_R * PIPE_CAP_SCALE, 0.34, PIPE_R * PIPE_CAP_SCALE]
+        });
+      }
+    }
+  }
+
+  function render() {
+    gl.clearColor(0.19, 0.52, 0.94, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    drawSky();
+
+    // camera
+    var sh = state.shake;
+    var sway = Math.sin(state.t * 0.35) * 0.35 + state.birdX * 0.05;
+    var eye = [
+      sway + Math.sin(state.t * 91) * sh * 0.45,
+      CAMERA_Y + Math.sin(state.t * 77) * sh * 0.4,
+      CAMERA_Z + Math.sin(state.t * 83) * sh * 0.3
+    ];
+    var target = [
+      Math.sin(state.t * 91) * sh * 0.15,
+      CAMERA_Y + Math.sin(state.t * 77) * sh * 0.15,
+      0
+    ];
+    var view = Mat4.lookAt(eye, target, [0, 1, 0]);
+
+    gl.useProgram(mainProgram);
+    gl.uniformMatrix4fv(uProjection, false, projection);
+    gl.uniformMatrix4fv(uView, false, view);
+    gl.uniform3fv(uLightDir, LIGHT_DIR);
+    gl.uniform3f(uEye, eye[0], eye[1], eye[2]);
+    gl.uniform3f(uFogColor, 0.72, 0.87, 0.99);
+
+    // hills
+    for (var h = 0; h < hills.length; h++) {
+      var hill = hills[h];
+      drawMesh(sphereMesh, hill.color, {
+        p: [hill.x, hill.y, hill.z],
+        s: [hill.sx, hill.sy, 6.0]
+      }, { brightness: 0.96 });
+    }
+
+    // clouds
+    for (var ci = 0; ci < clouds.length; ci++) {
+      var cl = clouds[ci];
+      var s = cl.scale;
+      drawMesh(sphereMesh, CLOUD_COLOR, { p: [cl.x, cl.y, cl.z], s: [1.15 * s, 0.8 * s, 1.0 * s] }, { brightness: 1.04 });
+      drawMesh(sphereMesh, CLOUD_COLOR, { p: [cl.x + 1.25 * s, cl.y + 0.12 * s, cl.z + 0.15], s: [0.85 * s, 0.62 * s, 0.8 * s] }, { brightness: 1.02 });
+      drawMesh(sphereMesh, CLOUD_COLOR, { p: [cl.x - 1.2 * s, cl.y - 0.05 * s, cl.z + 0.2], s: [0.75 * s, 0.55 * s, 0.7 * s] }, { brightness: 1.0 });
+      drawMesh(sphereMesh, CLOUD_COLOR, { p: [cl.x + 0.4 * s, cl.y + 0.55 * s, cl.z - 0.15], s: [0.78 * s, 0.62 * s, 0.7 * s] }, { brightness: 1.03 });
+    }
+
+    // ground
+    drawMesh(boxMesh, GRASS_COLOR, { p: [0, GROUND_Y - 0.15, -6], s: [90, 0.3, 52] }, { fog: 0.6 });
+    drawMesh(boxMesh, DIRT_COLOR, { p: [0, GROUND_Y - 0.3 - 1.6, -6], s: [90, 3.2, 52] }, { fog: 0.6 });
+
+    // bushes
+    for (var bi = 0; bi < bushes.length; bi++) {
+      var bush = bushes[bi];
+      var bs = bush.scale;
+      drawMesh(sphereMesh, BUSH_COLOR, { p: [bush.x, GROUND_Y + 0.34 * bs, bush.z], s: [0.46 * bs, 0.42 * bs, 0.42 * bs] });
+      drawMesh(sphereMesh, BUSH_COLOR, { p: [bush.x + 0.5 * bs, GROUND_Y + 0.26 * bs, bush.z - 0.15], s: [0.34 * bs, 0.32 * bs, 0.34 * bs] });
+      drawMesh(sphereMesh, BUSH_COLOR, { p: [bush.x - 0.48 * bs, GROUND_Y + 0.24 * bs, bush.z + 0.12], s: [0.32 * bs, 0.3 * bs, 0.3 * bs] });
+    }
+
+    drawPipes();
+    drawBird();
+
+    // soft bird shadow + particles
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    drawMesh(sphereMesh, [0.02, 0.12, 0.05], {
+      p: [state.birdX, GROUND_Y + 0.02, 0.25],
+      s: [1.05, 0.025, 0.5]
+    }, { alpha: 0.15, fog: 0, brightness: 1 });
+
+    for (var pi = 0; pi < state.particles.length; pi++) {
+      var pt = state.particles[pi];
+      var a = clamp(pt.life / pt.maxLife, 0, 1);
+      drawMesh(sphereMesh, pt.color, {
+        p: [pt.x, pt.y, pt.z],
+        s: pt.size * (0.45 + 0.55 * a)
+      }, { alpha: a, brightness: 1.4, fog: 0 });
+    }
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+
+  /* ============================================================
+     Main loop
+  ============================================================ */
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+  gl.clearColor(0.19, 0.52, 0.94, 1);
+
+  resize();
+  buildScenery();
+  state.best = loadBest();
+  bestLiveEl.textContent = String(state.best);
+  updateColorUI();
+  state.birdY = 0.8;
+  hudEl.classList.add('ready-hud');
+
+  var lastTime = 0;
+  function frame(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (!isFinite(dt) || dt < 0) dt = 0;
+    dt = Math.min(dt, 0.033);
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) lastTime = 0;
+  });
+})();
+</script>
+</body>
+</html>
