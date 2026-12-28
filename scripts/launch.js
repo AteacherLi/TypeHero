@@ -11,7 +11,7 @@ const logs = path.join(root,'logs');
 fs.mkdirSync(logs,{recursive:true});
 const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
 async function running() {
-  let response,body;try{response=await fetch(url,{signal:AbortSignal.timeout(700)});body=await response.text();}catch{return false;}
+  let response,body;try{response=await fetch(url,process.env.TYPEHERO_WIN7==='1'?{}:{signal:AbortSignal.timeout(700)});body=await response.text();}catch(error){if(process.env.TYPEHERO_DEBUG==='1')console.error('[launch check]',error.message);return false;}
   if(!response.ok||!response.headers.has('X-Typing-Arena-Instance')||!body.includes('platform.js'))throw Error('Port '+port+' is occupied by another service. Stop it before starting this classroom.');
   const expected=require('node:crypto').createHash('sha256').update(root.toLowerCase()).digest('hex').slice(0,16);
   if(response.headers.get('X-Typing-Arena-Version')!==require('../package.json').version||response.headers.get('X-Typing-Arena-Instance')!==expected)throw Error('Port '+port+' is running another folder or an older version of Typing Arena. Stop that server first, preserve its classroom data, then start this version.');
@@ -21,7 +21,10 @@ async function running() {
 async function launch() {
   if (!(await running())) {
     const out=fs.openSync(path.join(logs,'server.log'),'a'), err=fs.openSync(path.join(logs,'error.log'),'a');
-    const child=spawn(process.execPath,[path.join(root,'server.js')],{cwd:root,env:process.env,detached:true,windowsHide:true,stdio:['ignore',out,err]});
+    const args=[];
+    if(process.env.TYPEHERO_WIN7==='1')args.push('-r',path.join(root,'scripts','win7-compat.cjs'));
+    args.push(path.join(root,'scripts',process.env.TYPEHERO_WIN7==='1'?'win7-bootstrap.cjs':'..\\server.js'));
+    const child=spawn(process.execPath,args,{cwd:root,env:process.env,detached:true,windowsHide:true,stdio:['ignore',out,err]});
     fs.closeSync(out);fs.closeSync(err);
     child.on('error',error=>{console.error(error.message);process.exitCode=1;});
     if (child.pid) fs.writeFileSync(path.join(logs,'server.pid'),String(child.pid));

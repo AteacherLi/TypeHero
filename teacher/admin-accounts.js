@@ -1,5 +1,10 @@
 let teacherAccounts=[],issuedCredentials=[],classPreviewRows=null,importBusy=false;
 let accountPage=1,accountFilterKey='',pendingResetId=null,pointsAdjustPending=false;
+function makeTeacherRequestId(prefix='teacher'){
+  const uuid=globalThis.crypto?.randomUUID?.();
+  if(uuid)return prefix+'-'+uuid;
+  return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+}
 const deletePending=new Set();
 function renderPointsAdjustUsers(){
   const select=$('points-adjust-user');if(!select)return;
@@ -14,7 +19,7 @@ function adjustStudentPoints(){
   if(pointsAdjustPending)return;
   const student=$('points-adjust-user').selectedOptions[0].textContent;
   if(!confirm('确认给 '+student+(amount<0?' 扣除 ':' 增加 ')+Math.abs(amount)+' 积分？'))return;
-  if(window.adminSend?.({type:'admin_points_adjust',userId,amount,reason,eventId:'teacher-adjust:'+crypto.randomUUID()})){pointsAdjustPending=true;$('points-apply').disabled=true;$('points-adjust-status').textContent='正在提交…';}
+  if(window.adminSend?.({type:'admin_points_adjust',userId,amount,reason,eventId:makeTeacherRequestId('teacher-adjust')})){pointsAdjustPending=true;$('points-apply').disabled=true;$('points-adjust-status').textContent='正在提交…';}
 }
 function renderCredentials(){
   $('credential-output').textContent=issuedCredentials.length?['班级\t姓名\t学号\t初始密码',...issuedCredentials.map(row=>[row.className||'未分班账号',row.name,row.studentNo||row.username,row.password].join('\t'))].join('\n'):'没有新增账号。已有账号的密码和存档保留；需要新密码时请使用重置密码。';

@@ -26,8 +26,8 @@ if (!fs.existsSync(sourceDatabase)) {
   throw new Error('没有找到当前课堂使用的学生数据库：' + sourceDatabase);
 }
 
-const suffix = Date.now();
-const stage = path.join(output, 'TypeHero打字英雄-v' + version + '-PC-本地数据版-' + suffix);
+const stage = path.join(output, 'TypeHero打字英雄-v' + version + '-PC-本地数据版');
+if (fs.existsSync(stage)) fs.rmSync(stage, { recursive: true, force: true });
 const data = path.join(stage, '用户数据');
 fs.cpSync(base.stage, stage, { recursive: true, filter(file) {
   const relative = path.relative(base.stage, file);
@@ -59,10 +59,10 @@ for (const name of ['classroom-settings.json', 'content.json', 'reports.json', '
 copyIfPresent('panda-cafe', path.join(data, 'panda-cafe'));
 
 const baseArchive = path.join(output, 'TypeHero打字英雄-v' + version + '-PC-本地数据版.zip');
-const archive = fs.existsSync(baseArchive)
-  ? baseArchive.replace(/\.zip$/i, '-' + suffix + '.zip')
-  : baseArchive;
+const archive = baseArchive;
 const building = archive.replace(/\.zip$/i, '.building.zip');
+if (fs.existsSync(archive)) fs.rmSync(archive, { force: true });
+if (fs.existsSync(building)) fs.rmSync(building, { force: true });
 const quote = value => "'" + value.replace(/'/g, "''") + "'";
 const ps = [
   'Add-Type -AssemblyName System.IO.Compression.FileSystem;',

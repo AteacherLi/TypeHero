@@ -524,7 +524,7 @@ function roomAction(room, client, msg) {
       addBot(room, msg.team); break;
     }
     case 'remove_bot': {
-      const bot = msg.playerId === undefined ? [...room.players.values()].findLast(p => p.bot) : room.players.get(msg.playerId);
+      const bot = msg.playerId === undefined ? [...room.players.values()].reverse().find(p => p.bot) : room.players.get(msg.playerId);
       if (!bot?.bot) return fail('请选择房间内的 AI');
       room.players.delete(bot.id); break;
     }

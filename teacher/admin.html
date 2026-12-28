@@ -197,8 +197,9 @@
     <div class="game-access-list"><label><input type="checkbox" data-game-toggle="practice"> 词语训练</label><label><input type="checkbox" data-game-toggle="race"> 打字赛车</label><label><input type="checkbox" data-game-toggle="moba"> 推塔对战</label><label><input type="checkbox" data-game-toggle="defense"> 词语跑酷</label><label><input type="checkbox" data-game-toggle="farm"> 打字农场</label></div>
 <div class="config-grid"><label>学生游戏画质<select id="graphics-quality"><option value="standard">标准 3D · 保留原版</option><option value="lite">低配 2D · 无显卡电脑</option></select></label><label>推塔对战时长（1–60 分钟）<input id="battle-minutes" type="number" min="1" max="60" step="1" value="10" required></label></div>
 <p class="hint">画质从下一局生效，适用于推塔、跑酷和赛车。农场保持 3D。</p>
+<div class="config-grid typing-requirements"><label>合格速度（字/分）<input id="typing-min-cpm" type="number" min="0" max="1000"></label><label>合格准确率（%）<input id="typing-min-accuracy" type="number" min="0" max="100"></label></div>
 <details id="reward-rules" class="pc-fold"><summary>积分奖励</summary>
-    <p class="hint">每日首次和后续常规积分分开设置。词语训练所有年级、汉字和英语共用每日一次；跑酷和农场不发练习积分，只有游戏内金币兑换。合格标准：至少 30 字、正确率 80%、每分钟 15 字。</p>
+    <p class="hint">每日首次和后续常规积分分开设置。词语训练所有年级、汉字和英语共用每日一次；跑酷和农场不发练习积分，只有游戏内金币兑换。至少输入 30 字，速度和准确率按下方设置判定。</p>
     <div class="config-grid"><label>每日首次 · 词语训练<input id="reward-daily-practice" type="number" min="0" max="10000"></label><label>每日首次 · 打字赛车<input id="reward-daily-race" type="number" min="0" max="10000"></label><label>每日首次 · 推塔对战<input id="reward-daily-moba" type="number" min="0" max="10000"></label><label>常规完成 · 词语训练<input id="reward-regular-practice" type="number" min="0" max="10000"></label><label>常规完成 · 打字赛车<input id="reward-regular-race" type="number" min="0" max="10000"></label><label>常规完成 · 推塔对战<input id="reward-regular-moba" type="number" min="0" max="10000"></label><label>杯赛参与积分<input id="reward-participation" type="number" min="0" max="10000"></label><label>杯赛前三名奖励（第1、2、3名）<input id="reward-podium"></label></div>
 </details>
 <details id="farm-rules" class="pc-fold"><summary>农场规则</summary><p class="hint">最多开垦 100 块地。从第 7 块起，每 5 块加价 40 金币。宠物按稀有度定价，守护概率为 10%–100%。</p>
