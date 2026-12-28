@@ -23,7 +23,8 @@ async function main(){
   assert.equal(probe.snapshot().builtInMirrors.length,BUILT_IN_MIRRORS.length);
   for(const value of ['http://mirror.example','https://u:p@mirror.example','https://mirror.example/?x=1'])assert.throws(()=>mirrorBase(value));
   for(const name of ['../students.sqlite','public/../用户数据/a','用户数据/a','classroom-settings.json','logs/server.pid','public\\x','public/C:/a','public/a.','public/a '])assert(!managedFile(name),name);
-  for(const name of ['teacher/version-admin.js','public/assets/art/pasture.svg','runtime/node.exe','node_modules/ws/index.js','server.js'])assert(managedFile(name),name);
+  for(const name of ['teacher/version-admin.js','public/assets/art/pasture.svg','runtime/node.exe','node_modules/ws/index.js','node_modules/node-fetch/lib/index.js','node_modules/node-sqlite3-wasm/dist/node-sqlite3-wasm.js','node_modules/whatwg-url/lib/URL.js','node_modules/webidl-conversions/lib/index.js','node_modules/tr46/index.js','server.js'])assert(managedFile(name),name);
+  for(const name of ['node_modules/sql.js/dist/sql-asm.js','node_modules/esbuild/bin/esbuild','node_modules/unknown-package/index.js'])assert(!managedFile(name),name);
   const data=path.join(root,'data'),app=path.join(root,'app');fs.mkdirSync(data);fs.mkdirSync(app);
   const calls=[],digest='a'.repeat(64);
   const release={tag_name:'v5.2.0',body:'牧草与版本更新',assets:[{name:ASSET,browser_download_url:REPO+'/releases/download/v5.2.0/'+ASSET,digest:'sha256:'+digest,size:10}]};

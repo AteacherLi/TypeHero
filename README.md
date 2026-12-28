@@ -9,7 +9,9 @@
 
 <p align="center">
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.5）</strong></a>
-  &nbsp; · &nbsp; <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows7-PC.zip"><strong>Windows 7 兼容版</strong></a> &nbsp; · &nbsp;
+  &nbsp; · &nbsp;
+  <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows7-PC.zip"><strong>Windows 7 兼容版</strong></a>
+  &nbsp; · &nbsp;
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
 
@@ -74,7 +76,7 @@
 
 | 版本 | 更新内容 |
 | --- | --- |
-| **5.2.5** | 教师可设置打字速度和准确率门槛；修复局域网教师积分操作；新增 Win7 兼容包及内置数据库后端。 |
+| **5.2.5** | 教师可设置打字速度和准确率门槛；修复局域网教师积分操作与 5.2.4 在线升级清单校验；新增 Win7 兼容包及首页独立下载入口。 |
 | **5.2.4** | 学生账号单设备登录，支持新设备顶替旧设备、教师查看/踢下线在线设备，并限制设备短时频繁换号；网吧预置作品统一清除作者姓名，教师端和学生端显示「春蕾学校学生作品」，游戏目录迁移到用户数据目录后可跨版本保留。 |
 | **5.2.3** | 统一积分规则，并清除旧页面残留的「首次收获」「首次获胜」设置。 |
 | **5.2.2** | 修复在线更新超时，增加内置镜像自动切换；单个 HTML 游戏支持 100 MB 上传，教师列表匿名显示学生作者，并清理带姓名的 HTML 启动路径。 |

@@ -11,10 +11,9 @@ if (fs.existsSync(stage)) fs.rmSync(stage,{recursive:true,force:true});
 fs.mkdirSync(stage);
 for (const item of ['public','teacher','arcade-library','docs','start-teacher.bat','runtime','lib','server.js','package.json','package-lock.json','迁移旧版数据.bat','start-game.bat','stop-game.bat','README.md','OPEN_SOURCE.md','LICENSE']) fs.cpSync(path.join(root,item),path.join(stage,item),{recursive:true});
 fs.mkdirSync(path.join(stage,'node_modules'),{recursive:true});
-for(const dependency of ['ws','node-sqlite3-wasm','node-fetch','whatwg-url','webidl-conversions','tr46','fetch-blob','formdata-polyfill','data-uri-to-buffer']){
-  const source=path.join(root,'node_modules',dependency);
-  if(fs.existsSync(source))fs.cpSync(source,path.join(stage,'node_modules',dependency),{recursive:true});
-}
+// Node 22 provides fetch and node:sqlite. Keep the standard package's
+// dependency surface compatible with the 5.2.4 updater allowlist.
+fs.cpSync(path.join(root,'node_modules/ws'),path.join(stage,'node_modules/ws'),{recursive:true});
 fs.mkdirSync(path.join(stage,'scripts'));
 for(const name of ['launch.js','apply-update.cjs','test-app-update.cjs','test-free-pasture.cjs','test-year-groups-ui.cjs','test-launcher-network.cjs','stop.js','build-vocabulary.cjs','test-learning.cjs','test-grove.mjs','test-pets.cjs','test-gold.cjs','test-room-ui.cjs','test-room-controls.cjs','test-accounts.cjs','test-class-import.cjs','test-account-password-migration.cjs','test-account-devices.cjs','test-account-network.cjs','test-account-deletion.cjs','test-progression.cjs','test-reward-rules-ui.cjs','test-update-ui.cjs','test-runner.cjs','test-battle.mjs','test-siege.cjs','test-classroom-network.cjs','test-typing.js','test-1000.cjs','test-race-1000.cjs','test-cups.cjs','test-class-grades.cjs','test-years.cjs','test-years-ui.cjs','test-typing-feedback.cjs','test-reward-ui.cjs','test-moba-lite.mjs','test-water-area.cjs','test-water-server.cjs','test-farm-watering-exchange.cjs','test-arcade-library.cjs','test-arcade-network.cjs','test-arcade-ui.cjs','test-race-engine.cjs','test-race-lite.mjs'])fs.copyFileSync(path.join(root,'scripts',name),path.join(stage,'scripts',name));
 fs.copyFileSync(path.join(root,'test.js'),path.join(stage,'test.js'));
@@ -42,6 +41,6 @@ if(result.status!==0)throw new Error('Could not build archive');
 fs.renameSync(archive,archiveTarget);
 const checksum=crypto.createHash('sha256').update(fs.readFileSync(archiveTarget)).digest('hex');
 const updateInfo=path.join(output,'TypeHero-version.json');
-fs.writeFileSync(updateInfo,JSON.stringify({version,sha256:checksum,size:fs.statSync(archiveTarget).size,notes:'学生账号单设备登录与教师在线设备管理；限制短时频繁切换账号。'},null,2));
+fs.writeFileSync(updateInfo,JSON.stringify({version,sha256:checksum,size:fs.statSync(archiveTarget).size,notes:'教师可设置打字速度和准确率；修复5.2.4在线升级包清单兼容问题；增加Windows 7独立下载入口。'},null,2));
 fs.writeFileSync(path.join(output,'latest-package.json'),JSON.stringify({stage,archive:archiveTarget,sha256:checksum,updateInfo},null,2));
 console.log('Package: '+archiveTarget); console.log('Bytes: '+fs.statSync(archiveTarget).size);
