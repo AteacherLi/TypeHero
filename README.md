@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows-PC.zip"><strong>⬇ 点击下载 Windows 免安装包（v5.2.5）</strong></a>
-  &nbsp; · &nbsp;
+  &nbsp; · &nbsp; <a href="https://github.com/AteacherLi/TypeHero/releases/latest/download/TypeHero-Windows7-PC.zip"><strong>Windows 7 兼容版</strong></a> &nbsp; · &nbsp;
   <a href="https://github.com/AteacherLi/TypeHero/releases/latest">版本与更新</a>
 </p>
 
