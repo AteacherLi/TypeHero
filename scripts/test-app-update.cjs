@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),net=require('node:net');
 const {spawn}=require('node:child_process');
-const {UpdateManager,newer,mirrorBase,managedFile,validateManifest,atomicJSON,extractArchive,REPO,ASSET,BUILT_IN_MIRRORS}=require('../lib/app-update.cjs');
+const {UpdateManager,newer,mirrorBase,managedFile,validateManifest,atomicJSON,extractArchive,REPO,ASSET,WIN7_ASSET,BUILT_IN_MIRRORS}=require('../lib/app-update.cjs');
 const {replaceFiles,rollback}=require('./apply-update.cjs');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'typehero-updates-'));
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -23,8 +23,8 @@ async function main(){
   assert.equal(probe.snapshot().builtInMirrors.length,BUILT_IN_MIRRORS.length);
   for(const value of ['http://mirror.example','https://u:p@mirror.example','https://mirror.example/?x=1'])assert.throws(()=>mirrorBase(value));
   for(const name of ['../students.sqlite','public/../用户数据/a','用户数据/a','classroom-settings.json','logs/server.pid','public\\x','public/C:/a','public/a.','public/a '])assert(!managedFile(name),name);
-  for(const name of ['teacher/version-admin.js','public/assets/art/pasture.svg','runtime/node.exe','node_modules/ws/index.js','node_modules/node-fetch/lib/index.js','node_modules/node-sqlite3-wasm/dist/node-sqlite3-wasm.js','node_modules/whatwg-url/lib/URL.js','node_modules/webidl-conversions/lib/index.js','node_modules/tr46/index.js','server.js'])assert(managedFile(name),name);
-  for(const name of ['node_modules/sql.js/dist/sql-asm.js','node_modules/esbuild/bin/esbuild','node_modules/unknown-package/index.js'])assert(!managedFile(name),name);
+  for(const name of ['teacher/version-admin.js','public/assets/art/pasture.svg','runtime/node.exe','node_modules/ws/index.js','node_modules/sql.js/dist/sql-asm.js','node_modules/node-fetch/lib/index.js','node_modules/node-sqlite3-wasm/dist/node-sqlite3-wasm.js','node_modules/whatwg-url/lib/URL.js','node_modules/webidl-conversions/lib/index.js','node_modules/tr46/index.js','win7-兼容说明.txt','server.js'])assert(managedFile(name),name);
+  for(const name of ['node_modules/esbuild/bin/esbuild','node_modules/unknown-package/index.js'])assert(!managedFile(name),name);
   const data=path.join(root,'data'),app=path.join(root,'app');fs.mkdirSync(data);fs.mkdirSync(app);
   const calls=[],digest='a'.repeat(64);
   const release={tag_name:'v5.2.0',body:'牧草与版本更新',assets:[{name:ASSET,browser_download_url:REPO+'/releases/download/v5.2.0/'+ASSET,digest:'sha256:'+digest,size:10}]};
@@ -44,6 +44,16 @@ async function main(){
     return new Response(JSON.stringify({version:'5.2.0',sha256:digest,size:10,notes:'离线镜像的版本信息'}));
   }});
   await fallback.check();assert.equal(fallback.snapshot().latest.version,'5.2.0');assert(tries>=3);
+  const win7Digest='b'.repeat(64),win7Release={tag_name:'v5.2.0',body:'Win7 版本',assets:[{name:ASSET,browser_download_url:REPO+'/releases/download/v5.2.0/'+ASSET,digest:'sha256:'+digest,size:10},{name:WIN7_ASSET,browser_download_url:REPO+'/releases/download/v5.2.0/'+WIN7_ASSET,digest:'sha256:'+win7Digest,size:11}]};
+  const win7=new UpdateManager({root:app,dataDir:data,currentVersion:'5.1.1',compatibility:'windows-7',fetchImpl:async()=>new Response(JSON.stringify(win7Release),{headers:{'content-type':'application/json'}})});
+  const win7Latest=await win7.getRelease();assert.equal(win7.snapshot().compatibility,'windows-7');assert.equal(win7Latest.url,REPO+'/releases/download/v5.2.0/'+WIN7_ASSET);assert.equal(win7Latest.sha256,win7Digest);assert.equal(win7Latest.size,11);
+  const win7FallbackCalls=[];
+  const win7Fallback=new UpdateManager({root:app,dataDir:data,currentVersion:'5.1.1',compatibility:'windows-7',fetchImpl:async url=>{
+    win7FallbackCalls.push(url);
+    if(url.includes('/api.github.com/'))return new Response('unavailable',{status:503});
+    return new Response(JSON.stringify({version:'5.2.0',sha256:win7Digest,size:11,notes:'Win7 离线镜像'}));
+  }});
+  await win7Fallback.check();assert.equal(win7Fallback.snapshot().latest.url,REPO+'/releases/download/v5.2.0/'+WIN7_ASSET);assert(win7FallbackCalls.some(url=>url.includes('TypeHero-win7-version.json')));
   const bad=new UpdateManager({root:app,dataDir:data,currentVersion:'5.1.1',fetchImpl:async()=>new Response('not json')});await bad.check();assert.equal(bad.snapshot().phase,'error');
   console.log('PASS versions, GitHub and mirror fallback, current version, persisted auto-update setting and invalid metadata');
   const stage=path.join(root,'stage');fixture(stage,'5.2.0',{'public/new.js':'new asset'});

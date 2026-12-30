@@ -10,12 +10,28 @@ const runtime=path.join(stage,'runtime/node.exe');
 const data=fs.mkdtempSync(path.join(os.tmpdir(),'arena-release-'));
 const env={...process.env,PORT:'3431',TEACHER_PORT:'14331',DATA_DIR:data};
 const pause = ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let win7Stage=null,win7Runtime=null,win7Data=null;
 async function run(){
   assert(fs.statSync(archive).size>1000000); assert(fs.existsSync(runtime));
   const updateManifest=validateManifest(stage,require('../package.json').version);
   assert(updateManifest.files.every(file=>managedFile(file.path)),'Every shipped update-manifest path is accepted by the updater');
   assert(updateManifest.files.every(file=>!file.path.startsWith('node_modules/')||file.path.startsWith('node_modules/ws/')),'The 5.2.5 package remains compatible with the 5.2.4 updater allowlist');
   assert(fs.existsSync(path.join(stage,'lib/classroom-network.cjs')));
+  const win7ManifestPath=path.join(__dirname,'../dist/latest-win7-package.json');
+  if(fs.existsSync(win7ManifestPath)){
+    win7Stage=JSON.parse(fs.readFileSync(win7ManifestPath,'utf8')).stage;
+    win7Runtime=path.join(win7Stage,'runtime/node.exe');
+    const browserModuleFiles=[];
+    const scanBrowserModules=directory=>{for(const entry of fs.readdirSync(directory,{withFileTypes:true})){const file=path.join(directory,entry.name);if(entry.isDirectory())scanBrowserModules(file);else if(/\.(?:js|mjs)$/.test(entry.name))browserModuleFiles.push(file);}};
+    scanBrowserModules(path.join(win7Stage,'public'));
+    for(const file of browserModuleFiles){const text=fs.readFileSync(file,'utf8');assert(!/from\s+['"]three['"]|import\(\s*['"]three['"]\s*\)|import\.meta/.test(text),'Win7 browser asset still needs modern module resolution: '+path.relative(win7Stage,file));}
+    for(const name of ['race-lite.js','race3d.js','moba-lite.js','moba.js']){const text=fs.readFileSync(path.join(win7Stage,'public',name),'utf8');assert(!/module\.exports\s*=|(^|[^\w.])require\s*\(/m.test(text),'Win7 browser ES module must not be CommonJS: '+name);assert(/export\s*\{/.test(text),'Win7 browser entry keeps its ES export: '+name);}
+    const win7Index=fs.readFileSync(path.join(win7Stage,'public','index.html'),'utf8');
+    assert(!win7Index.includes('type="importmap"'),'Win7 index does not depend on import maps');
+    assert(win7Index.includes('<script src="win7-browser-compat.js"></script><script src="vendor/pinyin-pro.js"></script>'),'Win7 polyfills load before application scripts');
+    assert.equal(validateManifest(win7Stage,require('../package.json').version).version,require('../package.json').version);
+    for(const name of ['stop-game.bat','win7-兼容说明.txt','public/win7-browser-compat.js'])assert(fs.existsSync(path.join(win7Stage,name)),name);
+  }
   assert(!fs.existsSync(path.join(stage,'start-teacher-lan.bat')));
   assert(!fs.existsSync(path.join(stage,'scripts/start-teacher-lan.ps1')));
   assert(fs.existsSync(path.join(stage,'lib/accounts.cjs')));assert(fs.existsSync(path.join(stage,'lib/siege.cjs')));
@@ -81,6 +97,19 @@ async function run(){
   assert.equal(stop.status,0,stop.stderr);await pause(400);
   let stopped=false;try{await fetch('http://127.0.0.1:3431',{signal:AbortSignal.timeout(600)});}catch{stopped=true;}assert(stopped);
   console.log('PASS package launcher stops only its own server');
+  if(win7Stage){
+    win7Data=fs.mkdtempSync(path.join(os.tmpdir(),'arena-win7-release-'));
+    const win7Env={...process.env,PORT:'3432',TEACHER_PORT:'14332',DATA_DIR:win7Data,TYPEHERO_WIN7:'1',TYPEHERO_LOOPBACK:'1'};
+    const win7Launch=spawnSync(win7Runtime,['-r',path.join(win7Stage,'scripts/win7-compat.cjs'),path.join(win7Stage,'scripts/launch.js'),'--no-open'],{cwd:win7Stage,env:win7Env,encoding:'utf8',windowsHide:true});
+    assert.equal(win7Launch.status,0,win7Launch.stderr);
+    assert.equal((await fetch('http://127.0.0.1:3432/')).status,200);
+    assert.equal((await fetch('http://127.0.0.1:3432/win7-browser-compat.js')).status,200);
+    for(const name of ['race3d.js','race-lite.js','moba.js','farm-world.js']){const text=await (await fetch('http://127.0.0.1:3432/'+name)).text();assert(!/module\.exports\s*=|(^|[^\w.])require\s*\(/m.test(text),'Win7 runtime serves browser ESM: '+name);}
+    const win7Stop=spawnSync(win7Runtime,['scripts/stop.js'],{cwd:win7Stage,encoding:'utf8',windowsHide:true});
+    assert.equal(win7Stop.status,0,win7Stop.stderr);await pause(400);
+    let win7Stopped=false;try{await fetch('http://127.0.0.1:3432',{signal:AbortSignal.timeout(600)});}catch{win7Stopped=true;}assert(win7Stopped);
+    console.log('PASS Win7 Node 12 launch, browser module serving and stop script');
+  }
   console.log('ALL RELEASE CHECKS PASSED');
 }
-run().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{spawnSync(runtime,['scripts/stop.js'],{cwd:stage,windowsHide:true});fs.rmSync(data,{recursive:true,force:true});});
+run().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{spawnSync(runtime,['scripts/stop.js'],{cwd:stage,windowsHide:true});if(win7Stage)spawnSync(win7Runtime,['scripts/stop.js'],{cwd:win7Stage,windowsHide:true});fs.rmSync(data,{recursive:true,force:true});if(win7Data&&fs.existsSync(win7Data))fs.rmSync(win7Data,{recursive:true,force:true});});

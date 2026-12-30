@@ -9,5 +9,7 @@ const result = spawnSync('powershell.exe',['-NoProfile','-Command','[Console]::O
 const raw=result.stdout.trim();
 if(!raw) { console.log('Typing Arena is already stopped.'); process.exit(0); }
 const info=JSON.parse(raw);
-if(info.Name !== 'node.exe' || !info.CommandLine.includes(path.join(root,'server.js'))) throw new Error('The recorded process is not this project. No process was stopped.');
+const command=String(info.CommandLine||'').replace(/\//g,'\\').toLowerCase();
+const expected=[path.join(root,'server.js'),path.join(root,'scripts','win7-bootstrap.cjs')].map(file=>path.normalize(file).toLowerCase());
+if(String(info.Name||'').toLowerCase() !== 'node.exe' || !expected.some(file=>command.includes(file))) throw new Error('The recorded process is not this project. No process was stopped.');
 process.kill(id); console.log('Typing Arena stopped.');

@@ -47,7 +47,11 @@ async function main(file){
   async function start(){
     fs.mkdirSync(path.join(job.root,'logs'),{recursive:true});
     const out=fs.openSync(path.join(job.root,'logs/server.log'),'a'),err=fs.openSync(path.join(job.root,'logs/error.log'),'a');
-    child=spawn(path.join(job.root,'runtime/node.exe'),[path.join(job.root,'server.js')],{cwd:job.root,env:{...process.env,DATA_DIR:job.dataDir},detached:true,windowsHide:true,stdio:['ignore',out,err]});
+    const env={...process.env,DATA_DIR:job.dataDir};
+    const args=[];
+    if(job.win7){env.TYPEHERO_WIN7='1';args.push('-r',path.join(job.root,'scripts','win7-compat.cjs'),path.join(job.root,'scripts','win7-bootstrap.cjs'));}
+    else args.push(path.join(job.root,'server.js'));
+    child=spawn(path.join(job.root,'runtime/node.exe'),args,{cwd:job.root,env,detached:true,windowsHide:true,stdio:['ignore',out,err]});
     fs.closeSync(out);fs.closeSync(err);
     await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',reject);});
     fs.writeFileSync(path.join(job.root,'logs/server.pid'),String(child.pid));child.unref();

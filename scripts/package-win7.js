@@ -27,15 +27,20 @@ function transpile(source,destination){const code=fs.readFileSync(source,'utf8')
 for(const file of ['server.js'])transpile(path.join(root,file),path.join(stage,file));
 for(const file of fs.readdirSync(path.join(root,'lib')).filter(name=>/\.cjs$/.test(name)))transpile(path.join(root,'lib',file),path.join(stage,'lib',file));
 for(const file of ['learning-content.js','reward-rules.js','farm-rules.js','student-import.js'])transpile(path.join(root,'public',file),path.join(stage,'public',file));
-for(const file of ['race-engine.js','race-lite.js','race3d.js','farm-rules.js','student-import.js'])transpile(path.join(root,'public',file),path.join(stage,'public',file));
+// Files shared with the Node server or loaded as classic scripts may be lowered.
+// Browser-only ES modules (race-lite.js and race3d.js) must stay native modules;
+// turning them into CommonJS makes app.js import() fail in the browser.
+for(const file of ['race-engine.js','farm-rules.js','student-import.js'])transpile(path.join(root,'public',file),path.join(stage,'public',file));
 for(const file of ['launch.js','stop.js','apply-update.cjs','win7-compat.cjs','win7-bootstrap.cjs'])transpile(path.join(root,'scripts',file),path.join(stage,'scripts',file));
 transpile(path.join(root,'node_modules','node-sqlite3-wasm','dist','node-sqlite3-wasm.js'),path.join(stage,'node_modules','node-sqlite3-wasm','dist','node-sqlite3-wasm.js'));
 function stripNodeProtocol(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory())stripNodeProtocol(file);else if(/\.(?:js|cjs|json)$/.test(entry.name)){const text=fs.readFileSync(file,'utf8');fs.writeFileSync(file,text.replace(/require\(['"]node:([^'"]+)['"]\)/g,"require('$1')"));}}}
 for(const file of [path.join(stage,'server.js')]){const text=fs.readFileSync(file,'utf8');fs.writeFileSync(file,text.replace(/require\(['"]node:([^'"]+)['"]\)/g,"require('$1')"));}
 stripNodeProtocol(path.join(stage,'lib'));stripNodeProtocol(path.join(stage,'scripts'));stripNodeProtocol(path.join(stage,'node_modules'));
+require('./win7-browser-build.cjs').prepareWin7Browser(stage);
 const bat=(teacher)=>`@echo off\r\ncd /d "%~dp0"\r\nset "TYPEHERO_WIN7=1"\r\nset "ARENA_NODE=%~dp0runtime\\node.exe"\r\n"%ARENA_NODE%" -r "%~dp0scripts\\win7-compat.cjs" "%~dp0scripts\\launch.js"${teacher?' --teacher':''}\r\nif errorlevel 1 pause\r\nexit /b\r\n`;
 fs.writeFileSync(path.join(stage,'start-game.bat'),bat(false));fs.writeFileSync(path.join(stage,'start-teacher.bat'),bat(true));
-fs.writeFileSync(path.join(stage,'win7-兼容说明.txt'),'本包使用独立 Node.js 12.22.12 运行时和内置 SQLite asm.js 后端，面向 Windows 7。\r\n请使用 start-game.bat 或 start-teacher.bat 启动，不要替换 runtime 文件夹。\r\n');
+fs.writeFileSync(path.join(stage,'stop-game.bat'),'@echo off\r\ncd /d "%~dp0"\r\n"%~dp0runtime\\node.exe" "%~dp0scripts\\stop.js"\r\nif errorlevel 1 pause\r\nexit /b\r\n');
+fs.writeFileSync(path.join(stage,'win7-兼容说明.txt'),'本包使用独立 Node.js 12.22.12 运行时和内置 SQLite asm.js 后端，面向 Windows 7。\r\n浏览器基线为 Chromium 86；请使用 Chrome、Edge、Firefox 的 Windows 7 可用版本，不支持 IE11。\r\n请使用 start-game.bat 或 start-teacher.bat 启动，stop-game.bat 停止；不要替换 runtime 文件夹。\r\n');
 const files=[];function list(dir,prefix=''){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const rel=prefix+entry.name,file=path.join(dir,entry.name);if(entry.isDirectory())list(file,rel+'/');else files.push({path:rel,sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')});}}
 list(stage);fs.writeFileSync(path.join(stage,'update-manifest.json'),JSON.stringify({version,compatibility:'windows-7',files},null,2));
 const target=archive;const building=target.replace('.zip','.building.zip');const quote=v=>"'"+v.replace(/'/g,"''")+"'";const ps='Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('+quote(stage)+','+quote(building)+',[System.IO.Compression.CompressionLevel]::Optimal,$true)';const result=spawnSync('powershell.exe',['-NoProfile','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{windowsHide:true,stdio:'inherit'});if(result.status!==0)throw Error('Win7 archive failed');fs.renameSync(building,target);
