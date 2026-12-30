@@ -25,6 +25,7 @@
     "test:visual": "node scripts/test-runner.cjs && node scripts/test-moba-lite.mjs && node scripts/test-grove.mjs",
     "pack:local": "node scripts/package.js && node scripts/package-local-data.js",
     "test:package": "node scripts/test-package.js",
+    "test:win7": "node scripts/test-win7-browser.cjs",
     "test:package:local": "node scripts/test-package-local-data.cjs",
     "test:updates": "node scripts/test-app-update.cjs",
     "test:pasture": "node scripts/test-free-pasture.cjs",
