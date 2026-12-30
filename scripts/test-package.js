@@ -16,6 +16,13 @@ async function run(){
   assert(updateManifest.files.every(file=>managedFile(file.path)),'Every shipped update-manifest path is accepted by the updater');
   assert(updateManifest.files.every(file=>!file.path.startsWith('node_modules/')||file.path.startsWith('node_modules/ws/')),'The 5.2.5 package remains compatible with the 5.2.4 updater allowlist');
   assert(fs.existsSync(path.join(stage,'lib/classroom-network.cjs')));
+  const win7ManifestPath=path.join(__dirname,'../dist/latest-win7-package.json');
+  if(fs.existsSync(win7ManifestPath)){
+    const win7Stage=JSON.parse(fs.readFileSync(win7ManifestPath,'utf8')).stage,browserModuleFiles=[];
+    const scanBrowserModules=directory=>{for(const entry of fs.readdirSync(directory,{withFileTypes:true})){const file=path.join(directory,entry.name);if(entry.isDirectory())scanBrowserModules(file);else if(/\.(?:js|mjs)$/.test(entry.name))browserModuleFiles.push(file);}};
+    scanBrowserModules(path.join(win7Stage,'public'));
+    for(const file of browserModuleFiles){const text=fs.readFileSync(file,'utf8');assert(!/from\s+['"]three['"]|import\(\s*['"]three['"]\s*\)|import\.meta/.test(text),'Win7 browser asset still needs modern module resolution: '+path.relative(win7Stage,file));}
+  }
   assert(!fs.existsSync(path.join(stage,'start-teacher-lan.bat')));
   assert(!fs.existsSync(path.join(stage,'scripts/start-teacher-lan.ps1')));
   assert(fs.existsSync(path.join(stage,'lib/accounts.cjs')));assert(fs.existsSync(path.join(stage,'lib/siege.cjs')));

@@ -33,6 +33,27 @@ transpile(path.join(root,'node_modules','node-sqlite3-wasm','dist','node-sqlite3
 function stripNodeProtocol(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory())stripNodeProtocol(file);else if(/\.(?:js|cjs|json)$/.test(entry.name)){const text=fs.readFileSync(file,'utf8');fs.writeFileSync(file,text.replace(/require\(['"]node:([^'"]+)['"]\)/g,"require('$1')"));}}}
 for(const file of [path.join(stage,'server.js')]){const text=fs.readFileSync(file,'utf8');fs.writeFileSync(file,text.replace(/require\(['"]node:([^'"]+)['"]\)/g,"require('$1')"));}
 stripNodeProtocol(path.join(stage,'lib'));stripNodeProtocol(path.join(stage,'scripts'));stripNodeProtocol(path.join(stage,'node_modules'));
+function rewriteWin7BrowserModules(dir){
+  const publicDir=path.join(stage,'public'),threeFile=path.join(publicDir,'vendor','three.module.js');
+  function walk(current){
+    for(const entry of fs.readdirSync(current,{withFileTypes:true})){
+      const file=path.join(current,entry.name);
+      if(entry.isDirectory()){walk(file);continue;}
+      if(!/\.(?:js|mjs)$/.test(entry.name)||file===threeFile)continue;
+      const relative=path.relative(path.dirname(file),threeFile).split(path.sep).join('/');
+      const threeSpecifier=relative.startsWith('.')?relative:'./'+relative;
+      let text=fs.readFileSync(file,'utf8');
+      text=text.replace(/from\s+(['"])three\1/g,`from '${threeSpecifier}'`)
+        .replace(/import\(\s*(['"])three\1\s*\)/g,`import('${threeSpecifier}')`)
+        .replace(/new URL\(`\.\/assets\/art\/\$\{name\}\.png\`,import\.meta\.url\)\.href/g,'`assets/art/${name}.png`')
+        .replace(/new URL\('\.\/assets\/farm-watering\.svg',import\.meta\.url\)\.href/g,"'assets/farm-watering.svg'")
+        .replace(/new URL\('\.\/tower-upgrade\.css',import\.meta\.url\)/g,"'tower-upgrade.css'");
+      fs.writeFileSync(file,text);
+    }
+  }
+  walk(publicDir);
+}
+rewriteWin7BrowserModules(stage);
 const bat=(teacher)=>`@echo off\r\ncd /d "%~dp0"\r\nset "TYPEHERO_WIN7=1"\r\nset "ARENA_NODE=%~dp0runtime\\node.exe"\r\n"%ARENA_NODE%" -r "%~dp0scripts\\win7-compat.cjs" "%~dp0scripts\\launch.js"${teacher?' --teacher':''}\r\nif errorlevel 1 pause\r\nexit /b\r\n`;
 fs.writeFileSync(path.join(stage,'start-game.bat'),bat(false));fs.writeFileSync(path.join(stage,'start-teacher.bat'),bat(true));
 fs.writeFileSync(path.join(stage,'win7-兼容说明.txt'),'本包使用独立 Node.js 12.22.12 运行时和内置 SQLite asm.js 后端，面向 Windows 7。\r\n请使用 start-game.bat 或 start-teacher.bat 启动，不要替换 runtime 文件夹。\r\n');
